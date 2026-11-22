@@ -60,6 +60,9 @@ flowchart TD
 ### Tipo 4: `tools/` — Herramientas de Dispositivos (1 Skill)
 19. **[`stevtool-cleanyourtv`](../tools/stevtool-cleanyourtv/README.md)** — Gestor aislado multi-TV de CleanYourTV para Android TV / Google TV con perfiles por dispositivo, auditoría ADB `check-compat`, debloat y parches de la edición personal.
 
+### Tipo 5: `affinity-photo/` — Fotografía, Color e Iluminación en Affinity MCP (14 Skills)
+* **[`affinity-photo/README.md`](../affinity-photo/README.md)** — Suite completa para **Affinity by Canva 3.3.x vía MCP** (`affinity-photo-mastery`, `raw-workflow`, `retouching-workflow`, `aesthetic-screener`, `composition-critic`, 4 skills `affinity-light-*` y 5 skills `affinity-color-*`).
+
 ---
 
 ## 3. Cinco Playbooks Operativos Rápidos
@@ -67,7 +70,7 @@ flowchart TD
 ### Playbook 1 — Levantar el CRM Maestro (`demo` → `main`) Desde Cero
 1. Abre un proyecto vacío o repositorio en Antigravity.
 2. Invoca **`/steven-waba-dualhook-connection`** indicando tu `PROJECT_ID` demo y tu correo de desarrollador.
-3. El agente ejecuta `scripts/provision-firebase-crm.mjs`, completa el Pre-Flight `7/7`, ejecuta el **Wizard Interactivo de 4 Rondas** (`ask_question`) y construye/verifica el CRM con `audit-crm-forensic.mjs`.
+3. El agente ejecuta `scripts/provision-firebase-crm.mjs`, completa el Pre-Flight `7/7`, ejecuta el **Wizard Interactivo de 5 Rondas** (`ask_question`) y construye/verifica el CRM con `audit-crm-forensic.mjs`.
 
 ### Playbook 2 — Dar de Alta un Nuevo Cliente en Minutos
 1. Ejecuta `node scripts/provision-firebase-crm.mjs --project crm-<cliente> --region nam5 --owner-email <tu-correo>` (o usa `/steven-firebase-client-bootstrap`).

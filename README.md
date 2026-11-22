@@ -1,10 +1,10 @@
 # 🛠️ Steven's AI Skills Hub (`stvn_created_skills`)
 
-Repositorio maestro y respaldo en la nube de skills personalizadas para **Google Antigravity** (y agentes compatibles con `SKILL.md`), ordenadas **por tipo y con una carpeta autocontenida por skill** para mantener separadas las skills de **código/arquitectura**, **diseño UI/UX**, **herramientas de dispositivos** y **producción audiovisual**.
+Repositorio maestro y respaldo en la nube de skills personalizadas para **Google Antigravity** (y agentes compatibles con `SKILL.md`), ordenadas **por tipo y con una carpeta autocontenida por skill** para mantener separadas las skills de **código/arquitectura**, **diseño UI/UX**, **herramientas de dispositivos**, **producción audiovisual** y **edición fotográfica en Affinity**.
 
 ---
 
-## 📁 Organización por Tipo (46 Skills)
+## 📁 Organización por Tipo (60 Skills)
 
 ```text
 stvn_created_skills/
@@ -19,7 +19,8 @@ stvn_created_skills/
 ├── cloud-deploy-and-security/         # [CÓDIGO & INFRA] 5 skills: Firebase Bootstrap, Deploy, OAuth, SEO/A+ y HTTP Compression
 ├── ui-ux-and-design/                  # [DISEÑO & FRONTEND] 7 skills: Anti-Vibecoding, UI Craft, Motion, Theming, Iconos, AI UX y Auth UX
 ├── tools/                             # [TOOLS] 1 skill: CleanYourTV Multi-TV Manager (stevtool-cleanyourtv)
-└── creative-agency-video/             # [VIDEO & MARCA] 27 skills: Creative Agency OS, Brandkit y HyperFrames
+├── creative-agency-video/             # [VIDEO & MARCA] 27 skills: Creative Agency OS, Brandkit y HyperFrames
+└── affinity-photo/                    # [FOTOGRAFÍA & AFFINITY] 14 skills: RAW 16-bit, Retoque, Iluminación, Color, Película y Crítica MCP
 ```
 
 ---
@@ -48,6 +49,7 @@ cd ~/.gemini/config/stvn_created_skills
 ./install.sh --type ui-ux-and-design
 ./install.sh --type tools
 ./install.sh --type creative-agency-video
+./install.sh --type affinity-photo
 
 # Instalar una única skill específica
 ./install.sh --skill steven-waba-dualhook-connection
@@ -129,6 +131,12 @@ git pull
 ### 5. [`creative-agency-video/`](./creative-agency-video/README.md) — Video, Marca & HyperFrames (27 Skills)
 
 Suite audiovisual para generar, editar y renderizar video en código (**HyperFrames** / **Remotion** / **FFmpeg** / **Whisper** / **Brandkit**), encabezada por [`create_agency_master_guide`](./creative-agency-video/create_agency_master_guide/). Consulta el índice completo en [`creative-agency-video/README.md`](./creative-agency-video/README.md).
+
+---
+
+### 6. [`affinity-photo/`](./affinity-photo/README.md) — Edición Fotográfica, Color e Iluminación en Affinity MCP (14 Skills)
+
+Suite especializada integrada con **Affinity by Canva 3.3.x vía MCP** (`execute_script` + `render_spread`) para revelar RAW 16-bit, retocar de forma no destructiva, auditar exposición/histograma y calidad de luz, construir looks cinematográficos/chiaroscuro, emular stocks de película, armonizar paletas y hacer cribado o crítica compositiva. Consulta el catálogo completo en [`affinity-photo/README.md`](./affinity-photo/README.md).
 
 ---
 
