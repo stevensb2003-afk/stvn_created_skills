@@ -1,10 +1,10 @@
 # 🛠️ Steven's AI Skills Hub (`stvn_created_skills`)
 
-Repositorio maestro y respaldo en la nube de skills personalizadas para **Google Antigravity** (y agentes compatibles con `SKILL.md`), ordenadas **por tipo y con una carpeta autocontenida por skill** para mantener separadas las skills de **código/arquitectura**, **diseño UI/UX**, **herramientas de dispositivos**, **producción audiovisual** y **edición fotográfica en Affinity**.
+Repositorio maestro y respaldo en la nube de skills personalizadas para **Google Antigravity** (y agentes compatibles con `SKILL.md`), ordenadas **por tipo y con una carpeta autocontenida por skill** para mantener separadas las skills de **código/arquitectura**, **diseño UI/UX**, **herramientas/CLI**, **producción audiovisual en código (HyperFrames)**, **edición de video local/SFX/3D** y **edición fotográfica en Affinity**.
 
 ---
 
-## 📁 Organización por Tipo (60 Skills)
+## 📁 Organización por Tipo (73 Skills)
 
 ```text
 stvn_created_skills/
@@ -12,14 +12,15 @@ stvn_created_skills/
 ├── install.sh                         # Instalador macOS / Linux (--all, --type, --skill, --link)
 ├── install.ps1                        # Instalador Windows PowerShell
 ├── docs/                              # Manuales maestros del ecosistema
-│   ├── ECOSYSTEM_STEVEN_CRM_GUIDE.md  # Mapa completo del ecosistema steven-* (v5.4) + playbooks
+│   ├── ECOSYSTEM_STEVEN_CRM_GUIDE.md  # Mapa completo del ecosistema steven-* (v5.6) + playbooks
 │   └── Creative_Agency_OS_Master_Guide.md
 │
-├── crm-and-saas/                      # [CÓDIGO] 6 skills: CRM Omnicanal, SaaS, RBAC, Meta, Hacienda CR y Docs IA
-├── cloud-deploy-and-security/         # [CÓDIGO & INFRA] 5 skills: Firebase Bootstrap, Deploy, OAuth, SEO/A+ y HTTP Compression
-├── ui-ux-and-design/                  # [DISEÑO & FRONTEND] 7 skills: Anti-Vibecoding, UI Craft, Motion, Theming, Iconos, AI UX y Auth UX
-├── tools/                             # [TOOLS] 1 skill: CleanYourTV Multi-TV Manager (stevtool-cleanyourtv)
-├── creative-agency-video/             # [VIDEO & MARCA] 27 skills: Creative Agency OS, Brandkit y HyperFrames
+├── crm-and-saas/                      # [CÓDIGO] 6 skills: CRM Omnicanal v5.6, SaaS, RBAC, Meta, Hacienda CR y Docs IA
+├── cloud-deploy-and-security/         # [CÓDIGO & INFRA] 5 skills: Firebase OIDC Bootstrap, Deploy, OAuth, SEO/A+ y HTTP Compression
+├── ui-ux-and-design/                  # [DISEÑO & FRONTEND] 8 skills: Anti-Vibecoding, UI Craft, Motion, Theming, Iconos, AI UX, Auth UX y beUI
+├── tools/                             # [TOOLS] 2 skills: CleanYourTV Multi-TV Manager y Agensi.io MCP Runbook
+├── creative-agency-video/             # [VIDEO EN CÓDIGO] 30 skills: Creative Agency OS, Brandkit y HyperFrames (actualizado)
+├── video-editing/                     # [EDICIÓN DE VIDEO] 8 skills: FFmpeg, Shorts, Ghost Editor, B-Roll, SAM 2, SFX y Three.js r186
 └── affinity-photo/                    # [FOTOGRAFÍA & AFFINITY] 14 skills: RAW 16-bit, Retoque, Iluminación, Color, Película y Crítica MCP
 ```
 
@@ -49,6 +50,7 @@ cd ~/.gemini/config/stvn_created_skills
 ./install.sh --type ui-ux-and-design
 ./install.sh --type tools
 ./install.sh --type creative-agency-video
+./install.sh --type video-editing
 ./install.sh --type affinity-photo
 
 # Instalar una única skill específica
@@ -85,7 +87,7 @@ git pull
 
 | Skill | Propósito Principal | Recursos Incluidos |
 | :--- | :--- | :--- |
-| [`steven-waba-dualhook-connection`](./crm-and-saas/steven-waba-dualhook-connection/) | Arquitectura maestra v5.4 de CRM Omnicanal (WhatsApp Dualhook + IG + Messenger), Catálogo/CABYS, IA `<slug>_ai_agent_docs`, POS 4 modos, Hacienda CR v4.4, SaaS `/developer` y auditoría forense (12 controles). | `SKILL.md`, `README.md`, 15 `references/`, 8 `scripts/*.mjs`, `resources/xsd/v4.4/` |
+| [`steven-waba-dualhook-connection`](./crm-and-saas/steven-waba-dualhook-connection/) | Arquitectura maestra v5.6 de CRM Omnicanal (WhatsApp Dualhook + IG + Messenger), Chat Workspace Pro, Búsqueda Profunda anti-`limit(300)`, Catálogo/CABYS, IA `<slug>_ai_agent_docs`, POS 4 modos auditado, Hacienda CR v4.4, SaaS `/developer` y auditoría forense (14 controles). | `SKILL.md`, `README.md`, 15 `references/`, 8 `scripts/*.mjs`, `resources/xsd/v4.4/` |
 | [`steven-module-architect`](./crm-and-saas/steven-module-architect/) | Escáner de arquitectura y protocolo guiado para agregar módulos respetando tokens CSS, RBAC y docs IA. | `SKILL.md`, `README.md`, `references/`, `scripts/analyze-project-architecture.mjs` |
 | [`steven-rbac-invitations-licensing`](./crm-and-saas/steven-rbac-invitations-licensing/) | RBAC dinámico en 3 planos (`platformDev` / Owner / `roles/{roleId}`), invitaciones SHA-256 72h, `/developer` y webhooks HMAC. | `SKILL.md`, `README.md`, 2 `references/` |
 | [`steven-meta-omnichannel-identity`](./crm-and-saas/steven-meta-omnichannel-identity/) | Integración nativa Meta Graph v25.0 (Instagram Direct + Messenger), Auto-Discovery 1-Token y unificación 360°. | `SKILL.md`, `README.md`, 2 `references/` |
@@ -98,15 +100,15 @@ git pull
 
 | Skill | Propósito Principal | Recursos Incluidos |
 | :--- | :--- | :--- |
-| [`steven-firebase-client-bootstrap`](./cloud-deploy-and-security/steven-firebase-client-bootstrap/) | Provisioner automatizado GCP/Firebase + App Check + CI/CD 2 ramas (`demo` → `main`) multi-cliente. | `SKILL.md`, `README.md`, `references/`, `scripts/provision-firebase-project.mjs` |
-| [`steven-project-deploy`](./cloud-deploy-and-security/steven-project-deploy/) | Protocolo universal de release SemVer y Version Gate reactivo para Firebase App Hosting (SSR) y Classic Hosting. | `SKILL.md`, `README.md` |
+| [`steven-firebase-client-bootstrap`](./cloud-deploy-and-security/steven-firebase-client-bootstrap/) | Provisioner automatizado GCP/Firebase + Control Plane OIDC + App Hosting (23 APIs), onboarding con checkpoints y monitoreo de flota (`demo` → `main`). | `SKILL.md`, `README.md`, `references/`, `scripts/provision-firebase-project.mjs` |
+| [`steven-project-deploy`](./cloud-deploy-and-security/steven-project-deploy/) | Protocolo universal de release SemVer, detección automática `single-branch` vs `dual-branch` (`demo` → `main`) y Version Gate reactivo para Firebase App Hosting (SSR) y Classic Hosting. | `SKILL.md`, `README.md` |
 | [`steven-oauth-verifier`](./cloud-deploy-and-security/steven-oauth-verifier/) | Dominio personalizado, Google Search Console, Google OAuth Consent, anti-fugas `firebaseapp.com` y cumplimiento CR (Ley 8968/7472). | `SKILL.md`, `README.md` |
 | [`steven-seo-seguridad-web`](./cloud-deploy-and-security/steven-seo-seguridad-web/) | Clasificador Fase 0, SEO On-Page, GEO/LLMO (`/llms.txt`), cabeceras HTTP Grado `A+`, accesibilidad, PWA y GA4/Meta Pixel. | `SKILL.md`, `README.md` |
 | [`steven-web-performance-http-compression`](./cloud-deploy-and-security/steven-web-performance-http-compression/) | Ingeniería de compresión HTTP (`br` / `gzip` / `zstd`), Nginx/Express/Fastify/Vite/Cloud Run, SSE y prevención `ERR_CONTENT_DECODING_FAILED`. | `SKILL.md`, `README.md`, `references/` |
 
 ---
 
-### 3. [`ui-ux-and-design/`](./ui-ux-and-design/README.md) — Diseño & Frontend: Anti-Slop, Motion, Theming, Iconos & UX (7 Skills)
+### 3. [`ui-ux-and-design/`](./ui-ux-and-design/README.md) — Diseño & Frontend: Anti-Slop, Motion, Theming, Iconos, UX & beUI (8 Skills)
 
 | Skill | Propósito Principal | Recursos Incluidos |
 | :--- | :--- | :--- |
@@ -115,26 +117,34 @@ git pull
 | [`steven-ui-motion-and-interaction-engineering`](./ui-ux-and-design/steven-ui-motion-and-interaction-engineering/) | Ingeniería cuantitativa de movimiento UI: curvas, springs, principios Disney, leyes UX y microinteracciones optimistas de `0ms`. | `SKILL.md`, `README.md`, `references/` |
 | [`steven-whitelabel-theming-banners`](./ui-ux-and-design/steven-whitelabel-theming-banners/) | Estudio de paletas WCAG en vivo (`--primary`/`--secondary`/`--tertiary`), `<AppIcon />` Phosphor, Banner Global tipo Jira y Copiloto IA gratis. | `SKILL.md`, `README.md`, 2 `references/` |
 | [`steven-pictogrammers-icon-lib`](./ui-ux-and-design/steven-pictogrammers-icon-lib/) | Bóveda local compartida y extractor selectivo sin peso npm para `@mdi/svg`, `@mdi/light-svg` y `@pictogrammers/memory-svg`. | `SKILL.md`, `README.md`, 2 `references/`, `scripts/mdi.mjs` |
-| [`steven-agentic-ai-interface-ux`](./ui-ux-and-design/steven-agentic-ai-interface-ux/) | Patrones UX para chats y agentes IA: empty states accionables, *Labor Illusion*, citas *origin-aware*, streaming Zero-CLS, *Brushing & Linking* y HITL. | `SKILL.md`, `README.md`, `references/` |
+| [`steven-agentic-ai-interface-ux`](./ui-ux-and-design/steven-agentic-ai-interface-ux/) | Arquitectura full-stack UX e ingeniería de agentes IA rápidos: fast-paths Pre-LLM 0ms, ThinkingLevel adaptativo, streaming NDJSON + `rAF` 60fps, Click-Pap, citas *origin-aware* y HITL. | `SKILL.md`, `README.md`, 3 `references/` |
 | [`steven-auth-and-password-ux`](./ui-ux-and-design/steven-auth-and-password-ux/) | Diseño cognitivo de login y creación de contraseñas: 1 CTA, sin Confirm Password, *Reward Early / Punish Late*, SVG Closure y Zero-CLS. | `SKILL.md`, `README.md`, `references/` |
+| [`beui`](./ui-ux-and-design/beui/) | Guía de integración para la librería de componentes animados **beUI** (`beui.dev` / `starc007/ui-components`) para React y Next.js con `shadcn/ui` y `motion`. | `SKILL.md`, `README.md` |
 
 ---
 
-### 4. [`tools/`](./tools/README.md) — Herramientas & Dispositivos (`/stevtool-*`) (1 Skill)
+### 4. [`tools/`](./tools/README.md) — Herramientas, CLI & Dispositivos (2 Skills)
 
 | Skill | Propósito Principal | Recursos Incluidos |
 | :--- | :--- | :--- |
 | [`stevtool-cleanyourtv`](./tools/stevtool-cleanyourtv/) | Gestor aislado multi-televisor de **CleanYourTV** (Android TV / Google TV): `check-deps`, `check-compat`, perfiles por TV, debloat, compilación APK y edición personal (Wi-Fi/Bluetooth/Timer/Ambient). | `SKILL.md`, `README.md`, `scripts/tv_manager.py`, `resources/cleanyourtv-personal.patch`, `resources/personal-overrides/` |
+| [`steven_agensi_mcp`](./tools/steven_agensi_mcp/) | Runbook completo para **Agensi.io MCP** (OAuth 2.1 vía `mcp-remote`): staging aislado, auditoría/empaquetado `.zip`, generador de logos y publicación en el marketplace. | `SKILL.md`, `README.md`, 2 `references/`, 2 `scripts/*.py` |
 
 ---
 
-### 5. [`creative-agency-video/`](./creative-agency-video/README.md) — Video, Marca & HyperFrames (27 Skills)
+### 5. [`creative-agency-video/`](./creative-agency-video/README.md) — Video en Código, Marca & HyperFrames (30 Skills)
 
-Suite audiovisual para generar, editar y renderizar video en código (**HyperFrames** / **Remotion** / **FFmpeg** / **Whisper** / **Brandkit**), encabezada por [`create_agency_master_guide`](./creative-agency-video/create_agency_master_guide/). Consulta el índice completo en [`creative-agency-video/README.md`](./creative-agency-video/README.md).
+Suite audiovisual para generar, editar y renderizar video en código (**HyperFrames** / **Remotion** / **FFmpeg** / **Whisper** / **Brandkit**), actualizada con `figma`, `reverse-any-video`, `style-sampling` y `frame-presets`, encabezada por [`create_agency_master_guide`](./creative-agency-video/create_agency_master_guide/). Consulta el índice completo en [`creative-agency-video/README.md`](./creative-agency-video/README.md).
 
 ---
 
-### 6. [`affinity-photo/`](./affinity-photo/README.md) — Edición Fotográfica, Color e Iluminación en Affinity MCP (14 Skills)
+### 6. [`video-editing/`](./video-editing/README.md) — Edición de Video Local, Shorts, B-Roll, SFX & 3D (8 Skills)
+
+Suite local de postproducción y edición audiovisual: ingeniería de sonido **Openverse-First + Real SFX + earshot** (`video_edit_sound_effects`), edición local con **FFmpeg** (`video_edit_ffmpeg`), **Shorts/Reels** (`video_edit_claude_shorts`, `video_edit_ghost_editor`), **B-Roll animado** (`video_edit_motion_broll`), **SAM 2** (`video_edit_object_separation`), pase sonoro medido CC0 (`video_edit_sfx`) y **Three.js r186** (`video_edit_threejs`). Consulta el catálogo completo en [`video-editing/README.md`](./video-editing/README.md).
+
+---
+
+### 7. [`affinity-photo/`](./affinity-photo/README.md) — Edición Fotográfica, Color e Iluminación en Affinity MCP (14 Skills)
 
 Suite especializada integrada con **Affinity by Canva 3.3.x vía MCP** (`execute_script` + `render_spread`) para revelar RAW 16-bit, retocar de forma no destructiva, auditar exposición/histograma y calidad de luz, construir looks cinematográficos/chiaroscuro, emular stocks de película, armonizar paletas y hacer cribado o crítica compositiva. Consulta el catálogo completo en [`affinity-photo/README.md`](./affinity-photo/README.md).
 
@@ -142,5 +152,5 @@ Suite especializada integrada con **Affinity by Canva 3.3.x vía MCP** (`execute
 
 ## 📖 Documentación Maestra
 
-* **[`docs/ECOSYSTEM_STEVEN_CRM_GUIDE.md`](./docs/ECOSYSTEM_STEVEN_CRM_GUIDE.md)** — Manual maestro del ecosistema, arquitectura CRM v5.4, Facturación Hacienda CR v4.4 y playbooks operativos.
+* **[`docs/ECOSYSTEM_STEVEN_CRM_GUIDE.md`](./docs/ECOSYSTEM_STEVEN_CRM_GUIDE.md)** — Manual maestro del ecosistema, arquitectura CRM v5.6, Facturación Hacienda CR v4.4 y playbooks operativos.
 * **[`docs/Creative_Agency_OS_Master_Guide.md`](./docs/Creative_Agency_OS_Master_Guide.md)** — Manual de arquitectura para producción audiovisual automatizada, dependencias (`ffmpeg`, `imagemagick`, `potrace`, `whisper`, `remotion`) y pipelines.

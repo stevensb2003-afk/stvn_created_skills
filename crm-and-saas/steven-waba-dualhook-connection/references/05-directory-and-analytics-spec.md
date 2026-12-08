@@ -137,10 +137,21 @@ export function useCrmContacts({
 
   const buildBaseConstraints = useCallback((): QueryConstraint[] => {
     const constraints: QueryConstraint[] = [];
-    const normalizedSearch = normalizeSearchToken(searchQuery).slice(0, 18);
+    const trimmed = searchQuery.trim();
+    const normalizedFull = normalizeSearchToken(trimmed);
+    const words = normalizedFull.split(/\s+/).filter(Boolean);
+    const primaryWord = words.length > 0
+      ? words.reduce((a, b) => (b.length > a.length ? b : a), words[0]).slice(0, 30)
+      : '';
+    const rawLowerWord = trimmed.toLowerCase().split(/\s+/).find((w) => normalizeSearchToken(w) === primaryWord)?.slice(0, 30);
 
-    if (normalizedSearch) {
-      constraints.push(where('searchPrefixes', 'array-contains', normalizedSearch));
+    if (primaryWord) {
+      // Búsqueda dual NFD + original con prefijos hasta 30 chars (nombre, teléfono, correo, cédula/NIT)
+      constraints.push(
+        rawLowerWord && rawLowerWord !== primaryWord
+          ? where('searchPrefixes', 'array-contains-any', [primaryWord, rawLowerWord])
+          : where('searchPrefixes', 'array-contains', primaryWord)
+      );
     } else if (tagFilter !== 'ALL') {
       // Firestore admite un operador array-contains por consulta compuesta
       constraints.push(where('tags', 'array-contains', tagFilter));
@@ -1197,11 +1208,23 @@ Todo proyecto aprovisionado con esta skill debe registrar estos índices compues
 
 ---
 
-## 6. Directorio Resiliente con Paginación por Cursores y Fallback Pool en Memoria (`useCrmContacts.ts`)
+## 6. Directorio con Búsqueda Indexada Profunda Sin Techo (`Cero limit(300)`) y Cursores Reales (`useCrmContacts.ts` — `v5.6`)
 
-Cuando un usuario combina múltiples filtros simultáneos en el Directorio (`selectedAdvisor` + `selectedTag`) o cuando un índice compuesto de Firestore aún se encuentra en estado `BUILDING` tras el primer despliegue (`err.code === 'failed-precondition'`), `useCrmContacts` evita pantallas rotas mediante:
-1. **Búsqueda Bilingüe de Prefijos (`array-contains-any`)**: Consulta simultáneamente el prefijo normalizado sin tildes (`normalizeSearchText(q)`) y el prefijo en minúsculas original (`where('searchPrefixes', 'array-contains-any', [normalized, rawLower])`).
-2. **Fallback Pool Automático en Memoria (`limit(300)`)**: Si la consulta compuesta con `orderBy('lastContactAt', 'desc')` lanza `failed-precondition`, captura la excepción, registra el enlace de creación del índice en consola y ejecuta la consulta base sin `orderBy` (`limit(300)`), ordenando y paginando en memoria (`filteredPool`) de forma transparente para el usuario.
+> [!CAUTION]
+> **PROHIBIDO USAR `limit(300)` EN BÚSQUEDAS O FILTROS DEL DIRECTORIO**:
+> Truncar una consulta de directorio o filtro combinado (`selectedAdvisor` + `selectedTag`) a `limit(300)` o `limit(50)` sin cursor `startAfter` vuelve invisibles a todos los clientes históricos más antiguos cuando la base supera los 300 contactos.
+
+Todo proyecto construido con esta skill **DEBE** aplicar estos 4 pilares en `useCrmContacts`:
+1. **Prefijos Duales Hasta `30` Caracteres + `identificationNumber` + Verificación Multi-Palabra**:
+   - Indexa `name`, `phone` (internacional + local sin código país), `email` y `identificationNumber` (cédula/NIT) tanto en NFD sin tildes como en minúsculas originales (`<= 500` prefijos por doc).
+   - Al consultar, elige el término más específico (`longestWord.slice(0, 30)`) con `where('searchPrefixes', 'array-contains-any', [nfdWord, rawLowerWord])` y valida en memoria que **todas** las palabras de la consulta existan en el contacto (`matchTerms.every(...)`), eliminando falsos positivos al buscar `"Juan Pérez"`.
+2. **Paginación Real por Cursores `startAfter` / `endBefore` Bajo Búsqueda y Filtros Combinados**:
+   - Tanto en vista normal, como en **búsqueda por texto**, como en **filtro combinado `ownerId` + `tagIds`**, avanza con **`startAfter(lastVisible)`** y **`limit(PAGE_SIZE)`** (`25`) apoyado en los índices compuestos de `firestore.indexes.json` (`(ownerId ASC, tagIds CONTAINS, lastContactAt DESC)` y `(searchPrefixes CONTAINS, lastContactAt DESC)`).
+   - Cuando existe filtro adicional en memoria (ej. búsqueda N-Gram + etiqueta simultánea, donde Firestore solo permite 1 `array-contains` por query), implementa un bucle acotado de saltos por cursor (**`MAX_SCAN_HOPS = 4`** avanzando `startAfter(cursor)` en bloques de `50`) hasta completar `PAGE_SIZE` aciertos o agotar la colección, exponiendo el botón *"Cargar más resultados"* sin techo de `300`.
+3. **Captura Obligatoria de `failed-precondition` sin Romper UX**:
+   - Si un índice compuesto aún está en estado `BUILDING`, extrae e imprime la URL de 1 clic (`extractFirestoreIndexUrl(err)`) y muestra aviso no bloqueante mientras continúa paginando por el índice primario disponible.
+4. **Cobertura `unassigned` Indexada**:
+   - Persistir siempre `ownerId: null` (nunca omitir el campo) en `crm_contacts` al crear contactos sin asignar o desasignarlos; esto permite filtrar `where('ownerId', '==', null)` + `orderBy('lastContactAt', 'desc')` con índice compuesto real y `0` escaneos en RAM.
 
 ---
 
@@ -1590,3 +1613,5 @@ export function useCrmAllProjectsEvents(enabled = true) {
   return { events, loading, hasMore, loadMore };
 }
 ```
+
+- **Regla Anti-`limit(300)` para Buscador en Agenda/Entregas/Proyectos**: Nunca filtres únicamente los documentos ya paginados en memoria cuando el usuario escribe un término de búsqueda (`>= 2` chars). Persiste `searchPrefixes: string[]` (`<= 80` tokens NFD de folio, cliente, teléfono, ciudad y técnico/chofer) y despacha una consulta indexada `collectionGroup(...).where('searchPrefixes', 'array-contains', primaryToken).orderBy('createdAt', 'desc').startAfter?(cursor).limit(30)` para localizar cualquier registro histórico sin importar su antigüedad.

@@ -2544,6 +2544,355 @@ export async function POST(req: NextRequest) {
 3. **Componente Modular `PosImmediatePaymentBox`**:
    - Visible en checkouts de contado (`!isEstimate && paymentCondition === 'CASH' && !editingDocument`), con switch **"Registrar pago recibido de una vez"**, selector `<Select>` de cuentas compatibles filtradas e `<input className="text-[16px] sm:text-xs">` con `{paymentRule.referenceLabel}` dinámico.
 
+### 7.5 Barra Global de Descuentos Auditada y Blindada (`PosGlobalDiscountBar` — `v5.6`) + Descomposición Modular del Checkout
+
+Para evitar editar porcentajes línea por línea en cotizaciones o facturas con muchos productos, el checkout del POS integra `PosGlobalDiscountBar` junto con `PosDiscountTypePopover` y una descomposición estricta `< 300` líneas por componente (`pos-bottom-cart-bar.tsx`, `pos-cart-summary-card.tsx`, `pos-checkout-doc-options.tsx`, `pos-discount-type-popover.tsx`, `pos-emitted-success-card.tsx` y `pos-history-payment-panel.tsx`).
+
+#### Auditoría Forense de `PosGlobalDiscountBar` (6 Hallazgos Corregidos en `v5.6`)
+| # | Riesgo / Defecto Auditado | Corrección Obligatoria en esta Skill (`v5.6`) |
+| :-: | :--- | :--- |
+| **1** | **Corrupción de unidad al aplicar monto fijo**: sobrescribir `rawValue` con el `%` calculado mientras `mode === 'amount'` provocaba que un segundo `Enter` aplicara ese porcentaje como si fueran colones/dólares. | En `mode === 'amount'`, **jamás** sobreescribir `rawValue` con el porcentaje calculado; conservar el monto o limpiar el input y mostrar el `%` equivalente únicamente en el badge de estado. |
+| **2** | **Compuerta fiscal débil en `discountType === 'OTHER'`**: mostrar solo advertencia visual permitía aplicar/emitir con `< 5` caracteres, provocando rechazo XML `<NaturalezaDescuento>` en Hacienda v4.4. | Bloquear el botón `Aplicar` cuando `discountType === 'OTHER' && (nature.length < 5 \|\| nature.length > 100)` y validar con la función pura compartida `isPosDiscountNatureValid` también antes de emitir. |
+| **3** | **Sin techo RBAC de descuento (`maxDiscountPercent`)**: cualquier asesor podía digitar `100%` sin límite por rol. | Prop `maxDiscountPercent` (configurable por rol/política del tenant, default `100` para admins) que deshabilita presets/entrada por encima del techo y muestra aviso de tope permitido; en `100%` autorizado auto-ajusta `COMMERCIAL_DISCOUNT` → `SUSTAINED_DISCOUNT`. |
+| **4** | **Deriva de redondeo en monto fijo sobre impuestos mixtos**: redondear el porcentaje equivalente a 2 decimales (`toFixed(2)`) desvía totales en carritos grandes o tasas mixtas (`13%/4%/0%`). | Calcular `computedCustomPct` con **5 decimales internos** (`toFixed(5)`) para el motor fiscal y formatear a 2 decimales (`formatPctBadge`) solo en etiquetas UI. |
+| **5** | **Moneda `₡` y colores Tailwind fijos**: rompen portabilidad multi-país y White-Label. | Consumir `currencySymbol` + `formatCurrency` desde `crm_settings/general` y **100% tokens semánticos** (`bg-card`, `bg-primary`, `bg-warning/15`, `text-destructive`, `<TooltipPrimitive.Portal>` `z-[9999]`). |
+| **6** | **Validación de monto superior al subtotal elegible**: permitir aplicar monto `> eligibleGrossTotal` enmascaraba un `100%` involuntario. | Detectar `isAmountOverCap = mode === 'amount' && parsedAmount > eligibleGrossTotal`, deshabilitar `Aplicar` y mostrar feedback inline inmediato. |
+
+```tsx
+// src/components/crm/right-panel/pos/pos-global-discount-bar.tsx (Auditado v5.6 — White-Label Token-Pure)
+'use client';
+
+import { useState, useMemo, useEffect } from 'react';
+import { Percent, RotateCcw } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { PosDiscountTypePopover } from './pos-discount-type-popover';
+import {
+  getEffectiveProductUnitPriceTotal,
+  isPosProductPhysicalInventariable,
+  parsePosDiscountPercentInput,
+  type PosFiscalDiscountType,
+  type PosCartItem,
+} from './pos-types';
+
+const QUICK_DISCOUNT_PRESETS = [5, 8, 10, 12, 15] as const;
+
+export function isPosDiscountNatureValid(
+  discountType: PosFiscalDiscountType,
+  nature?: string
+): boolean {
+  if (discountType !== 'OTHER') return true;
+  const len = (nature || '').trim().length;
+  return len >= 5 && len <= 100;
+}
+
+interface PosGlobalDiscountBarProps {
+  cart: PosCartItem[];
+  currencySymbol: string;
+  formatCurrency: (amount: number) => string;
+  maxDiscountPercent?: number; // Tope RBAC por rol (default 100)
+  requireFiscalDiscountType?: boolean; // true en Hacienda CR v4.4 / regímenes tipificados
+  onApplyGlobalDiscount: (params: {
+    discountPercent: number; // Precisión 5 decimales internos
+    discountType?: PosFiscalDiscountType;
+    discountNature?: string;
+    excludeServices?: boolean;
+    typeOnlyOnDiscounted?: boolean;
+  }) => void;
+}
+
+export function PosGlobalDiscountBar({
+  cart,
+  currencySymbol,
+  formatCurrency,
+  maxDiscountPercent = 100,
+  requireFiscalDiscountType = true,
+  onApplyGlobalDiscount,
+}: PosGlobalDiscountBarProps) {
+  const hasServices = useMemo(
+    () => cart.some((item) => item.quantity > 0 && !isPosProductPhysicalInventariable(item.product)),
+    [cart]
+  );
+
+  const [mode, setMode] = useState<'pct' | 'amount'>('pct');
+  const [rawValue, setRawValue] = useState('');
+  const [discountType, setDiscountType] = useState<PosFiscalDiscountType>('COMMERCIAL_DISCOUNT');
+  const [discountNature, setDiscountNature] = useState('');
+  const [excludeServices, setExcludeServices] = useState(true);
+
+  const effectiveExcludeServices = hasServices && excludeServices;
+  const safeMaxPct = Math.max(0, Math.min(100, Number(maxDiscountPercent) || 0));
+
+  const eligibleItems = useMemo(() => {
+    const filtered = cart.filter(
+      (item) => item.quantity > 0 && (!effectiveExcludeServices || isPosProductPhysicalInventariable(item.product))
+    );
+    return filtered.length > 0 ? filtered : cart.filter((item) => item.quantity > 0);
+  }, [cart, effectiveExcludeServices]);
+
+  const eligibleGrossTotal = useMemo(
+    () =>
+      eligibleItems.reduce(
+        (sum, item) => sum + getEffectiveProductUnitPriceTotal(item.product) * item.quantity,
+        0
+      ),
+    [eligibleItems]
+  );
+
+  const summary = useMemo(() => {
+    const activeItems = cart.filter((item) => item.quantity > 0);
+    const anyDiscounted = activeItems.some((item) => item.discountPercent > 0);
+    const targetPcts = Array.from(new Set(eligibleItems.map((item) => Number((item.discountPercent || 0).toFixed(2)))));
+    const uniformPct = targetPcts.length === 1 && targetPcts[0] > 0 ? targetPcts[0] : null;
+    const totalSaved = activeItems.reduce(
+      (sum, item) =>
+        sum + getEffectiveProductUnitPriceTotal(item.product) * item.quantity * ((item.discountPercent || 0) / 100),
+      0
+    );
+    const firstDiscounted = activeItems.find((item) => item.discountPercent > 0);
+    return { anyDiscounted, uniformPct, isMixed: anyDiscounted && uniformPct === null, totalSaved, firstDiscounted };
+  }, [cart, eligibleItems]);
+
+  useEffect(() => {
+    if (summary.firstDiscounted?.discountType) {
+      setDiscountType(summary.firstDiscounted.discountType);
+      if (summary.firstDiscounted.discountType === 'OTHER' && summary.firstDiscounted.discountNature) {
+        setDiscountNature(summary.firstDiscounted.discountNature);
+      }
+    }
+  }, [summary.firstDiscounted?.discountType, summary.firstDiscounted?.discountNature]);
+
+  const parsedAmount = useMemo(
+    () => Number(String(rawValue || '').replace(/[^\d.]/g, '')) || 0,
+    [rawValue]
+  );
+
+  const computedCustomPct = useMemo(() => {
+    if (mode === 'pct') return parsePosDiscountPercentInput(rawValue);
+    if (!(eligibleGrossTotal > 0) || !(parsedAmount > 0)) return 0;
+    // Precisión 5 decimales internos para evitar deriva en facturas con IVA mixto
+    return Math.max(0, Math.min(100, Number(((parsedAmount / eligibleGrossTotal) * 100).toFixed(5))));
+  }, [mode, rawValue, parsedAmount, eligibleGrossTotal]);
+
+  const isAmountOverCap = mode === 'amount' && eligibleGrossTotal > 0 && parsedAmount > eligibleGrossTotal;
+  const isOverRoleLimit = computedCustomPct > safeMaxPct;
+  const isNatureValid = !requireFiscalDiscountType || isPosDiscountNatureValid(discountType, discountNature);
+  const canApplyCustom = computedCustomPct > 0 && !isAmountOverCap && !isOverRoleLimit && isNatureValid;
+
+  const applyDiscount = (pct: number, fromPreset = false) => {
+    if (!isNatureValid || pct <= 0 || pct > safeMaxPct) return;
+    const cleanPct = Math.max(0, Math.min(safeMaxPct, Number(Number(pct).toFixed(5))));
+    onApplyGlobalDiscount({
+      discountPercent: cleanPct,
+      discountType:
+        cleanPct >= 100 && discountType === 'COMMERCIAL_DISCOUNT' ? 'SUSTAINED_DISCOUNT' : discountType,
+      discountNature: discountType === 'OTHER' ? discountNature.trim() : undefined,
+      excludeServices: effectiveExcludeServices,
+    });
+    // Fix Hallazgo #1: nunca sobrescribir el campo de monto con un porcentaje
+    if (fromPreset) {
+      setMode('pct');
+      setRawValue(String(Number(cleanPct.toFixed(2))));
+    } else if (mode === 'pct') {
+      setRawValue(String(Number(cleanPct.toFixed(2))));
+    }
+  };
+
+  const handleGlobalTypeChange = (nextType: PosFiscalDiscountType) => {
+    setDiscountType(nextType);
+    if (summary.anyDiscounted && isPosDiscountNatureValid(nextType, discountNature)) {
+      onApplyGlobalDiscount({
+        discountPercent: 0,
+        discountType: nextType,
+        discountNature: nextType === 'OTHER' ? discountNature.trim() : undefined,
+        excludeServices: false,
+        typeOnlyOnDiscounted: true,
+      });
+    }
+  };
+
+  const handleGlobalNatureChange = (val: string) => {
+    setDiscountNature(val);
+    if (summary.anyDiscounted && discountType === 'OTHER' && isPosDiscountNatureValid('OTHER', val)) {
+      onApplyGlobalDiscount({
+        discountPercent: 0,
+        discountType: 'OTHER',
+        discountNature: val.trim(),
+        excludeServices: false,
+        typeOnlyOnDiscounted: true,
+      });
+    }
+  };
+
+  if (cart.length === 0) return null;
+
+  return (
+    <div className="p-2.5 rounded-xl bg-card border border-border space-y-2 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="w-5 h-5 rounded-md bg-warning/15 text-warning flex items-center justify-center shrink-0">
+            <Percent className="w-3 h-3" />
+          </span>
+          <span className="text-[11px] font-bold text-foreground truncate">Descuento global</span>
+          {summary.uniformPct !== null ? (
+            <span className="px-1.5 py-0.5 rounded bg-success/15 text-success text-[10px] font-bold tabular-nums shrink-0">
+              {summary.uniformPct}%
+            </span>
+          ) : summary.isMixed ? (
+            <span className="px-1.5 py-0.5 rounded bg-warning/15 text-warning text-[10px] font-bold tabular-nums truncate">
+              Por ítem · -{formatCurrency(summary.totalSaved)}
+            </span>
+          ) : (
+            <span className="text-[10px] text-muted-foreground">Sin desc.</span>
+          )}
+        </div>
+        {summary.anyDiscounted && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => {
+                  onApplyGlobalDiscount({ discountPercent: 0, excludeServices: false });
+                  setRawValue('');
+                }}
+                className="inline-flex items-center gap-1 text-[10px] font-bold text-destructive hover:underline shrink-0 cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" /> Quitar
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="left" className="text-xs">Quitar descuento de todos los ítems</TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-1 flex-wrap">
+          {QUICK_DISCOUNT_PRESETS.filter((p) => p <= safeMaxPct).map((preset) => {
+            const isActive = summary.uniformPct === preset;
+            return (
+              <button
+                key={preset}
+                type="button"
+                disabled={!isNatureValid}
+                onClick={() => applyDiscount(preset, true)}
+                className={`px-2 py-1 rounded-md text-[10px] font-bold tabular-nums border transition-all active:scale-95 cursor-pointer disabled:opacity-40 ${
+                  isActive
+                    ? 'bg-primary border-primary text-primary-foreground'
+                    : 'bg-background border-border text-foreground hover:border-primary'
+                }`}
+              >
+                {preset}%
+              </button>
+            );
+          })}
+        </div>
+
+        {requireFiscalDiscountType && (
+          <PosDiscountTypePopover
+            value={discountType}
+            onChange={handleGlobalTypeChange}
+            variant="bar"
+            align="end"
+            tooltipLabel="Tipo de descuento fiscal"
+            className="w-auto max-w-[140px] shrink-0"
+          />
+        )}
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => { setMode('pct'); setRawValue(''); }}
+            className={`px-2 py-1 rounded-md text-[10px] font-bold cursor-pointer transition-colors ${
+              mode === 'pct' ? 'bg-card text-primary shadow-2xs' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            %
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('amount'); setRawValue(''); }}
+            className={`px-2 py-1 rounded-md text-[10px] font-bold cursor-pointer transition-colors ${
+              mode === 'amount' ? 'bg-card text-primary shadow-2xs' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {currencySymbol}
+          </button>
+        </div>
+
+        <input
+          type="text"
+          inputMode="decimal"
+          value={rawValue}
+          onChange={(e) => setRawValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && canApplyCustom) {
+              e.preventDefault();
+              applyDiscount(computedCustomPct);
+            }
+          }}
+          placeholder={mode === 'pct' ? `Ej. 7.5% (máx ${safeMaxPct}%)` : `Rebajo ${currencySymbol} IVA incl.`}
+          className="min-w-0 flex-1 h-7 px-2 rounded-lg border border-input bg-background font-mono tabular-nums text-[16px] sm:text-xs font-semibold text-foreground outline-none focus:border-primary"
+        />
+
+        <button
+          type="button"
+          disabled={!canApplyCustom}
+          onClick={() => applyDiscount(computedCustomPct)}
+          className="h-7 px-2.5 rounded-lg bg-primary hover:opacity-90 disabled:opacity-40 text-primary-foreground text-[10px] font-bold shrink-0 transition-all active:scale-95 cursor-pointer tabular-nums"
+        >
+          {mode === 'amount' && rawValue && !isAmountOverCap
+            ? `Aplicar (${Number(computedCustomPct.toFixed(2))}%)`
+            : 'Aplicar'}
+        </button>
+      </div>
+
+      {(isAmountOverCap || isOverRoleLimit) && (
+        <p className="text-[10px] text-destructive font-medium tabular-nums">
+          {isAmountOverCap
+            ? `El monto excede el subtotal elegible (${formatCurrency(eligibleGrossTotal)}).`
+            : `Tu rol permite un descuento máximo de ${safeMaxPct}%.`}
+        </p>
+      )}
+
+      {requireFiscalDiscountType && discountType === 'OTHER' && (
+        <div className="space-y-1">
+          <input
+            type="text"
+            maxLength={100}
+            value={discountNature}
+            onChange={(e) => handleGlobalNatureChange(e.target.value)}
+            placeholder="Motivo global (5–100 caracteres, requisito fiscal)..."
+            className={`w-full h-7 px-2 rounded-lg border text-[16px] sm:text-[11px] bg-warning/10 text-foreground outline-none focus:ring-1 focus:ring-warning ${
+              !isNatureValid ? 'border-destructive' : 'border-warning/50'
+            }`}
+          />
+          {!isNatureValid && (
+            <p className="text-[10px] text-destructive font-medium tabular-nums">
+              Mínimo 5 caracteres requeridos por normativa fiscal ({discountNature.trim().length}/5).
+            </p>
+          )}
+        </div>
+      )}
+
+      {hasServices && (
+        <div className="flex items-center justify-end pt-0.5 text-[10px]">
+          <label className="inline-flex items-center gap-1.5 text-muted-foreground font-medium cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={excludeServices}
+              onChange={(e) => setExcludeServices(e.target.checked)}
+              className="rounded border-input accent-primary"
+            />
+            <span>Excluir servicios / envío</span>
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
 ---
 
 ## 8. Borradores Híbridos en 2 Niveles (`localStorage` + Nube `crm_pos_drafts`) y Emparejamiento Estricto `100% E.164`

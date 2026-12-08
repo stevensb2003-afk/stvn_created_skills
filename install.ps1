@@ -11,7 +11,7 @@
 #>
 param(
     [switch]$All,
-    [ValidateSet("", "crm-and-saas", "cloud-deploy-and-security", "ui-ux-and-design", "tools", "creative-agency-video", "affinity-photo")]
+    [ValidateSet("", "crm-and-saas", "cloud-deploy-and-security", "ui-ux-and-design", "tools", "creative-agency-video", "video-editing", "affinity-photo")]
     [string]$Category = "",
     [string]$Skill = "",
     [string]$Target = "$env:USERPROFILE\.gemini\config\skills",
@@ -20,7 +20,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Categories = @("crm-and-saas", "cloud-deploy-and-security", "ui-ux-and-design", "tools", "creative-agency-video", "affinity-photo")
+$Categories = @("crm-and-saas", "cloud-deploy-and-security", "ui-ux-and-design", "tools", "creative-agency-video", "video-editing", "affinity-photo")
 
 if ($List) {
     foreach ($cat in $Categories) {

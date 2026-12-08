@@ -8,7 +8,7 @@ Skills de **código frontend, sistemas de diseño y experiencia de usuario**: gu
 ./install.sh --category ui-ux-and-design
 ```
 
-## 🗂️ Skills Incluidas (7 Skills)
+## 🗂️ Skills Incluidas (8 Skills)
 
 | Carpeta / Skill | Propósito |
 | :--- | :--- |
@@ -17,5 +17,6 @@ Skills de **código frontend, sistemas de diseño y experiencia de usuario**: gu
 | [`steven-ui-motion-and-interaction-engineering`](./steven-ui-motion-and-interaction-engineering/) | Ingeniería cuantitativa de animaciones UI: curvas, springs, principios Disney, 7 leyes UX y microinteracciones optimistas de `0ms`. |
 | [`steven-whitelabel-theming-banners`](./steven-whitelabel-theming-banners/) | Estudio de temas WCAG en vivo (`--primary`/`--secondary`/`--tertiary`), `<AppIcon />` Phosphor, Banner Global tipo Jira y Copiloto IA gratuito. |
 | [`steven-pictogrammers-icon-lib`](./steven-pictogrammers-icon-lib/) | Bóveda local y extractor selectivo sin dependencias npm para `@mdi/svg`, `@mdi/light-svg` y `@pictogrammers/memory-svg`. |
-| [`steven-agentic-ai-interface-ux`](./steven-agentic-ai-interface-ux/) | 7 patrones UX para chats y agentes IA: empty states accionables, *Labor Illusion*, citas *origin-aware*, streaming Zero-CLS, *Brushing & Linking* y HITL. |
+| [`steven-agentic-ai-interface-ux`](./steven-agentic-ai-interface-ux/) | Arquitectura full-stack UX e ingeniería de chats/agentes IA rápidos: fast-paths Pre-LLM 0ms, ThinkingLevel adaptativo, streaming NDJSON + `rAF` 60fps, Click-Pap, citas *origin-aware* y HITL. |
 | [`steven-auth-and-password-ux`](./steven-auth-and-password-ux/) | Diseño cognitivo de login y contraseñas: 1 CTA, sin Confirm Password, *Reward Early / Punish Late*, SVG Closure, Zero-CLS y Peak-End. |
+| [`beui`](./beui/) | Guía de integración para la librería de componentes animados **beUI** (`beui.dev` / `starc007/ui-components`) para React y Next.js compatible con `shadcn/ui` y `motion`. |

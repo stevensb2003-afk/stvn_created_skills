@@ -21,7 +21,7 @@ CATEGORY=""
 SKILL_NAME=""
 LIST_ONLY=0
 
-CATEGORIES=("crm-and-saas" "cloud-deploy-and-security" "ui-ux-and-design" "tools" "creative-agency-video" "affinity-photo")
+CATEGORIES=("crm-and-saas" "cloud-deploy-and-security" "ui-ux-and-design" "tools" "creative-agency-video" "video-editing" "affinity-photo")
 
 usage() {
   cat <<EOF
@@ -31,7 +31,7 @@ Opciones:
   --all                 Instalar todas las categorías (por defecto)
   --category, --type <nombre>
                         Instalar solo un tipo/categoría:
-                        crm-and-saas | cloud-deploy-and-security | ui-ux-and-design | tools | creative-agency-video | affinity-photo
+                        crm-and-saas | cloud-deploy-and-security | ui-ux-and-design | tools | creative-agency-video | video-editing | affinity-photo
   --skill <nombre>      Instalar una skill específica por nombre de carpeta
   --target <ruta>       Carpeta destino (por defecto: ~/.gemini/config/skills)
   --link                Crear enlaces simbólicos (symlinks) en vez de copiar

@@ -226,9 +226,19 @@ export interface CrmLogisticsCatalogConfig {
 
 ### 3.1 Puntos de Entrada desde el Chat
 1. **`ChatContextualToolbar` (bajo `ChatInput`)**: Botones rápidos `Notas` (`StickyNote`), `Entrega` (`Truck`), `Proyectos` (`Hammer`), `Cobro` (`CreditCard`), `POS` (`Store`) y `Marketing` (`Image`), filtrados por `useCrmPermissions` y `isModuleLicensed()`.
-2. **Extracción 1-Clic desde Burbujas con Ubicación (`Agregar a Entregas`)**:
-   - Todo mensaje con `type === 'location'` o texto que coincida con `/https?:\/\/(www\.)?(google\.com\/maps|maps\.app\.goo\.gl|maps\.google\.com|waze\.com)[^\s]*/i` muestra en su menú contextual la acción **"Agregar a Entregas"**.
-   - Al pulsarla, inyecta `detectedMapUrl`, abre `CrmRightPanel` en la pestaña `Entrega` (`Nueva`) precargando el link y guarda `metadata.deliveryMapUrl` en el contacto para reutilizarlo en futuras entregas o visitas.
+2. **Guardado Unificado y Sincronizado en Vivo de Ubicación (`Guardar ubicación` — `v5.6`)**:
+   - Todo mensaje con `type === 'location'` o texto con enlace de mapas (`google.com/maps`, `maps.app.goo.gl`, `maps.google.com`, `waze.com`, `ul.waze.com`) muestra en `MessageBubbleMenu` (y menú contextual del enlace) la acción unificada **`Guardar ubicación`**.
+   - Al pulsarla, ejecuta `updateContact(chat.clientId, chat.id, { metadata: { ...chat.metadata, deliveryMapUrl: url } })` sin forzar apertura brusca del panel derecho, sincronizando instantáneamente el link GPS hacia **Entregas, Visitas Técnicas y Proyectos** (`DeliveryTab`, `VisitForm`, `ProjectForm`) en vivo para ese cliente.
+
+### 3.4 Calendario Rango Reutilizable (`CrmDatePickerPopover`) y Validaciones Preventivas Puras (`v5.6`)
+Para impedir formularios inválidos o fechas inconsistentes en `DeliveryTab`, `VisitForm`, `ProjectForm` y `WarrantyForm`:
+1. **`CrmDatePickerPopover` (`src/components/crm/right-panel/crm-date-picker-popover.tsx`)**:
+   - Popover de calendario estilo aeropuerto soportando modo **fecha única** (Visitas, Entregas, Revisión de Garantía) y modo **rango (`startDate` → `endDate`)** con conteo automático de días (`countRangeDays`) para Proyectos multi-día, renderizado con tokens semánticos (`bg-popover`, `border-border`, `bg-primary`) y navegación accesible por teclado.
+2. **Validador Preventivo Puro (`src/lib/utils/operations-form-validation.ts`)**:
+   - Separa estrictamente **`errors` (bloquean envío y resaltan campo)** de **`warnings` (avisos informativos ámbar que NO bloquean guardar, ej. fecha anterior a hoy o costo instalación = 100% del total)** y devuelve `{ errors, warnings, canSubmit, missingFields }`:
+     - **`validateVisitForm`**: exige `visitDate` y `locationDetails`; valida URL HTTP(S) válida en `mapUrl`; advierte si `visitDate < today` (en `crm_settings/general.timezone`).
+     - **`validateProjectForm`**: exige `projectName`, `startDate`, `locationDetails`; valida `endDate >= startDate` en proyectos multi-día; valida `costoTotal >= 0`, `costoInst >= 0` y **`costoInst <= costoTotal`** (bloqueando si se ingresó costo de instalación sin costo total); valida cada fila de `materials[]` (nombre + cantidad `> 0`, retornando `invalidMaterialIds[]`).
+     - **`validateWarrantyForm`**: exige `selectedProjectId`, `description.trim().length >= 5`, y exige `visitDate` si se especificó `visitTime`.
 
 ### 3.2 Pestaña `Entrega` (`DeliveryTab` + `DeliveryHistory`)
 - **Subtabs**: `Nueva` | `Historial (N)`.
@@ -267,8 +277,9 @@ export interface CrmLogisticsCatalogConfig {
 3. **Filtros Rápidos + Guardia de Privacidad al Saltar al Chat (`Ir al Chat`)**:
    - Filtros rápidos `Todas | Hoy | Mañana | Próximas`, chip de fecha específica al tocar un día del calendario y buscador `NFD` (folio, cliente, teléfono, ciudad, chofer/técnico y asesor).
    - Al pulsar **`Ir al Chat`** (`MessageSquare`), verifica permisos: si `!isCrmAdmin && targetChat.assignedTo && targetChat.assignedTo !== currentUser.uid`, muestra aviso `"Chat asignado a otro asesor"` en vez de exponer conversaciones privadas de otro vendedor.
-4. **Paginación Infinita `collectionGroup` Resiliente (`PAGE_SIZE = 25`)**:
-   - Usa `IntersectionObserver` (`rootMargin: '120px'`) incrementando de `25` en `25` y captura `failed-precondition` cayendo automáticamente a consulta sin orden con ordenamiento en cliente mientras termina de construirse cualquier índice en Firebase.
+4. **Paginación Infinita + Búsqueda Indexada Profunda `collectionGroup` (Cero Techo `limit(300)` — `v5.6`)**:
+   - **Listado base**: Usa `IntersectionObserver` (`rootMargin: '120px'`) con cursores **`startAfter(lastDoc)`** en páginas de `25` (`PAGE_SIZE = 25`) sobre `collectionGroup` ordenado por `createdAt DESC` (sin re-descargar la ventana completa en cada incremento y sin techo de `300`).
+   - **Búsqueda Profunda en Servidor (`searchPrefixes`)**: Cada documento de `deliveries`, `visits`, `projects` y `warranties` persiste `searchPrefixes: string[]` (`<= 80` prefijos NFD generados sobre `ticketId`/`folio`, `customerName`, `recipientName`, `customerPhone`, `destinationCity`, `driverName`/`technicianName`). Cuando el usuario escribe en el buscador de `DeliveriesModal` (`>= 2` chars, debounce `350ms`), además del filtro instantáneo en RAM ejecuta consulta indexada `collectionGroup(...).where('tenantId', '==', tenantId).where('searchPrefixes', 'array-contains', primaryToken).orderBy('createdAt', 'desc').limit(30)` paginada con `startAfter`, encontrando cualquier orden o proyecto histórico sin importar su antigüedad.
 
 ---
 
@@ -307,7 +318,7 @@ export interface ExternalLogisticsAdapter {
 ## 7. Índices Compuestos y `fieldOverrides` Requeridos (`firestore.indexes.json`)
 
 Agrega estos índices `COLLECTION_GROUP` para garantizar consultas globales instantáneas:
-- `deliveries`: `(tenantId ASC, deliveryDate ASC, createdAt DESC)` y `(tenantId ASC, status ASC, deliveryDate ASC)` + `fieldOverrides` `createdAt` (`COLLECTION_GROUP` `DESC`).
-- `visits`: `(tenantId ASC, visitDate ASC, createdAt DESC)` y `(tenantId ASC, status ASC, createdAt DESC)` + `fieldOverrides` `createdAt` (`COLLECTION_GROUP` `DESC`).
-- `projects`: `(tenantId ASC, source ASC, createdAt DESC)` y `(tenantId ASC, status ASC, createdAt DESC)`.
-- `warranties`: `(tenantId ASC, status ASC, createdAt DESC)` + `fieldOverrides` `createdAt` (`COLLECTION_GROUP` `DESC`).
+- `deliveries`: `(tenantId ASC, deliveryDate ASC, createdAt DESC)`, `(tenantId ASC, status ASC, deliveryDate ASC)` y `(tenantId ASC, searchPrefixes CONTAINS, createdAt DESC)` + `fieldOverrides` `createdAt` (`COLLECTION_GROUP` `DESC`).
+- `visits`: `(tenantId ASC, visitDate ASC, createdAt DESC)`, `(tenantId ASC, status ASC, createdAt DESC)` y `(tenantId ASC, searchPrefixes CONTAINS, createdAt DESC)` + `fieldOverrides` `createdAt` (`COLLECTION_GROUP` `DESC`).
+- `projects`: `(tenantId ASC, source ASC, createdAt DESC)`, `(tenantId ASC, status ASC, createdAt DESC)` y `(tenantId ASC, searchPrefixes CONTAINS, createdAt DESC)`.
+- `warranties`: `(tenantId ASC, status ASC, createdAt DESC)` y `(tenantId ASC, searchPrefixes CONTAINS, createdAt DESC)` + `fieldOverrides` `createdAt` (`COLLECTION_GROUP` `DESC`).

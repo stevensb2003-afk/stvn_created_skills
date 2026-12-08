@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * audit-crm-forensic.mjs
- * Auditor forense automatizado para verificar cumplimiento del CRM v5.4 (12 controles estáticos):
+ * Auditor forense automatizado para verificar cumplimiento del CRM v5.6 (14 controles estáticos):
  * - Tamaño modular (< 500 líneas por archivo .ts/.tsx)
  * - Cero colores HEX o escalas fijas Tailwind fuera de globals.css y constantes de paleta
  * - Guardián verifyCrmRequestAuth en rutas privadas /api/crm/**
@@ -10,6 +10,7 @@
  * - Higiene PKI (.p12/.pfx), preservación Web Push PWA (sin reg.unregister)
  * - Integridad de ordenamiento (0 escrituras lastMessageAt: null) y blindaje 131051 + searchTokens
  * - Aislamiento de costos (price_cost fuera de web_catalog) e higiene *_ai_agent_docs + crm_help_chats
+ * - Erradicación de limit(300) en buscadores/filtros CRM y consistencia de activos Chat v5.6
  */
 
 import fs from 'node:fs';
@@ -30,7 +31,7 @@ const PUBLIC_CRM_API_EXCEPTIONS = [
 
 function printHelp() {
   console.log(`
-audit-crm-forensic.mjs — Auditor Forense de Seguridad, Diseño y Modularidad CRM v5.4
+audit-crm-forensic.mjs — Auditor Forense de Seguridad, Diseño y Modularidad CRM v5.6
 
 Uso:
   node scripts/audit-crm-forensic.mjs [ruta_proyecto] [--json] [--help]
@@ -203,6 +204,39 @@ function main() {
     firestoreRulesNonComment
   );
 
+  // 12. Erradicación de limit(300) en hooks/servicios/APIs de búsqueda y filtrado CRM
+  const limit300Hits = [];
+  const searchScopedFiles = tsFiles.filter((f) => {
+    const rel = path.relative(rootDir, f).replace(/\\/g, '/');
+    if (/\.(test|spec)\.(ts|tsx)$/.test(rel) || /(backfill|repair|migration)/i.test(rel)) return false;
+    return /(hooks\/crm|api\/crm|components\/crm|lib\/services\/(crm|product|delivery|visit|project|warranty))/i.test(rel);
+  });
+  for (const f of searchScopedFiles) {
+    const rel = path.relative(rootDir, f);
+    const lines = fs.readFileSync(f, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
+      if (/\blimit\s*\(\s*300\s*\)/.test(trimmed)) {
+        limit300Hits.push({ file: rel, line: idx + 1, sample: trimmed.slice(0, 90) });
+      }
+    });
+  }
+
+  // 13. Activos Chat v5.6 (public/pdf.worker.min.js si existe PdfViewerModal; crm-audio-player y crm-meta-errors)
+  const relTsPaths = tsFiles.map((f) => path.relative(rootDir, f).replace(/\\/g, '/'));
+  const hasPdfViewer = relTsPaths.some((p) => /pdf-viewer-modal\.tsx$/i.test(p));
+  const hasPdfWorker = fs.existsSync(path.join(rootDir, 'public/pdf.worker.min.js'));
+  const hasVoiceNotePlayer = relTsPaths.some((p) => /voice-note-player\.tsx$/i.test(p));
+  const hasAudioController = relTsPaths.some((p) => /crm-audio-player\.ts$/i.test(p));
+  const hasMessageBubble = relTsPaths.some((p) => /message-bubble\.tsx$/i.test(p));
+  const hasMetaErrorsTranslator = relTsPaths.some((p) => /crm-meta-errors\.ts$/i.test(p));
+
+  const missingV56Assets = [];
+  if (hasPdfViewer && !hasPdfWorker) missingV56Assets.push('public/pdf.worker.min.js');
+  if (hasVoiceNotePlayer && !hasAudioController) missingV56Assets.push('crm-audio-player.ts');
+  if (hasMessageBubble && !hasMetaErrorsTranslator) missingV56Assets.push('crm-meta-errors.ts');
+
   const checks = [
     { name: 'Modularidad (< 500 líneas/archivo)', passed: oversizedFiles.length === 0, detail: `${oversizedFiles.length} excedidos` },
     { name: 'Diseño Token-Pure (0 HEX/Tailwind fijo)', passed: hardcodedColorHits.length === 0, detail: `${hardcodedColorHits.length} hallazgos` },
@@ -241,6 +275,16 @@ function main() {
         ? `${aiDocsDirFound} OK`
         : 'Sin carpeta *_ai_agent_docs aún (y crm_help_chats seguro)',
     },
+    {
+      name: 'Búsqueda Profunda Multi-Módulo (0 limit(300) en buscadores/filtros CRM)',
+      passed: limit300Hits.length === 0,
+      detail: limit300Hits.length ? `${limit300Hits.length} limit(300) detectados` : 'Limpio (0 techos ciegos)',
+    },
+    {
+      name: 'Activos Chat Workspace v5.6 (pdf.worker, crm-audio-player, crm-meta-errors)',
+      passed: missingV56Assets.length === 0,
+      detail: missingV56Assets.length ? `Faltantes: ${missingV56Assets.join(', ')}` : 'Consistente',
+    },
   ];
 
   const score = checks.filter((c) => c.passed).length;
@@ -255,6 +299,8 @@ function main() {
     silentUnsupportedHits,
     webCatalogCostLeaks,
     aiDocsOversized,
+    limit300Hits: limit300Hits.slice(0, 10),
+    missingV56Assets,
   };
 
   if (asJson) {
@@ -262,7 +308,7 @@ function main() {
     return;
   }
 
-  console.log(`\n=== Auditoría Forense CRM v5.4 (${output.score}) ===`);
+  console.log(`\n=== Auditoría Forense CRM v5.6 (${output.score}) ===`);
   for (const c of checks) {
     console.log(`${c.passed ? '✅' : '⚠️'} ${c.name}: ${c.detail}`);
   }
@@ -274,6 +320,9 @@ function main() {
   }
   if (nullLastMessageAtHits.length) {
     console.log('\nEscrituras lastMessageAt: null detectadas:', nullLastMessageAtHits.slice(0, 10));
+  }
+  if (limit300Hits.length) {
+    console.log('\nConsultas con limit(300) prohibido detectadas:', limit300Hits.slice(0, 10));
   }
 }
 

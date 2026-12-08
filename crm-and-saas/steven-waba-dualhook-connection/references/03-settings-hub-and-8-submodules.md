@@ -2482,6 +2482,26 @@ export function SettingsAutoAssign({
 }
 ```
 
+### 5.2 Tarjeta Integrada: Aviso Automático por Mensajes Temporales (`TempMessageAutoReplyCard` en `SettingsAutoAssign` — `v5.6`)
+Dentro de la misma configuración `crm_settings/auto_assign` (`tempMessageAutoReply: TempMessageAutoReplyConfig`), incluye la tarjeta `TempMessageAutoReplyCard` (100% tokens semánticos `bg-card`, `border-border`, `bg-warning/15`) que permite al administrador habilitar/deshabilitar y editar los textos automáticos enviados **sin consumir IA** cuando Meta oculta un mensaje entrante por mensajes temporales (`131060` / `131051`):
+
+- **Contrato `TempMessageAutoReplyConfig` en `crm_settings/auto_assign`**:
+  ```typescript
+  export interface TempMessageAutoReplyConfig {
+    enabled: boolean;               // default: true
+    businessHoursTemplate: string;  // Variables soportadas: {saludo}, {asesor}, {nombre}
+    afterHoursTemplate: string;     // Sin mencionar asesor (fuera de horario o feriado)
+  }
+  ```
+- **Controles obligatorios de la tarjeta (`src/components/crm/settings/temp-message-autoreply-card.tsx`)**:
+  1. **Switch Activo/Inactivo** que persiste inmediatamente el toggle en `crm_settings/auto_assign.tempMessageAutoReply`.
+  2. **Leyenda de variables dinámicas**: `{saludo}` (`buenos días` / `buenas tardes` / `buenas noches` según `crm_settings/general.timezone`), `{asesor}` (vendedor asignado por Round-Robin en horario laboral) y `{nombre}` (primer nombre amigable del cliente; omitido si es solo un teléfono).
+  3. **Dos editores (`textarea` con `text-[16px] sm:text-sm`) + Vista Previa en vivo**:
+     - *Dentro de horario laboral (después de Round-Robin)*: ej. `"¡Hola {nombre}, {saludo}! Notamos que tenés los mensajes temporales activados y WhatsApp ocultó tu primer mensaje. Ya te atiende {asesor} por este medio; por favor reenvíanos tu consulta para ayudarte de inmediato."`
+     - *Fuera de horario laboral / feriado (general, sin vendedor)*: ej. `"¡Hola {nombre}, {saludo}! Notamos que tenés los mensajes temporales activados y WhatsApp ocultó tu primer mensaje. Por favor reenvíanos tu consulta por aquí y apenas iniciemos horario hábil te atenderemos con gusto."`
+  4. **Botones `Restablecer textos`** (defaults white-label) y **`Guardar textos`** (habilitado solo cuando `hasChanges === true`).
+  - Ver servicio backend completo (Round-Robin previo, transacción atómica de cooldown `24h`, `searchTokens` y `skipAiScheduling`) en [`04-ai-automations-5-subtabs-spec.md`](./04-ai-automations-5-subtabs-spec.md) (Sección 14.3).
+
 ---
 
 ## 6. Submódulo 6 — `Marketing` (`SettingsMarketingImages.tsx` — Conversión `.webp`, Multi-Upload, Eliminación Masiva y `refresh_cache`)

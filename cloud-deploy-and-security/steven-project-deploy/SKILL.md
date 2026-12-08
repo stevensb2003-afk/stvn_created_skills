@@ -90,7 +90,14 @@ Al presionar *"Actualizar Ahora"*, realiza un `fetch('/api/version')` (en SSR) o
 3. **Detección de Etapa (Día 0 vs Día N):**
    * Si la versión es inicial (`0.1.0`, `0.0.0`) o el documento `/config/app_version` no existe en Firestore -> **Activar Protocolo Día 0**.
    * Si el proyecto ya está en producción -> **Activar Protocolo Día N (SemVer Incremental)**.
-4. **Auditoría de Git:**
+4. **Detección Automática de Estrategia de Ramas (`single-branch` vs `dual-branch`):**
+   * Inspeccionar en orden:
+     1. `deploy/clients.manifest.json` (`branchStrategy.mode === "dual-branch"`, `integrationBranch`, `productionBranch`).
+     2. Presencia de workflows paralelos `.github/workflows/deploy-demo.yml` y `deploy-clients.yml`.
+     3. Ramas en Git (`git branch -a`) con existencia o convención `demo` + `main`.
+   * Si el proyecto usa **Demo + Clientes (`dual-branch`)**, marcar `BRANCH_MODE = dual-branch` (`demo` para avances/QA/demo comercial y `main` para release oficial de clientes).
+   * En proyectos Día 0 sin estrategia declarada, preguntar al usuario si operará con `single-branch` (`main`) o `dual-branch` (`demo` → `main`) y guardar la elección en `deploy/clients.manifest.json` para futuros despliegues.
+5. **Auditoría de Git:**
    * Ejecutar `git status` y `git diff --stat`.
    * Identificar archivos listos para release vs archivos en curso que deben excluirse.
 
@@ -124,6 +131,8 @@ Presentar al usuario en el chat el reporte estructurado antes de realizar cualqu
 - **Aplicación**: `<APP_NAME>` (`package.json`)
 - **Proyecto Firebase Validado**: `<TARGET_PROJECT_ID>` 🔒 (Anti-Cross-Project Verified)
 - **Tipo de Hosting Detectado**: `[Firebase App Hosting (SSR) | Firebase Classic Hosting]`
+- **Estrategia de Ramas**: `[dual-branch (demo -> main) | single-branch]`
+- **Rama Actual**: `<CURRENT_BRANCH>`
 - **Etapa de Despliegue**: `[Día 0 (Inaugural v1.0.0) | Día N (Actualización)]`
 - **Versión Actual**: `v<VERSION_ACTUAL>`
 - **Archivos Modificados**: `<RESUMEN_ARCHIVOS>`
@@ -132,34 +141,46 @@ Presentar al usuario en el chat el reporte estructurado antes de realizar cualqu
   - *Justificación*: <Explicación concisa del impacto técnico>
 - **Versión Recomendada**: `v<VERSION_SUGERIDA>`
 - **Mensaje de Commit Propuesto**: `chore(release): v<VERSION_SUGERIDA> - <RESUMEN_CAMBIOS>`
-
-¿Confirmas el despliegue bajo la versión `v<VERSION_SUGERIDA>` hacia el proyecto `<TARGET_PROJECT_ID>`?
 ```
 
-**DETENERSE AQUÍ**. Esperar la respuesta y confirmación explícita del usuario.
+**Si `BRANCH_MODE = dual-branch` (`demo` / `main`):** además del reporte, es **OBLIGATORIO** preguntar explícitamente al usuario (usando `ask_question` cuando el cliente de chat lo soporte) a qué rama/destino desea publicar antes de mutar Git o Firebase:
+1. **`demo` (Avances / QA / Demo Comercial — Recomendado para iteración diaria)**: Commit + push a `origin/demo`; despliega reglas/código únicamente al `demoProject` sin tocar clientes en producción.
+2. **`main` (Release Oficial para Clientes)**: Promueve cambios validados desde `demo` hacia `main` (merge fast-forward / PR + tag `vX.Y.Z`), sube `origin/main --tags` y ejecuta el rollout controlado a los proyectos activos en `clients[]`.
+3. **Inicializar `main` desde `demo`** *(mostrar cuando `origin/main` aún no exista)*: Crea `main` sincronizada desde `demo` y define ambos objetivos para futuros releases.
+
+**DETENERSE AQUÍ**. Esperar la respuesta y confirmación explícita del usuario (rama destino + versión).
 
 ---
 
 ### Fase 4: Ejecución del Pipeline (Solo tras Aprobación)
 
 1. **Reglas e Índices (si fueron modificados):**
-   ```bash
-   npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage --project <TARGET_PROJECT_ID>
-   ```
+   * En objetivo **`demo`**: `npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage --project <DEMO_PROJECT_ID>`.
+   * En objetivo **`main` (Clientes)**: iterar cada proyecto activo en `deploy/clients.manifest.json` (`clients[].projectId`) ejecutando explícitamente `--project <CLIENT_PROJECT_ID>`.
 2. **Actualización de Versión en `package.json` y Constante Local:**
    * Establecer la versión confirmada (`v<VERSION_CONFIRMADA>`) en `package.json` y en la constante fallback de versión cliente (ej. `LOCAL_APP_VERSION`).
    * **ADVERTENCIA CRÍTICA**: NUNCA actualizar Firestore manualmente en este paso.
-3. **Commit Semántico y Tag:**
-   ```bash
-   git add <ARCHIVOS_AUDITADOS>
-   git commit -m "chore(release): v<VERSION_CONFIRMADA> - <MENSAJE_CONFIRMADO>"
-   git tag -a v<VERSION_CONFIRMADA> -m "Release v<VERSION_CONFIRMADA>"
-   ```
+3. **Commit Semántico y Tag según Destino Elegido:**
+   * **Objetivo `demo` (Avances / Demo):**
+     ```bash
+     git checkout demo
+     git add <ARCHIVOS_AUDITADOS>
+     git commit -m "chore(release): v<VERSION_CONFIRMADA> - <MENSAJE_CONFIRMADO>"
+     git tag -a v<VERSION_CONFIRMADA> -m "Release v<VERSION_CONFIRMADA>"
+     ```
+   * **Objetivo `main` (Promoción Oficial a Clientes):**
+     ```bash
+     # Con working tree limpio y demo validado
+     git checkout main || git checkout -b main
+     git merge --ff-only demo
+     git tag -a v<VERSION_CONFIRMADA> -m "Release v<VERSION_CONFIRMADA>"
+     ```
+     *(Nota: si `main` tiene protección de Pull Request en GitHub, abrir/aprobar PR `demo -> main` en lugar de push directo).*
 4. **Despliegue de Código (El servidor sincronizará Firestore):**
-   * **En App Hosting (SSR):** `git push origin main --tags` (Cloud Build compilará y el runtime ejecutará `src/instrumentation.ts` en el arranque del servidor, actualizando Firestore en el segundo exacto en que la instancia nueva está viva y lista).
-   * **En Classic Hosting (Static):** `npx firebase-tools deploy --only hosting --project <TARGET_PROJECT_ID>` (y el hook `postdeploy` actualizará Firestore cuando los archivos ya estén en el CDN).
+   * **Objetivo `demo`:** `git push origin demo --tags` (App Hosting SSR sincroniza `config/app_version` al arrancar; en Classic Hosting ejecutar `npx firebase-tools deploy --only hosting --project <DEMO_PROJECT_ID>`).
+   * **Objetivo `main` (Clientes):** `git push origin main --tags` (o PR mergeado a `main`) y ejecutar el rollout SSR / `postdeploy` por cada cliente activo del manifiesto (`--project <CLIENT_PROJECT_ID>`).
 5. **Confirmación Final:**
-   * Notificar al usuario el hash del commit generado y que la versión en Firestore se actualizará automáticamente tan pronto el servidor termine de compilar y arranque en producción.
+   * Notificar al usuario la rama destino, el hash del commit generado, el tag `v<VERSION_CONFIRMADA>` y confirmar que `config/app_version` en Firestore se sincronizará automáticamente tan pronto el servidor termine de compilar y arranque en producción.
 
 ---
 

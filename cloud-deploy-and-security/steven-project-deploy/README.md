@@ -12,6 +12,7 @@ Protocolo universal de despliegue, control de versiones **SemVer** y **Version G
   * En **Classic Hosting (Static):** actualiza mediante hook `"postdeploy"` en `firebase.json` o CI/CD.
   * **Handshake previo en cliente (`VersionGateOverlay`):** verifica `/api/version` o `/version.json` con `no-store` antes de recargar.
 * **Anti-cruce de proyectos:** prohíbe `firebase deploy` sin `--project` y valida coincidencia estricta entre `.firebaserc` y `firebase-tools use`.
+* **Detección Automática `single-branch` vs `dual-branch` (`demo` → `main`):** inspecciona `deploy/clients.manifest.json`, workflows `.github/workflows/deploy-*.yml` y ramas Git; en modo `dual-branch` exige confirmación explícita de rama destino (`demo` para avances/QA o promoción fast-forward/PR a `main` para clientes) y despliega reglas/rollouts por cliente del manifiesto.
 * **Sección 6 Multi-Cliente (`demo` → `main`):** actualización coordinada del banner global de novedades.
 
 ---

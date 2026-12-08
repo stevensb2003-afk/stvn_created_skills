@@ -698,3 +698,43 @@ export function logMissingIndexIfPrecondition(scope: string, err: unknown): void
   }
 }
 ```
+
+---
+
+## 6. Reglas Canónicas v5.5: Precio Final Único en Display, Constructor Visual de SKUs (3 Letras), Idempotencia, Kardex Paginado y Modo Soda / Restaurante (`EXT`)
+
+### 6.1 Regla de Oro de Precios Cero-Enredos (`price_final` vs `price_unit` a 5 Decimales)
+1. **En todas las superficies de visualización** (`/products`, tarjetas del POS, `web_catalog` y respuestas del Agente IA): **SOLO se muestra el Precio Final de Venta (`price_final`)**. Prohibido saturar las tablas o tarjetas mostrando simultáneamente el precio base sin IVA afuera del editor.
+2. **Dentro del Editor de Producto (`CatalogProductDrawer` / `MassUpdateWorkbench` / Excel)**:
+   - El usuario digita el **Precio Final de Venta (`price_final`)** y selecciona la tarifa IVA (`Sin IVA 0%` o tarifas oficiales DGT CR: `13%`, `8%`, `4%`, `2%`, `1%`, autocompletada al elegir CABYS).
+   - Si lleva IVA (`taxRatePercent > 0`), el sistema **autocalcula automáticamente `price_unit` con 5 decimales de precisión** (`computeBaseUnitFromFinalPrice5(price_final, taxRatePercent)` = `Math.round((price_final / (1 + rate / 100)) * 100000) / 100000`) y lo muestra como dato informativo de solo lectura dentro del drawer. Si no lleva IVA (`0%`), `price_unit = price_final`.
+   - Gracias a los 5 decimales internos, cuando el motor POS (`pos-validation.ts` con `mulScaled5`) factura un producto de `₡3,500` IVA incluido (`price_unit = 3097.34513`), el total del comprobante cierra en **`₡3,500.00` exactos** sin descuadres de `±₡0.01`.
+
+### 6.2 Constructor Visual de SKUs, Guía de 3 Letras en Categorías e Idempotencia (`Document ID = SKU`)
+1. **Guía de 3 Letras Únicas por Categoría (`suggestUniqueCategoryPrefix`)**: Al escribir el nombre de una categoría (ej. `"Hamburguesas"` → `HAM`, `"Bebidas"` → `BEB`), el sistema sugiere automáticamente un prefijo único de 3 letras (`categoryPrefixLength: 2 | 3 | 4`, default `3`) y bloquea colisiones entre categorías.
+2. **Constructor Visual en `/products/settings` (`CatalogSettingsView`)**: Permite configurar `businessSkuPrefix` opcional, longitud de letras de categoría, `skuSeparator` (`""` → `HAM001`, `"-"` → `HAM-001`, `"_"` → `HAM_001`), política (`prefix_origin_sub_seq`, `prefix_seq`, `manual_free`) y dígitos de secuencia (`2..5`), mostrando una **vista previa en vivo** del SKU resultante y asignándolo automáticamente al crear cada producto (rellenando huecos libres o el siguiente al máximo).
+3. **Blindaje Idempotente en Creación y Migración Atómica de SKU**:
+   - `POST /api/crm/catalog/sync` (`action: 'create_product'`) utiliza `acquireCatalogIdempotencyLock` (`catalog_idempotency/{sha256}`) + transacción `firestore.runTransaction` que verifica que `catalogProducts/{sku}` no exista activo antes de crearlo (`409 SKU_ALREADY_EXISTS`), evitando que un doble clic o colisión sobrescriba otro producto.
+   - Incluye la acción `action: 'migrate_sku'` (`migrateProductSkuAtomic`) para renombrar un SKU existente copiando atómicamente `catalogProducts/{newSku}` y `web_catalog/{newSku}`, eliminando el anterior y dejando registro `sku_migrated` en el Kardex.
+
+### 6.3 Historial y Kardex Paginado por Producto (`catalog_product_history` + `/api/crm/catalog/history`)
+Cada producto cuenta con su propio historial auditable e inmutable en `catalog_product_history` (indexado por `sku ASC, createdAtMs DESC` y paginado con `startAfter`):
+- Registra automáticamente: `created`, `stock_in`, `stock_out`, `stock_count` (desde el ajustador rápido con motivo), `pos_sale` (descuento transaccional desde el POS con el `folio` de la factura), `pos_return_nc`, `price_change`, `fields_updated` (`changedFields[]` con `before → after` tanto desde el Drawer como desde la Mesa de Trabajo Masiva y Excel), `sku_migrated` y `archived`.
+
+### 6.4 Perfiles de Negocio, Modo Soda / Restaurante (`prepared_dish`), Categoría Default `Extras (EXT)` y Personalizador POS
+1. **Perfil Unificado (`businessProfile`: `'retail_store' | 'food_soda_restaurant' | 'services_agency' | 'custom_hybrid'`)**: Seleccionable desde `/products/settings` o sincronizado con `SettingsBusinessWorkflow`.
+2. **Categoría por Defecto `Extras y Adicionales` (`id: 'extras'`, `skuPrefix: 'EXT'`, `isSystemExtras: true`)**: Se siembra automáticamente al activar el perfil `food_soda_restaurant` (`ensureDefaultExtrasCategory`). Los ítems creados bajo `EXT` (ej. `EXT-001 Salsa Barbacoa Extra ₡500`, `EXT-002 Extra Queso ₡600`) funcionan como productos reales con su propio precio final, CABYS y stock opcional.
+3. **Ingredientes y Extras por Plato (`ProductRecipeAndExtrasSection` + `PosDishCustomizerDialog`)**:
+   - Un producto `prepared_dish` (o con `enableRecipesAndModifiers`) define sus `recipeIngredients[]` (`{ id, name, removable, linkedSku?, qtyPerUnit? }`) y activa `allowExtrasCategory: true` (todos los `EXT-*` o una sublista `allowedExtraSkus`).
+   - Al tocar el plato en el POS (`PosTerminalView`), se abre `PosDishCustomizerDialog`: permite agregar normal en 1 toque, quitar ingredientes a `₡0` (`Sin cebolla`) o sumar adicionales `EXT-*` (sumando al `priceFinalUnit` y recalculando `unitPrice` a 5 decimales).
+   - El carrito POS agrupa por `lineKey` (`sku + firma de personalización`) para mantener separadas líneas con distinta personalización, y al facturar (`readStockPlansInTx` + `applyStockPlansInTx`) descuenta inventario del plato, de los extras inventariables seleccionados y de los insumos `linkedSku` que no hayan sido quitados por el cliente.
+
+### 6.5 Búsqueda Indexada Profunda sin Techo `limit(300)` en Catálogo (`/products`, POS y `/products/mass-update` — `v5.6`)
+Para catálogos que crecen a miles de SKUs sin degradar RAM ni truncar resultados:
+1. **Indexación `searchPrefixes` en `catalogProducts`**: Al crear/editar/importar productos, persistir `searchPrefixes: string[]` (`<= 120` prefijos NFD + minúsculas originales cubriendo `sku`, palabras de `name`, `cabys_code`, `barcode` y `category_name`).
+2. **Consultas Paginadas por Cursor (`startAfter`)**:
+   - Tanto `/products` como `/products/mass-update` (estructurado modularmente en `MassUpdateStepper` → `MassUpdateSelectorPanel` / `MassUpdateSelectorFilterFields` / `MassUpdateSelectorResults` → `MassUpdateBatchBar` + `MassUpdateMobileList` + `useMassUpdateCommit` con Undo Toast) **prohíben cortes arbitrarios `limit(300)`**.
+   - Cuando el catálogo supera `500` productos activos o el usuario busca por texto, se consulta `where('status', '==', 'active').where('searchPrefixes', 'array-contains', primaryToken).orderBy('name', 'asc').startAfter?(cursor).limit(50)` con verificación multi-palabra en cliente y captura obligatoria de `failed-precondition`.
+3. **Kardex Auditable `inventory_movements` (Lotes `<= 400` + Timezone Dinámica)**:
+   - Complementa `catalog_product_history` registrando movimientos de inventario (`manual_adjustment`, `product_edit`, `mass_update`, `pos_invoice`, `pos_void`, `inventory_audit`) con `dateLocal = getLocalDateYmd(tenantTimezone)` (evita desfases UTC después de las 18:00 en América) y bandera `allowZeroDelta` para auditorías físicas exactas sin diferencia.
+

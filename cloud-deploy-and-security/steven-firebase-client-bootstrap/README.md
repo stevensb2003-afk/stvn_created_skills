@@ -1,15 +1,16 @@
 # `steven-firebase-client-bootstrap`
 
-Provisionador automatizado de proyectos **Google Cloud + Firebase** desde CLI/REST para arquitecturas multi-cliente de **1 solo código base** con flujo de 2 ramas (`demo` → `main`) y reglas de seguridad 100% recicladas.
+Provisionador automatizado de proyectos **Google Cloud + Firebase + Control Plane OIDC + App Hosting** desde CLI/REST para arquitecturas multi-cliente de **1 solo código base** con flujo de 2 ramas (`demo` → `main`) y reglas de seguridad 100% recicladas.
 
 ---
 
 ## ⚙️ Qué Automatiza
 
-* Creación/vinculación de `PROJECT_ID`, activación de APIs Cloud requeridas y vinculación de facturación Blaze.
+* **Control Plane OIDC:** configuración de Workload Identity Federation (WIF OIDC), `CRM_SHARED_GEMINI_API_KEY` y Cloud DNS (con modo pre-dominio).
+* **Onboarding Guiado Multi-Cliente con Checkpoints (`.firebase/`):** creación/vinculación de `PROJECT_ID`, activación de las 23 APIs Cloud requeridas, vinculación de facturación Blaze y despliegue de App Hosting.
 * Creación de **Cloud Firestore** en modo `FIRESTORE_NATIVE`, **Authentication** (Email/Password y dominios autorizados) y bucket de **Cloud Storage**.
-* Registro de **Web App SDK**, **reCAPTCHA Enterprise + Firebase App Check** y generación de `.env.client.<PROJECT_ID>.example`.
-* Despliegue de reglas recicladas (`firestore.rules`, `storage.rules`, `firestore.indexes.json`) y registro en `deploy/clients.manifest.json` para GitHub Actions.
+* Registro de **Web App SDK**, **reCAPTCHA Enterprise + Firebase App Check**, reglas recicladas (`firestore.rules`, `storage.rules`, `firestore.indexes.json`) y registro en `deploy/clients.manifest.json`.
+* **Monitoreo de Flota & Migraciones:** salud HTTP/TLS paralela (`/api/version`), inspección profunda (licencias, cuotas IA, migraciones) y ejecución Expand-and-Contract.
 
 ---
 

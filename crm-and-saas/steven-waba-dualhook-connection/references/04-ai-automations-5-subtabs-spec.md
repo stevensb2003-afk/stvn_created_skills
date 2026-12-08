@@ -3506,3 +3506,40 @@ export function resolveUnsupportedOpeningTurn(params: {
 }
 ```
 
+### 14.3 Aviso Automático Determinístico sin IA ante Mensajes Temporales (`131060` / `131051` — `crm-temp-message-autoreply.ts`, `v5.6`)
+
+Cuando un cliente escribe con mensajes temporales activos y Meta oculta su mensaje (`type: 'unsupported'`, códigos `131060` / `131051`), depender únicamente del Agente IA falla si el bot está apagado, fuera de whitelist o tarda el SLA de 5 min. El servicio determinístico `handleUnsupportedTempMessageAutoReply` desbloquea el chat al instante con **0 tokens LLM**:
+
+1. **Flujo obligatorio en `POST /api/crm/webhook`**:
+   - Tras persistir la burbuja `UNSUPPORTED_INBOUND_PLACEHOLDER_PREFIX`, si `parsedInbound.isUnsupportedNotice === true`, invoca `const autoRes = await handleUnsupportedTempMessageAutoReply({ conversationId, contactPhone, contactName, tenantId })`.
+   - Pasa **`skipAiScheduling: Boolean(autoRes.sent)`** hacia `scheduleAiEvaluationOnInboundMessage(...)` para que el Agente IA **no** envíe un segundo saludo duplicado si el aviso automático ya desbloqueó la conversación.
+2. **Garantías del Motor (`src/lib/services/crm-temp-message-autoreply.ts`)**:
+   - **Exclusión Operativa**: Ignora hilos con `isOperational === true` (`isSupplier | isInternal | isCourier`).
+   - **Horario Dinámico + Feriados (`closedDates`)**: Evalúa `!isHolidayToday && isWithinBusinessHours(autoAssignConfig, tenantTimezone)`.
+   - **Round-Robin Previo en Horario Hábil**: Si está dentro de horario laboral, `autoAssignConfig.enabled === true` y `status === 'unassigned'`, ejecuta **`await runAutoAssignTransaction(conversationId)` ANTES** de renderizar la plantilla para inyectar el nombre real del vendedor asignado en `{asesor}`.
+   - **Cooldown Atómico `24h` Anti-Spam (`runTransaction`)**: Verifica `Date.now() - lastTempMsgAutoReplyAt < 24h` y estampa `lastTempMsgAutoReplyAt` dentro de la transacción antes de llamar a Dualhook. Si `sendTextMessage` falla, borra `lastTempMsgAutoReplyAt: FieldValue.delete()` (rollback del candado).
+   - **Persistencia Completa + Búsqueda Indexada**: En un `firestore.batch()` escribe la burbuja saliente con `senderType: 'bot'`, `senderName: 'Aviso Automático'`, `isAutoTempReply: true`, **`searchTokens: generateMessageSearchTokens(replyText)`**, `waMessageId`, y actualiza `lastMessageText`/`lastMessageAt: FieldValue.serverTimestamp()` en la conversación.
+   - **Saludo y Nombre Parametrizados**: `getLocalGreeting(timezone)` (`05–11` buenos días, `12–17` buenas tardes, `18–04` buenas noches) + `extractFriendlyFirstName(contactName)` (omite números de teléfono crudos y normaliza espacios/comas sobrantes si `{nombre}` queda vacío).
+
+---
+
+## 15. Motor Modular de Guardrails Deterministas Post-LLM (`src/ai/flows/crm-sales-agent-guardrails.ts` — `v5.6`)
+
+Para impedir que cualquier LLM invente especificaciones técnicas, garantías inexistentes, rechace bruscamente a clientes que piden descuento o rompa el tono en 1.ª persona, extrae **todas** las salvaguardas post-LLM a un módulo puro, determinístico y 100% parametrizable por tenant (`applySalesAgentPostGuardrails`), con pruebas unitarias obligatorias (`crm-sales-agent-factual-guardrail.test.ts`):
+
+1. **Guardrail #1 — Veracidad Estricta contra Descripciones del Catálogo (`applyCatalogDescriptionFactualGuardrail`)**:
+   - Recibe `catalogProducts: Array<{ name?: string; description?: string }>` y un arreglo configurable de detectores de afirmaciones técnicas/garantía por industria (`TenantFactualClaimDetector[]`, ej. términos de fabricación, certificaciones, garantías por años o cobertura).
+   - Si `parsed.replyMessages` incluye una afirmación técnica o de garantía que **NO aparece** en las descripciones reales de `web_catalog`:
+     - **Si el cliente preguntó explícitamente por una comparativa o garantía**: reemplaza la respuesta por confirmación + escalamiento obligatorio (`escalateToHuman = true`, `shouldCreateSmartNote = true`, `selectedMarketingImageIds = []`) y deja Nota Inteligente indicando qué término faltaba documentar.
+     - **Si la IA lo mencionó espontáneamente sin que el cliente lo preguntara**: limpia el término no respaldado de la respuesta sin cortar el flujo de venta.
+2. **Guardrail #2 — Política Dual de Descuentos / Volumen sin Negativas Rígidas (`applyVolumeOrGeneralDiscountGuardrail`)**:
+   - Distingue consultas explícitas de promociones/liquidaciones vigentes (`EXPLICIT_CATALOG_PROMO_OR_CLEARANCE_REGEX`) de solicitudes de descuento sobre una cotización o volumen (`DIRECT_QUOTE_OR_VOLUME_DISCOUNT_REGEX` + contexto de producto/cantidades).
+   - Ante una solicitud de descuento sobre cotización: activa `escalateToHuman = true`, `shouldCreateSmartNote = true`, `selectedMarketingImageIds = []` (no envía fotos genéricas de liquidación no pedidas), agrega la etiqueta comercial configurada (ej. `Cotización Pendiente`) y si el LLM usó un tono negativo rígido (*"nuestros precios son fijos"*, *"no hacemos descuentos"*) lo sustituye por una canalización cálida (*"Los precios compartidos son los de lista; ya dejé anotada tu solicitud junto con tu pedido para revisar opciones al trabajar tu cotización formal"*), consciente de `afterHoursWindow.whenPhrase`.
+3. **Guardrail #3 — Solicitud Explícita de Asesor Humano**:
+   - Detecta frases explícitas (*"hablar con un humano"*, *"pásame con un asesor"*, *"persona real"*) y fuerza `escalateToHuman = true`, `shouldCreateSmartNote = true` y respuesta cálida en 1.ª persona consciente de horario hábil vs fuera de horario.
+4. **Guardrail #4 — Política Parametrizable de Apartados / Reservas y Pin de Ubicación (`[location]`)**:
+   - Si el tenant define política de apartados/reservas (`tenantPolicies.layawayPolicyText`), verifica que la respuesta la refleje exactamente y escala con Smart Note; si llega `[location]` en los mensajes recientes, agradece en 1.ª persona, escala y deja Smart Note para cotizar transporte.
+5. **Guardrail #5 — Garantía de Smart Note al Escalar + Sanitizador 1.ª Persona & Ventana Post-Horario**:
+   - Si `parsed.escalateToHuman === true` y `smartNoteText` viene vacío, sintetiza automáticamente una nota determinística con `parsed.reason` y el resumen de `latestClientMessages` (`<= 240` chars).
+   - Sanitiza fugas en 3.ª persona (*"uno de nuestros asesores revisará"* → *"ya reviso"*), elimina promesas prohibidas de inmediatez (*"en breve"* fuera de horario → `afterHoursWindow.whenPhrase`) y corrige frases de *"mañana"* cuando el cliente escribió de madrugada (`isPreOpenSameDay === true`, `00:00–07:59`).
+

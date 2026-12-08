@@ -1,25 +1,24 @@
 # `steven-agentic-ai-interface-ux`
 
-Arquitectura UX para **interfaces de chat, copilotos e IA agéntica**, convirtiendo la conversación en un espacio de trabajo verificable, fluido y sin saltos visuales.
+Arquitectura full-stack de **UX e ingeniería de alta velocidad para interfaces de chat, copilotos e IA agéntica**, combinando baja latencia real, streaming fluido a 60fps, transparencia operativa y renderizado verificable sin saltos visuales.
 
 ---
 
-## 🧩 Los 7 Patrones Esenciales
+## 🧩 Los 4 Pilares
 
-1. **Empty State (*Recognition over Recall*):** `3–4` prompt chips accionables específicos del dominio en vez de pantallas vacías.
-2. **Atmósfera cálida y granulada:** Film Grain `6%–8%` anti-bandas, sin degradados plástico-neón.
-3. **Labor Illusion calibrada:** pasos intermedios reales con tiempos en `tabular-nums`, colapsables al finalizar.
-4. **Citas verificables *Origin-Aware* (`[1]`, `[2]`):** popovers que nacen desde el chip citado con extracto y enlace real.
-5. **Streaming Zero-CLS + Smart Auto-Scroll:** `CLS < 0.05` y pausa automática del scroll si el usuario sube a leer (`"↓ Jump to latest"`).
-6. **Brushing & Linking bidireccional:** hover sincronizado entre entidades del texto y barras/series de gráficos.
-7. **Human-in-the-Loop (HITL) + Undo optimista (`0ms`):** tarjeta previa de confirmación (`Not now` / `Approve`) antes de mutaciones irreversibles.
+1. **Velocidad, Fast-Paths e Inmediatez de Inferencia:** fast-paths Pre-LLM en `0ms`, calibración adaptativa de `ThinkingLevel`/tokens y estrategia *0-Tool First Turn*.
+2. **Streaming NDJSON, Suavizador `rAF` 60fps y Revelación Progresiva:** streaming Zero-CLS (`CLS < 0.05`) y Smart Auto-Scroll que respeta al usuario cuando sube a leer.
+3. **Visibilidad de Procesamiento en Vivo & Recomendaciones Click-Pap:** *Labor Illusion* con tiempos reales en `tabular-nums`, traza de herramientas y sugerencias accionables `Click-Pap` (`<<OPCIONES>>`).
+4. **Renderizado Semántico, HITL, Resiliencia y Persistencia Acotada:** citas verificables *origin-aware*, *Brushing & Linking* texto ↔ gráficos, aprobación *Human-in-the-Loop* con `Undo` optimista y persistencia controlada.
 
 ---
 
 ## 📂 Contenido de esta Carpeta
 
-* [`SKILL.md`](./SKILL.md) — Los 7 patrones y checklist de auditoría AI/Chat UX.
-* [`references/agentic-ui-patterns-and-code.md`](./references/agentic-ui-patterns-and-code.md) — Implementaciones completas en React + TypeScript + Tailwind.
+* [`SKILL.md`](./SKILL.md) — Especificación completa de los 4 pilares y **Checklist de Auditoría AI / Chat UX (14 puntos)**.
+* [`references/agentic-ui-patterns-and-code.md`](./references/agentic-ui-patterns-and-code.md) — Componentes React + TypeScript listos para producción (traza, Click-Pap y renderizado).
+* [`references/streaming-fastpaths-and-orchestration.md`](./references/streaming-fastpaths-and-orchestration.md) — Patrones de fast-paths Pre-LLM, orquestación, NDJSON y suavizador `rAF` 60fps.
+* [`references/visual-reports-hitl-and-citations.md`](./references/visual-reports-hitl-and-citations.md) — Reportes visuales, citas *origin-aware*, *Brushing & Linking* y flujos HITL.
 
 ## 🚀 Instalación y Triggers
 

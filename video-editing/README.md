@@ -1,0 +1,33 @@
+# 🎞️ Edición de Video Local, Shorts, B-Roll, SFX & 3D (`video-editing/`)
+
+Suite de **8 skills especializadas de edición y postproducción audiovisual local** (FFmpeg, Reels/Shorts, B-Roll en motion graphics, separación de sujetos con SAM 2, diseño sonoro con Openverse/Real SFX/earshot y 3D con Three.js r186). Combina skills creadas desde cero por Steven y adaptaciones curadas de repositorios open-source.
+
+## 📦 Instalación de esta Categoría
+
+```bash
+# Desde la raíz del repositorio stvn_created_skills:
+./install.sh --category video-editing
+```
+
+## 🗂️ Skills Incluidas (8 Skills)
+
+| Carpeta / Skill | Origen / Base | Propósito Principal |
+| :--- | :--- | :--- |
+| [`video_edit_sound_effects`](./video_edit_sound_effects/) | **Propia (100% creada por Steven)** | Stack universal de ingeniería de sonido **Openverse-First** (+5.25M sonidos CC reales) + integración con **Clipwing Real SFX** + **earshot** (oídos locales en CPU con CLAP/AST), con scripts portables de instalación y verificación. |
+| [`video_edit_ffmpeg`](./video_edit_ffmpeg/) | Adaptada de `kajisho5/ffmpeg-skill` | Edición de video y audio con FFmpeg local: corte, unión, reframe, velocidad, subtítulos, overlays, eliminación de silencios, sync multicam, loudness y estabilización. |
+| [`video_edit_claude_shorts`](./video_edit_claude_shorts/) | Adaptada de `AgriciDaniel/claude-shorts` | Conversor interactivo *longform → shortform* (YouTube Shorts, TikTok, Reels): transcripción con `faster-whisper`, selección de clips virales, captions animados en Remotion y exportación FFmpeg. |
+| [`video_edit_ghost_editor`](./video_edit_ghost_editor/) | Adaptada de `kurbaitaev/ghost-editor` | Editor IA de videos *talking-head* y reels desde grabaciones crudas (retakes, pausas, cortes, zooms, B-roll, captions, SFX y QA visual). |
+| [`video_edit_motion_broll`](./video_edit_motion_broll/) | Adaptada de `motion-broll` | Genera clips B-roll de motion graphics sincronizados palabra por palabra con el transcript del hablante (motor HTML/JS + preview comparativo). |
+| [`video_edit_object_separation`](./video_edit_object_separation/) | Adaptada de `object-separation` | Separa personas, productos o manos del fondo de forma 100% local usando **SAM 2** (con selección automática del modelo según GPU/Apple Silicon/CPU). |
+| [`video_edit_sfx`](./video_edit_sfx/) | Adaptada de `sound-effects` (enfoque Vox) | Pase de diseño sonoro medido para motion graphics: detección de beats con `librosa`, colocación de SFX sobre una librería CC0 de 109 `.ogg`, mezcla a `-16 LUFS` y reporte HTML audible. |
+| [`video_edit_threejs`](./video_edit_threejs/) | Consolidada de `CloudAI-X/threejs-skills` | Hub de referencia actualizado a **Three.js r186** (`WebGLRenderer` y `WebGPURenderer` + TSL): escenas 3D, iluminación física, cámaras, animación, materiales, shaders, post-processing y React Three Fiber para video. |
+
+---
+
+## 🎧 Nota sobre `real-sfx` y `earshot` (Instalación Bajo Demanda)
+
+Para mantener este repositorio ligero y sin rutas locales ni binarios/paquetes de máquina, la skill compañera `real-sfx` (Clipwing) y el binario/modelos de `earshot` se instalan automáticamente en cualquier computadora ejecutando el instalador incluido en `video_edit_sound_effects`:
+
+```bash
+python3 ~/.gemini/config/skills/video_edit_sound_effects/scripts/install_audio_stack.py --all
+```

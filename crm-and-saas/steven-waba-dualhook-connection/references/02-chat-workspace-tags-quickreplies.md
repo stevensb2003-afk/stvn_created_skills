@@ -1190,16 +1190,165 @@ export function useAudioRecorder(): AudioRecorderResult {
 }
 ```
 
-### 8.2 Barra Interactiva de Grabación y Pre-Escucha antes de Enviar (`src/components/crm/audio-record-bar.tsx`)
-Cuando el asesor presiona el ícono de micrófono (`Mic`) en `ChatInput`, el compositor muta a `AudioRecordBar`, permitiendo pausar, reanudar, detener para pre-escuchar la nota de voz con scrubber interactivo, descartar (`Trash2`) o despachar (`Send`):
+### 8.1.5 Controlador Compartido de Reproducción, Velocidades Sincronizadas y Waveform Determinístico (`src/lib/utils/crm-audio-player.ts`)
+Centraliza la velocidad de reproducción recordada por sesión (`sessionStorage`), la sincronización instantánea entre todas las burbujas y la barra de pre-escucha (`CustomEvent`), la **exclusión mutua** (reproducir un audio pausa cualquier otro en curso), la preservación de tono vocal multi-navegador (`preservesPitch` / `webkitPreservesPitch` / `mozPreservesPitch`), el generador determinístico de barras de onda y la descarga segura a disco:
+
+> **Velocidades configurables**: Por defecto usa la escalera nativa de WhatsApp `[1, 1.5, 2]` (`1x → 1.5x → 2x → 1x`). Si un proyecto requiere también `3x`, basta con ampliar `AudioPlaybackSpeed = 1 | 1.5 | 2 | 3` y `PLAYBACK_SPEED_OPTIONS = [1, 1.5, 2, 3]` en este único archivo.
+
+```typescript
+// src/lib/utils/crm-audio-player.ts
+export type AudioPlaybackSpeed = 1 | 1.5 | 2; // Extensible a: 1 | 1.5 | 2 | 3
+
+export const CRM_AUDIO_SPEED_EVENT = 'crm:audio-speed-change';
+export const CRM_AUDIO_PLAY_EVENT = 'crm:audio-play';
+
+const SESSION_SPEED_KEY = 'crm_audio_playback_speed';
+export const PLAYBACK_SPEED_OPTIONS: readonly AudioPlaybackSpeed[] = [1, 1.5, 2];
+
+let cachedSpeed: AudioPlaybackSpeed | null = null;
+
+function isValidPlaybackSpeed(value: unknown): value is AudioPlaybackSpeed {
+  return PLAYBACK_SPEED_OPTIONS.includes(value as AudioPlaybackSpeed);
+}
+
+export function getSessionAudioSpeed(): AudioPlaybackSpeed {
+  if (typeof window === 'undefined') return 1;
+  if (cachedSpeed !== null) return cachedSpeed;
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_SPEED_KEY);
+    if (raw !== null) {
+      const parsed = Number(raw);
+      if (isValidPlaybackSpeed(parsed)) {
+        cachedSpeed = parsed;
+        return parsed;
+      }
+    }
+  } catch {
+    // Modo privado o iframe sandboxed
+  }
+  cachedSpeed = 1;
+  return 1;
+}
+
+export function setSessionAudioSpeed(speed: AudioPlaybackSpeed): void {
+  const safeSpeed: AudioPlaybackSpeed = isValidPlaybackSpeed(speed) ? speed : 1;
+  cachedSpeed = safeSpeed;
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(SESSION_SPEED_KEY, String(safeSpeed));
+  } catch {
+    // Ignorar cuotas o restricciones de storage
+  }
+  window.dispatchEvent(new CustomEvent<AudioPlaybackSpeed>(CRM_AUDIO_SPEED_EVENT, { detail: safeSpeed }));
+}
+
+export function getNextPlaybackSpeed(current: AudioPlaybackSpeed): AudioPlaybackSpeed {
+  const idx = PLAYBACK_SPEED_OPTIONS.indexOf(current);
+  if (idx === -1) return 1;
+  return PLAYBACK_SPEED_OPTIONS[(idx + 1) % PLAYBACK_SPEED_OPTIONS.length];
+}
+
+export function formatPlaybackSpeed(speed: AudioPlaybackSpeed): string {
+  return `${speed}x`;
+}
+
+/**
+ * Aplica playbackRate preservando el timbre vocal en Chrome, Safari/iOS y Firefox.
+ * Llamar ANTES y DESPUÉS de `await audio.play()` porque Safari/iOS reinicia rate al iniciar.
+ */
+export function applyAudioElementSpeed(audio: HTMLAudioElement | null, speed: AudioPlaybackSpeed): void {
+  if (!audio) return;
+  audio.playbackRate = speed;
+  audio.preservesPitch = true;
+  const prefixed = audio as HTMLAudioElement & {
+    webkitPreservesPitch?: boolean;
+    mozPreservesPitch?: boolean;
+  };
+  prefixed.webkitPreservesPitch = true;
+  prefixed.mozPreservesPitch = true;
+}
+
+/** Notifica a todos los reproductores montados para pausar cualquier otro audio activo. */
+export function notifyAudioPlayStart(instanceId: string): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<string>(CRM_AUDIO_PLAY_EVENT, { detail: instanceId }));
+}
+
+export function formatAudioTime(seconds: number): string {
+  if (!isFinite(seconds) || isNaN(seconds) || seconds < 0) return '0:00';
+  const totalSeconds = Math.floor(seconds);
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainingSeconds = totalSeconds % 60;
+  return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+}
+
+/** Genera alturas normalizadas (0.24..1.0) determinísticas (FNV-1a + LCG + envolvente vocal). */
+export function generateWaveformBars(seed: string, count = 28): number[] {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const bars: number[] = [];
+  let state = hash >>> 0 || 1337;
+  for (let i = 0; i < count; i++) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const rand = (state & 0xffff) / 0xffff;
+    const position = count > 1 ? i / (count - 1) : 0.5;
+    const envelope = 0.55 + 0.45 * Math.sin(position * Math.PI);
+    const wave = 0.5 + 0.5 * Math.sin(i * 0.85 + (hash & 0xff));
+    const height = 0.24 + 0.76 * (0.58 * rand + 0.42 * wave) * envelope;
+    bars.push(Math.min(1, Math.max(0.24, Number(height.toFixed(3)))));
+  }
+  return bars;
+}
+
+/** Descarga el audio como archivo local (Blob) con fallback a nueva pestaña si hay CORS. */
+export async function downloadAudioFile(url: string, filename = 'nota-de-voz.ogg'): Promise<void> {
+  if (typeof window === 'undefined' || !url) return;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  } catch {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+```
+
+### 8.2 Barra Interactiva de Grabación y Pre-Escucha con Waveform y Velocidad Sincronizada (`src/components/crm/audio-record-bar.tsx`)
+Cuando el asesor presiona el micrófono (`Mic`) en `ChatInput`, el compositor muta a `AudioRecordBar`: permite pausar, reanudar, detener para pre-escuchar con **waveform interactivo de 32 barras**, **selector de velocidad sincronizado** (`1x / 1.5x / 2x`), exclusión mutua con audios del chat, descartar (`Trash2`) o despachar (`Send`) usando 100% tokens semánticos:
 
 ```tsx
 // src/components/crm/audio-record-bar.tsx
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Trash2, Pause, Play, Square, Mic, Send, AlertCircle, X } from 'lucide-react';
 import { RecordingState } from '@/hooks/crm/use-audio-recorder';
+import {
+  AudioPlaybackSpeed,
+  CRM_AUDIO_PLAY_EVENT,
+  CRM_AUDIO_SPEED_EVENT,
+  applyAudioElementSpeed,
+  formatAudioTime,
+  formatPlaybackSpeed,
+  generateWaveformBars,
+  getNextPlaybackSpeed,
+  getSessionAudioSpeed,
+  notifyAudioPlayStart,
+  setSessionAudioSpeed,
+} from '@/lib/utils/crm-audio-player';
+
+const RECORD_BAR_INSTANCE_ID = 'crm-audio-record-bar';
 
 interface AudioRecordBarProps {
   state: RecordingState;
@@ -1213,12 +1362,6 @@ interface AudioRecordBarProps {
   onReset: () => void;
   onSend: () => void;
   disabled?: boolean;
-}
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-  const s = Math.floor(seconds % 60).toString().padStart(2, '0');
-  return `${m}:${s}`;
 }
 
 export function AudioRecordBar({
@@ -1236,59 +1379,89 @@ export function AudioRecordBar({
 }: AudioRecordBarProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackTime, setPlaybackTime] = useState(0);
+  const [speed, setSpeed] = useState<AudioPlaybackSpeed>(1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speedRef = useRef<AudioPlaybackSpeed>(1);
+
+  const previewBars = useMemo(() => generateWaveformBars(audioUrl || 'preview', 32), [audioUrl]);
+
+  useEffect(() => {
+    const initialSpeed = getSessionAudioSpeed();
+    speedRef.current = initialSpeed;
+    setSpeed(initialSpeed);
+    applyAudioElementSpeed(audioRef.current, initialSpeed);
+
+    const handleSpeedEvent = (event: Event) => {
+      const nextSpeed = (event as CustomEvent<AudioPlaybackSpeed>).detail;
+      speedRef.current = nextSpeed;
+      setSpeed(nextSpeed);
+      applyAudioElementSpeed(audioRef.current, nextSpeed);
+    };
+    const handleOtherPlay = (event: Event) => {
+      const activeId = (event as CustomEvent<string>).detail;
+      if (activeId !== RECORD_BAR_INSTANCE_ID && audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+
+    window.addEventListener(CRM_AUDIO_SPEED_EVENT, handleSpeedEvent);
+    window.addEventListener(CRM_AUDIO_PLAY_EVENT, handleOtherPlay);
+    return () => {
+      window.removeEventListener(CRM_AUDIO_SPEED_EVENT, handleSpeedEvent);
+      window.removeEventListener(CRM_AUDIO_PLAY_EVENT, handleOtherPlay);
+    };
+  }, []);
 
   useEffect(() => {
     if (state !== 'stopped') {
       setIsPlaying(false);
       setPlaybackTime(0);
+    } else if (audioRef.current) {
+      applyAudioElementSpeed(audioRef.current, speedRef.current);
     }
-  }, [state]);
+  }, [state, audioUrl]);
 
   const togglePlay = () => {
-    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
     if (isPlaying) {
-      audioRef.current.pause();
+      audio.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current
+      notifyAudioPlayStart(RECORD_BAR_INSTANCE_ID);
+      applyAudioElementSpeed(audio, speedRef.current);
+      audio
         .play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          applyAudioElementSpeed(audio, speedRef.current);
+          setIsPlaying(true);
+        })
         .catch((err) => console.error('[AudioRecordBar] Playback error:', err));
     }
   };
 
-  const handleTimeUpdate = () => {
-    if (audioRef.current) {
-      setPlaybackTime(audioRef.current.currentTime);
-    }
-  };
-
-  const handleEnded = () => {
-    setIsPlaying(false);
-    setPlaybackTime(0);
+  const handleCycleSpeed = () => {
+    const next = getNextPlaybackSpeed(speed);
+    speedRef.current = next;
+    setSpeed(next);
+    setSessionAudioSpeed(next);
+    applyAudioElementSpeed(audioRef.current, next);
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value);
     setPlaybackTime(val);
-    if (audioRef.current) {
-      audioRef.current.currentTime = val;
-    }
+    if (audioRef.current) audioRef.current.currentTime = val;
   };
 
   if (state === 'error') {
     return (
       <div className="p-3 bg-destructive/10 border-t border-border">
         <div className="flex items-center gap-3 bg-card border border-destructive/30 rounded-xl p-3 shadow-xs">
-          <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
+          <AlertCircle className="w-5 h-5 text-destructive shrink-0" />
           <p className="text-sm text-destructive flex-1">{errorMessage || 'Error en la grabación de audio'}</p>
-          <button
-            type="button"
-            onClick={onReset}
-            className="p-1 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted transition-colors"
-            title="Cerrar"
-          >
+          <button type="button" onClick={onReset} className="p-1 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -1305,12 +1478,7 @@ export function AudioRecordBar({
             <span className="relative inline-flex rounded-full h-3 w-3 bg-primary" />
           </span>
           <span className="text-sm font-medium text-foreground flex-1">Accediendo al micrófono...</span>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="p-1.5 text-muted-foreground hover:text-foreground rounded-full transition-colors"
-            title="Cancelar"
-          >
+          <button type="button" onClick={onCancel} className="p-1.5 text-muted-foreground hover:text-foreground rounded-full">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -1319,62 +1487,69 @@ export function AudioRecordBar({
   }
 
   if (state === 'stopped') {
+    const effectiveDuration = durationSeconds > 0 ? durationSeconds : 1;
+    const progressPct = Math.min(100, Math.max(0, (playbackTime / effectiveDuration) * 100));
+
     return (
       <div className="p-3 bg-card border-t border-border">
         {audioUrl && (
           <audio
             ref={audioRef}
             src={audioUrl}
-            onTimeUpdate={handleTimeUpdate}
-            onEnded={handleEnded}
+            onLoadedMetadata={() => applyAudioElementSpeed(audioRef.current, speedRef.current)}
+            onTimeUpdate={() => audioRef.current && setPlaybackTime(audioRef.current.currentTime)}
+            onEnded={() => {
+              setIsPlaying(false);
+              setPlaybackTime(0);
+            }}
             className="hidden"
           />
         )}
-        <div className="flex items-center gap-3 bg-muted/50 border border-border rounded-2xl p-2.5 shadow-xs">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={disabled}
-            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full transition-colors flex-shrink-0"
-            title="Descartar audio"
-          >
+        <div className="flex items-center gap-2.5 sm:gap-3 bg-muted/50 border border-border rounded-2xl p-2.5 shadow-xs">
+          <button type="button" onClick={onCancel} disabled={disabled} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full shrink-0" title="Descartar audio">
             <Trash2 className="w-5 h-5" />
           </button>
-
-          <button
-            type="button"
-            onClick={togglePlay}
-            disabled={disabled}
-            className="p-2 text-primary-foreground bg-primary hover:opacity-90 rounded-full transition-opacity flex-shrink-0 shadow-xs"
-            title={isPlaying ? 'Pausar' : 'Reproducir'}
-          >
+          <button type="button" onClick={togglePlay} disabled={disabled} aria-label={isPlaying ? 'Pausar previsualización' : 'Reproducir previsualización'} className="w-9 h-9 flex items-center justify-center text-primary-foreground bg-primary hover:opacity-90 active:scale-95 rounded-full shrink-0 shadow-xs cursor-pointer disabled:opacity-50">
             {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
           </button>
 
-          <div className="flex-1 flex flex-col justify-center min-w-0">
-            <input
-              type="range"
-              min={0}
-              max={durationSeconds || 1}
-              step={0.1}
-              value={playbackTime}
-              onChange={handleSeek}
-              disabled={disabled}
-              className="w-full h-1.5 bg-border rounded-lg appearance-none cursor-pointer accent-primary"
-            />
-            <div className="flex justify-between text-[11px] text-muted-foreground font-mono mt-1">
-              <span>{formatDuration(playbackTime)}</span>
-              <span>{formatDuration(durationSeconds)}</span>
+          <div className="flex-1 flex flex-col justify-center min-w-0 gap-1">
+            <div className="relative h-6 flex items-center">
+              <div className="flex items-center justify-between gap-[2px] w-full h-5 pointer-events-none">
+                {previewBars.map((bar, idx) => {
+                  const isPlayed = progressPct > 0 && (idx / previewBars.length) * 100 <= progressPct;
+                  return (
+                    <span
+                      key={idx}
+                      className={`w-[2.5px] sm:w-[3px] rounded-full transition-colors duration-100 ${isPlayed ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                      style={{ height: `${Math.round(bar * 100)}%` }}
+                    />
+                  );
+                })}
+              </div>
+              <span aria-hidden="true" className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-primary shadow-xs pointer-events-none" style={{ left: `clamp(0px, calc(${progressPct}% - 5px), calc(100% - 10px))` }} />
+              <input type="range" min={0} max={effectiveDuration} step={0.1} value={Math.min(playbackTime, effectiveDuration)} onChange={handleSeek} disabled={disabled} aria-label="Posición de la grabación" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-[16px] sm:text-sm" />
+            </div>
+            <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums leading-none">
+              <span>{formatAudioTime(playbackTime)}</span>
+              <span>{formatAudioTime(durationSeconds)}</span>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={onSend}
+            onClick={handleCycleSpeed}
             disabled={disabled}
-            className="p-2.5 text-primary-foreground bg-primary hover:opacity-90 disabled:opacity-50 rounded-full transition-opacity flex-shrink-0 shadow-xs"
-            title="Enviar nota de voz"
+            aria-label={`Velocidad de reproducción ${formatPlaybackSpeed(speed)}`}
+            title="Cambiar velocidad de reproducción"
+            className={`h-7 min-w-[40px] px-2.5 rounded-full text-[11px] font-bold tabular-nums tracking-tight transition-transform active:scale-95 cursor-pointer select-none shrink-0 disabled:opacity-50 ${
+              speed !== 1 ? 'bg-primary text-primary-foreground shadow-xs' : 'bg-muted hover:bg-accent text-foreground border border-border'
+            }`}
           >
+            {formatPlaybackSpeed(speed)}
+          </button>
+
+          <button type="button" onClick={onSend} disabled={disabled} className="p-2.5 text-primary-foreground bg-success hover:opacity-90 disabled:opacity-50 rounded-full shrink-0 shadow-xs cursor-pointer" title="Enviar nota de voz">
             <Send className="w-4 h-4 ml-0.5" />
           </button>
         </div>
@@ -1383,39 +1558,22 @@ export function AudioRecordBar({
   }
 
   const isPaused = state === 'paused';
-
   return (
     <div className="p-3 bg-card border-t border-border">
-      <div
-        className={`flex items-center gap-3 rounded-2xl p-2.5 border transition-all ${
-          isPaused
-            ? 'bg-amber-500/10 border-amber-500/30'
-            : 'bg-destructive/10 border-destructive/30 shadow-xs'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={onCancel}
-          className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full transition-colors flex-shrink-0"
-          title="Cancelar y descartar"
-        >
+      <div className={`flex items-center gap-3 rounded-2xl p-2.5 border transition-all ${isPaused ? 'bg-warning/10 border-warning/30' : 'bg-destructive/10 border-destructive/30 shadow-xs'}`}>
+        <button type="button" onClick={onCancel} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full shrink-0" title="Cancelar y descartar">
           <Trash2 className="w-5 h-5" />
         </button>
-
         <div className="flex-1 flex items-center gap-2.5 overflow-hidden">
           {isPaused ? (
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 flex-shrink-0" />
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-warning shrink-0" />
           ) : (
-            <span className="relative flex h-3 w-3 flex-shrink-0">
+            <span className="relative flex h-3 w-3 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
               <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive" />
             </span>
           )}
-
-          <span className="text-sm font-mono font-semibold text-foreground">
-            {formatDuration(durationSeconds)}
-          </span>
-
+          <span className="text-sm font-mono font-semibold tabular-nums text-foreground">{formatAudioTime(durationSeconds)}</span>
           {!isPaused ? (
             <div className="flex items-center gap-0.5 h-4 ml-1">
               <span className="w-0.5 h-2 bg-destructive/70 rounded-full animate-[pulse_0.6s_ease-in-out_infinite]" />
@@ -1425,38 +1583,15 @@ export function AudioRecordBar({
               <span className="w-0.5 h-1.5 bg-destructive/70 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]" />
             </div>
           ) : (
-            <span className="text-xs font-medium text-amber-600 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
-              Pausado
-            </span>
+            <span className="text-xs font-medium text-warning bg-warning/15 border border-warning/30 px-2 py-0.5 rounded-full">Pausado</span>
           )}
         </div>
-
         {isPaused ? (
-          <button
-            type="button"
-            onClick={onResume}
-            className="p-2 text-destructive hover:bg-amber-500/15 rounded-full transition-colors flex-shrink-0"
-            title="Reanudar grabación"
-          >
-            <Mic className="w-5 h-5" />
-          </button>
+          <button type="button" onClick={onResume} className="p-2 text-destructive hover:bg-warning/15 rounded-full shrink-0" title="Reanudar grabación"><Mic className="w-5 h-5" /></button>
         ) : (
-          <button
-            type="button"
-            onClick={onPause}
-            className="p-2 text-destructive hover:bg-destructive/15 rounded-full transition-colors flex-shrink-0"
-            title="Pausar grabación"
-          >
-            <Pause className="w-5 h-5" />
-          </button>
+          <button type="button" onClick={onPause} className="p-2 text-destructive hover:bg-destructive/15 rounded-full shrink-0" title="Pausar grabación"><Pause className="w-5 h-5" /></button>
         )}
-
-        <button
-          type="button"
-          onClick={onStop}
-          className="p-2 text-white bg-destructive hover:opacity-90 rounded-full transition-opacity flex-shrink-0 shadow-xs"
-          title="Finalizar y revisar"
-        >
+        <button type="button" onClick={onStop} className="p-2 text-destructive-foreground bg-destructive hover:opacity-90 rounded-full shrink-0 shadow-xs" title="Finalizar y revisar">
           <Square className="w-4 h-4 fill-current" />
         </button>
       </div>
@@ -1465,225 +1600,334 @@ export function AudioRecordBar({
 }
 ```
 
-### 8.3 Reproductor Visual de Notas de Voz en Burbujas Enviadas y Recibidas (`src/components/crm/voice-note-player.tsx`)
-Renderiza cualquier mensaje `type === 'audio'` (tanto notas de voz enviadas desde el CRM/móvil `isUs === true` como notas de voz recibidas del cliente `isUs === false`). Si por alguna razón un audio histórico aún no tenía `mediaUrl` en Storage, presenta el botón de descarga bajo demanda; cuando `mediaUrl` está disponible, despliega el reproductor con Play/Pause, scrubber de línea de tiempo, contador `currentTime / duration` y selector de velocidad (`1x` / `1.5x` / `2x`):
+### 8.3 Reproductor Visual Estilo WhatsApp con Waveform de 28 Barras, Exclusión Mutua y Velocidad Persistente (`src/components/crm/voice-note-player.tsx`)
+Renderiza toda burbuja `type === 'audio'` (enviada `isUs === true` o recibida `isUs === false`) contemplando los **4 estados reales** (`sending` optimista, `!mediaUrl` con descarga bajo demanda, `failed` y listo para reproducir), waveform interactivo de 28 barras con thumb deslizable, exclusión mutua y velocidad sincronizada por sesión:
 
 ```tsx
 // src/components/crm/voice-note-player.tsx
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Download } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Download, Loader2, Mic, Pause, Play } from 'lucide-react';
+import { CrmMessageStatus } from '@/lib/types/crm';
+import {
+  AudioPlaybackSpeed,
+  CRM_AUDIO_PLAY_EVENT,
+  CRM_AUDIO_SPEED_EVENT,
+  applyAudioElementSpeed,
+  formatAudioTime,
+  formatPlaybackSpeed,
+  generateWaveformBars,
+  getNextPlaybackSpeed,
+  getSessionAudioSpeed,
+  notifyAudioPlayStart,
+  setSessionAudioSpeed,
+} from '@/lib/utils/crm-audio-player';
 
 interface VoiceNotePlayerProps {
+  messageId?: string;
   mediaUrl?: string;
   isUs: boolean;
+  status?: CrmMessageStatus;
+  initialDuration?: number;
   onDownload?: () => void;
   downloading?: boolean;
 }
 
-const PLAYBACK_RATES = [1, 1.5, 2] as const;
+export function VoiceNotePlayer({
+  messageId,
+  mediaUrl,
+  isUs,
+  status,
+  initialDuration,
+  onDownload,
+  downloading = false,
+}: VoiceNotePlayerProps) {
+  const reactId = useId();
+  const instanceId = `${messageId || 'vn'}-${reactId}`;
+  const initialSafeDuration =
+    initialDuration && isFinite(initialDuration) && initialDuration > 0 ? initialDuration : 0;
 
-export function VoiceNotePlayer({ mediaUrl, isUs, onDownload, downloading }: VoiceNotePlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState(initialSafeDuration);
   const [currentTime, setCurrentTime] = useState(0);
-  const [rateIdx, setRateIdx] = useState(0);
+  const [speed, setSpeed] = useState<AudioPlaybackSpeed>(1);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speedRef = useRef<AudioPlaybackSpeed>(1);
+  const durationRef = useRef<number>(initialSafeDuration);
+
+  const bars = useMemo(() => generateWaveformBars(messageId || mediaUrl || 'audio', 28), [messageId, mediaUrl]);
 
   useEffect(() => {
-    if (!mediaUrl) return;
+    const initialSpeed = getSessionAudioSpeed();
+    speedRef.current = initialSpeed;
+    setSpeed(initialSpeed);
+    applyAudioElementSpeed(audioRef.current, initialSpeed);
+
+    const handleSpeedEvent = (event: Event) => {
+      const nextSpeed = (event as CustomEvent<AudioPlaybackSpeed>).detail;
+      speedRef.current = nextSpeed;
+      setSpeed(nextSpeed);
+      applyAudioElementSpeed(audioRef.current, nextSpeed);
+    };
+    const handleOtherPlay = (event: Event) => {
+      const activeId = (event as CustomEvent<string>).detail;
+      if (activeId !== instanceId && audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+
+    window.addEventListener(CRM_AUDIO_SPEED_EVENT, handleSpeedEvent);
+    window.addEventListener(CRM_AUDIO_PLAY_EVENT, handleOtherPlay);
+    return () => {
+      window.removeEventListener(CRM_AUDIO_SPEED_EVENT, handleSpeedEvent);
+      window.removeEventListener(CRM_AUDIO_PLAY_EVENT, handleOtherPlay);
+    };
+  }, [instanceId]);
+
+  useEffect(() => {
+    if (initialDuration && isFinite(initialDuration) && initialDuration > 0) {
+      setDuration((prev) => {
+        const next = prev > 0 ? prev : initialDuration;
+        durationRef.current = next;
+        return next;
+      });
+    }
+  }, [initialDuration]);
+
+  useEffect(() => {
+    if (!mediaUrl) {
+      audioRef.current = null;
+      setIsPlaying(false);
+      setProgress(0);
+      setCurrentTime(0);
+      return;
+    }
+
     const audio = new Audio(mediaUrl);
     audio.preload = 'metadata';
-    audio.playbackRate = PLAYBACK_RATES[rateIdx];
+    applyAudioElementSpeed(audio, speedRef.current);
     audioRef.current = audio;
 
-    const setAudioData = () => {
+    const syncDuration = () => {
       if (isFinite(audio.duration) && !isNaN(audio.duration) && audio.duration > 0) {
+        durationRef.current = audio.duration;
         setDuration(audio.duration);
       }
     };
-
-    const setAudioTime = () => {
+    const syncTime = () => {
       setCurrentTime(audio.currentTime);
-      if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
-        setProgress((audio.currentTime / audio.duration) * 100);
-      }
+      const total =
+        isFinite(audio.duration) && !isNaN(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : durationRef.current;
+      if (total > 0) setProgress(Math.min(100, (audio.currentTime / total) * 100));
     };
-
     const onEnded = () => {
+      if (audio.currentTime > 0) {
+        setDuration((prev) => {
+          const next = prev === 0 ? audio.currentTime : prev;
+          durationRef.current = next;
+          return next;
+        });
+      }
       setIsPlaying(false);
       setProgress(0);
       setCurrentTime(0);
     };
-
     const onError = () => {
       console.warn('[VoiceNotePlayer Error]:', audio.error, mediaUrl);
       setIsPlaying(false);
     };
 
-    audio.addEventListener('loadedmetadata', setAudioData);
-    audio.addEventListener('durationchange', setAudioData);
-    audio.addEventListener('canplay', setAudioData);
-    audio.addEventListener('timeupdate', setAudioTime);
+    audio.addEventListener('loadedmetadata', syncDuration);
+    audio.addEventListener('durationchange', syncDuration);
+    audio.addEventListener('canplay', syncDuration);
+    audio.addEventListener('timeupdate', syncTime);
     audio.addEventListener('ended', onEnded);
     audio.addEventListener('error', onError);
 
     return () => {
-      audio.removeEventListener('loadedmetadata', setAudioData);
-      audio.removeEventListener('durationchange', setAudioData);
-      audio.removeEventListener('canplay', setAudioData);
-      audio.removeEventListener('timeupdate', setAudioTime);
+      audio.removeEventListener('loadedmetadata', syncDuration);
+      audio.removeEventListener('durationchange', syncDuration);
+      audio.removeEventListener('canplay', syncDuration);
+      audio.removeEventListener('timeupdate', syncTime);
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
       audio.pause();
+      if (audioRef.current === audio) audioRef.current = null;
+      setIsPlaying(false);
+      setProgress(0);
+      setCurrentTime(0);
     };
   }, [mediaUrl]);
 
   const togglePlayPause = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!audioRef.current) return;
-
+    const audio = audioRef.current;
+    if (!audio) return;
     if (isPlaying) {
-      audioRef.current.pause();
+      audio.pause();
       setIsPlaying(false);
-    } else {
-      try {
-        audioRef.current.playbackRate = PLAYBACK_RATES[rateIdx];
-        await audioRef.current.play();
-        setIsPlaying(true);
-      } catch (err) {
-        console.warn('[VoiceNotePlayer play error]:', err);
-        setIsPlaying(false);
-      }
+      return;
     }
-  };
-
-  const cycleRate = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const nextIdx = (rateIdx + 1) % PLAYBACK_RATES.length;
-    setRateIdx(nextIdx);
-    if (audioRef.current) {
-      audioRef.current.playbackRate = PLAYBACK_RATES[nextIdx];
+    try {
+      notifyAudioPlayStart(instanceId);
+      applyAudioElementSpeed(audio, speedRef.current);
+      await audio.play();
+      applyAudioElementSpeed(audio, speedRef.current);
+      setIsPlaying(true);
+    } catch (err) {
+      console.warn('[VoiceNotePlayer play error]:', err);
+      setIsPlaying(false);
     }
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.stopPropagation();
-    if (!audioRef.current) return;
-    const newTime = (Number(e.target.value) / 100) * duration;
-    audioRef.current.currentTime = newTime;
-    setProgress(Number(e.target.value));
+    const audio = audioRef.current;
+    if (!audio) return;
+    const effectiveDuration =
+      duration > 0
+        ? duration
+        : isFinite(audio.duration) && !isNaN(audio.duration) && audio.duration > 0
+        ? audio.duration
+        : 0;
+    if (!effectiveDuration || !isFinite(effectiveDuration)) return;
+    const pct = Number(e.target.value);
+    const newTime = (pct / 100) * effectiveDuration;
+    audio.currentTime = newTime;
+    setProgress(pct);
     setCurrentTime(newTime);
   };
 
-  const formatTime = (time: number) => {
-    if (isNaN(time)) return '0:00';
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  const handleCycleSpeed = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = getNextPlaybackSpeed(speed);
+    speedRef.current = next;
+    setSpeed(next);
+    setSessionAudioSpeed(next);
+    applyAudioElementSpeed(audioRef.current, next);
   };
 
-  if (!mediaUrl && onDownload) {
+  if (!mediaUrl && status === 'sending') {
     return (
-      <div
-        className={`flex items-center gap-3 w-52 h-14 rounded-full px-2 py-1 cursor-pointer transition-colors duration-150 ease-out ${
-          isUs
-            ? 'bg-black/15 hover:bg-black/25 text-chat-outbound-foreground'
-            : 'bg-muted hover:bg-muted/80 text-foreground'
-        }`}
-        onClick={(e) => {
-          e.stopPropagation();
-          onDownload();
-        }}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onDownload();
-          }
-        }}
-        aria-label="Descargar nota de voz"
-      >
-        <button
-          type="button"
-          aria-label="Descargar nota de voz"
-          className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full ${
-            isUs ? 'bg-white text-primary' : 'bg-primary text-primary-foreground'
-          }`}
-        >
-          <Download className="w-5 h-5" />
-        </button>
-        <div className="flex flex-col flex-1">
-          <span className="text-xs font-medium opacity-90">
-            {downloading ? 'Descargando 2do plano...' : 'Descargar audio'}
+      <div className="flex items-center gap-2.5 w-[224px] sm:w-[264px] max-w-full py-0.5 select-none">
+        <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center ${isUs ? 'bg-chat-outbound-foreground/20 text-chat-outbound-foreground' : 'bg-primary/15 text-primary'}`}>
+          <Loader2 className="w-4 h-4 animate-spin" />
+        </div>
+        <div className="flex flex-col flex-1 min-w-0 gap-1">
+          <div className="flex items-center justify-between gap-[1.5px] sm:gap-[2px] w-full h-4 opacity-40">
+            {bars.map((bar, idx) => (
+              <span key={idx} className={`w-[2.5px] sm:w-[3px] rounded-full ${isUs ? 'bg-chat-outbound-foreground/60' : 'bg-muted-foreground/40'}`} style={{ height: `${Math.round(bar * 100)}%` }} />
+            ))}
+          </div>
+          <span className={`text-[11px] font-medium leading-none truncate ${isUs ? 'text-chat-outbound-foreground/85' : 'text-muted-foreground'}`}>
+            Enviando nota de voz...
           </span>
         </div>
       </div>
     );
   }
 
+  if (!mediaUrl) {
+    const canDownload = Boolean(onDownload) && status !== 'failed';
+    const label =
+      status === 'failed' ? 'Error al enviar audio' : downloading ? 'Descargando audio...' : canDownload ? 'Descargar nota de voz' : 'Audio no disponible';
+    return (
+      <div
+        className={`flex items-center gap-2.5 w-[224px] sm:w-[264px] max-w-full py-0.5 select-none ${canDownload ? 'cursor-pointer group/dl' : 'opacity-75'}`}
+        onClick={(e) => {
+          if (!canDownload) return;
+          e.stopPropagation();
+          onDownload?.();
+        }}
+        role={canDownload ? 'button' : undefined}
+        tabIndex={canDownload ? 0 : undefined}
+        onKeyDown={(e) => {
+          if (canDownload && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onDownload?.();
+          }
+        }}
+        aria-label={canDownload ? 'Descargar nota de voz' : label}
+      >
+        <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center transition-transform ${canDownload ? 'group-hover/dl:scale-105 active:scale-95' : ''} ${isUs ? 'bg-chat-outbound-foreground/20 text-chat-outbound-foreground' : 'bg-primary/15 text-primary'}`}>
+          {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+        </div>
+        <div className="flex flex-col flex-1 min-w-0 gap-1">
+          <div className="flex items-center justify-between gap-[1.5px] sm:gap-[2px] w-full h-4 opacity-45">
+            {bars.map((bar, idx) => (
+              <span key={idx} className={`w-[2.5px] sm:w-[3px] rounded-full ${isUs ? 'bg-chat-outbound-foreground/50' : 'bg-muted-foreground/35'}`} style={{ height: `${Math.round(bar * 100)}%` }} />
+            ))}
+          </div>
+          <span className={`text-[11px] font-medium leading-none truncate ${isUs ? 'text-chat-outbound-foreground/85' : 'text-muted-foreground'}`}>{label}</span>
+        </div>
+      </div>
+    );
+  }
+
+  const clampedProgress = Math.min(100, Math.max(0, isNaN(progress) ? 0 : progress));
+
   return (
-    <div
-      className={`flex items-center gap-2.5 w-64 h-14 rounded-full px-2 py-1 my-1 ${
-        isUs ? 'bg-black/15 text-chat-outbound-foreground' : 'bg-muted text-foreground'
-      }`}
-      onClick={(e) => e.stopPropagation()}
-      style={{ '--thumb-bg': isUs ? '#ffffff' : 'hsl(var(--primary))' } as React.CSSProperties}
-    >
+    <div className="flex items-center gap-2.5 w-[224px] sm:w-[264px] max-w-full py-0.5 select-none" onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         onClick={togglePlayPause}
         aria-label={isPlaying ? 'Pausar nota de voz' : 'Reproducir nota de voz'}
-        className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-transform duration-150 ease-out motion-safe:active:scale-95 shadow-xs ${
-          isUs ? 'bg-white text-primary hover:opacity-90' : 'bg-primary text-primary-foreground hover:opacity-90'
+        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0 flex items-center justify-center transition-transform active:scale-95 cursor-pointer shadow-xs ${
+          isUs ? 'bg-chat-outbound-foreground text-primary hover:opacity-90' : 'bg-primary text-primary-foreground hover:opacity-90'
         }`}
       >
-        {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
+        {isPlaying ? <Pause className="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-current" /> : <Play className="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-current ml-0.5" />}
       </button>
 
-      <div className="flex flex-col flex-1 gap-1 min-w-0">
-        <div className="flex items-center h-4 group">
-          <input
-            type="range"
-            min="0"
-            max="100"
-            aria-label="Línea de tiempo de la nota de voz"
-            value={isNaN(progress) ? 0 : progress}
-            onChange={handleSeek}
-            className="w-full h-1.5 appearance-none rounded-full outline-none cursor-pointer transition-all duration-150 ease-out"
-            style={{
-              background: `linear-gradient(to right, ${
-                isUs ? '#fff' : 'hsl(var(--primary))'
-              } ${progress}%, ${isUs ? 'rgba(255,255,255,0.3)' : 'rgba(148,163,184,0.35)'} ${progress}%)`,
-            }}
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+        <div className="relative h-6 flex items-center">
+          <div className="flex items-center justify-between gap-[1.5px] sm:gap-[2px] w-full h-5 pointer-events-none">
+            {bars.map((bar, idx) => {
+              const isPlayed = clampedProgress > 0 && (idx / bars.length) * 100 <= clampedProgress;
+              return (
+                <span
+                  key={idx}
+                  className={`w-[2.5px] sm:w-[3px] rounded-full transition-colors duration-100 ${
+                    isPlayed
+                      ? isUs ? 'bg-chat-outbound-foreground' : 'bg-primary'
+                      : isUs ? 'bg-chat-outbound-foreground/35' : 'bg-muted-foreground/35'
+                  }`}
+                  style={{ height: `${Math.round(bar * 100)}%` }}
+                />
+              );
+            })}
+          </div>
+          <span
+            aria-hidden="true"
+            className={`absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full shadow-xs pointer-events-none ${isUs ? 'bg-chat-outbound-foreground' : 'bg-primary'}`}
+            style={{ left: `clamp(0px, calc(${clampedProgress}% - 5px), calc(100% - 10px))` }}
           />
+          <input type="range" min={0} max={100} step={0.5} aria-label="Posición de la nota de voz" value={clampedProgress} onChange={handleSeek} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 text-[16px] sm:text-sm" />
         </div>
-        <div className="flex justify-between items-center text-[10px] font-medium opacity-80 mt-0.5">
-          <span>
-            {isPlaying || currentTime > 0
-              ? formatTime(currentTime)
-              : duration > 0
-              ? formatTime(duration)
-              : '0:00'}
-          </span>
-          {duration > 0 && <span>{formatTime(duration)}</span>}
+        <div className={`flex items-center gap-1 text-[11px] leading-none tabular-nums ${isUs ? 'text-chat-outbound-foreground/85' : 'text-muted-foreground'}`}>
+          <Mic className="w-3 h-3 opacity-75 shrink-0" />
+          <span>{isPlaying || currentTime > 0 ? formatAudioTime(currentTime) : formatAudioTime(duration)}</span>
         </div>
       </div>
 
       <button
         type="button"
-        onClick={cycleRate}
-        className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 transition-colors ${
-          isUs
-            ? 'bg-white/20 hover:bg-white/30 text-white'
-            : 'bg-background hover:bg-accent text-foreground border border-border'
-        }`}
+        onClick={handleCycleSpeed}
+        aria-label={`Velocidad de reproducción ${formatPlaybackSpeed(speed)}`}
         title="Cambiar velocidad de reproducción"
+        className={`h-6 min-w-[38px] px-2 rounded-full text-[11px] font-bold tabular-nums tracking-tight transition-transform active:scale-95 cursor-pointer select-none shrink-0 ${
+          isUs
+            ? speed !== 1 ? 'bg-chat-outbound-foreground text-primary shadow-xs' : 'bg-chat-outbound-foreground/20 hover:bg-chat-outbound-foreground/30 text-chat-outbound-foreground'
+            : speed !== 1 ? 'bg-primary text-primary-foreground shadow-xs' : 'bg-muted hover:bg-accent text-foreground border border-border'
+        }`}
       >
-        {PLAYBACK_RATES[rateIdx]}x
+        {formatPlaybackSpeed(speed)}
       </button>
     </div>
   );
@@ -6396,3 +6640,174 @@ Incluye el servicio `src/lib/services/crm-history-backfill-service.ts`, el endpo
    # (Opcional) Limpieza exclusiva ultrarrápida de etiquetas NUEVO obsoletas
    npx tsx scripts/backfill-crm-history.ts --only-new-leads --apply
    ```
+
+---
+
+## 12. Edición de Mensajes WhatsApp (`15 min`), Replies Completos (`replyTo`), Menú Portal `z-[9999]`, Visor PDF In-App, Reenvío Single/Lote, Errores Meta y Buscador Híbrido (`v5.6`)
+
+> [!IMPORTANT]
+> Todo proyecto construido o auditado con esta skill debe incluir estas 6 capacidades operativas de paridad con WhatsApp nativo y resiliencia móvil, manteniendo **100% tokens semánticos White-Label** y **0 techos `limit(300)`** en buscadores.
+
+### 12.1 Soporte Completo de Edición de Mensajes WhatsApp (Inbound, Ecos Móviles y Ventana CRM de `15 min`)
+
+Meta Cloud API v25.0 **no expone endpoint nativo de edición outbound**, pero sí entrega eventos `type: "edit"` en mensajes entrantes (`value.messages`) y en ecos de Coexistencia (`smb_message_echoes`). La arquitectura completa cubre los 3 orígenes de forma simétrica y auditable:
+
+1. **Extractores Puros y Testeables (`src/lib/utils/crm-webhook-edit-parser.ts`)**:
+```typescript
+// src/lib/utils/crm-webhook-edit-parser.ts
+export interface ParsedEditEvent {
+  targetWaMessageId?: string;
+  newBody?: string;
+  innerType?: string;
+}
+
+function firstNonEmptyString(values: unknown[]): string | undefined {
+  for (const v of values) {
+    if (typeof v === 'string' && v.trim().length > 0) return v.trim();
+  }
+  return undefined;
+}
+
+export function extractMessageEditPayload(rawMsg: any): ParsedEditEvent {
+  if (!rawMsg || typeof rawMsg !== 'object') return {};
+  const targetWaMessageId = firstNonEmptyString([
+    rawMsg.edit?.original_message_id,
+    rawMsg.edit?.message_id,
+    rawMsg.protocol?.key?.id,
+    rawMsg.protocol?.message_id,
+    rawMsg.context?.id,
+  ]);
+  const innerMsg = rawMsg.edit?.message || rawMsg.protocol?.edited_message || rawMsg.edit;
+  const newBody = firstNonEmptyString([
+    innerMsg?.text?.body,
+    innerMsg?.image?.caption,
+    innerMsg?.video?.caption,
+    innerMsg?.document?.caption,
+    rawMsg.text?.body,
+    rawMsg.edit?.body,
+  ]);
+  const innerType = firstNonEmptyString([innerMsg?.type]);
+  return { targetWaMessageId, newBody, innerType };
+}
+
+export function extractMessageRevokeTargetId(rawMsg: any): string | undefined {
+  if (!rawMsg || typeof rawMsg !== 'object') return undefined;
+  return firstNonEmptyString([
+    rawMsg.protocol?.key?.id,
+    rawMsg.protocol?.message_id,
+    rawMsg.context?.id,
+    rawMsg.revoke?.message_id,
+    rawMsg.revoke?.original_message_id,
+  ]);
+}
+```
+
+2. **Procesamiento In-Place en Webhook (`handleMessageEdit` en `crm-message-events.ts`)**:
+   - Localiza el documento original buscando primero `where('waMessageId', '==', targetWaMessageId).limit(1)` y como respaldo `messagesRef.doc(targetWaMessageId).get()`.
+   - En un único `firestore.batch()` actualiza `body: newBody`, `isEdited: true`, `editedAt`, preserva `originalBody: data.originalBody || data.body || ''`, agrega el texto anterior a `editHistory` (capado a los últimos `10` registros), **recalcula `searchTokens` con `generateMessageSearchTokens(newBody, extraText)`** para que el texto editado sea buscable al instante, actualiza `crm_conversations.lastMessageText = newBody` **solo si el mensaje editado era el más reciente** (`orderBy('createdAt', 'desc').limit(1)`), y marca el evento en `crm_webhook_log`.
+   - **Regla estricta anti-duplicados**: un evento `msg.type === 'edit'` **NUNCA** debe re-disparar `scheduleAiEvaluationOnInboundMessage` ni caer al fallback `[Mensaje edit]` / `[edit desde móvil]`. Si el mensaje original no existía aún en Firestore pero viene `parsedEdit.newBody`, se guarda como burbuja `isEdited: true`.
+
+3. **Endpoint Outbound `POST /api/crm/messages/edit` (Ventana de `15 min` + Corrección Citada)**:
+   - Protegido por `verifyCrmRequestAuth(request, 'crm.chats')`.
+   - Valida: `1)` permisos de conversación (rechaza `403` si el chat comercial está asignado a otro asesor y no es admin), `2)` dirección `outbound` y autoría (`caller.isCrmAdmin || !msgData.senderUserId || msgData.senderUserId === caller.uid`), `3)` `msgData.type === 'text' && !msgData.isRevoked`, `4)` ventana estricta **`EDIT_WINDOW_MS = 15 * 60 * 1000`** desde `msgData.createdAt` (`400` si expiró), y `5)` que `newText !== msgData.body`.
+   - Despacha la corrección al WhatsApp del cliente vía Dualhook citando el mensaje original (`sendTextMessage(recipientPhone, newText, msgData.waMessageId)`), y con un `WriteBatch` atómico actualiza la burbuja in-place (`body`, `isEdited: true`, `editedAt`, `originalBody`, `editHistory`, `searchTokens`, `editedViaCorrectionMessageId`), actualiza `lastMessageText` si era el último mensaje y registra `whatsapp.crm.edit_correction` en `crm_webhook_log` (para que su eco no duplique burbujas).
+   - **UX en `ChatInput` y `MessageBubble`**:
+     - `ChatEditMessageBanner` (mutuamente excluyente con `ChatReplyQuoteBanner`: activar edición limpia `replyingTo` y adjuntos, precarga `editingMessage.text`, enfoca al final del cursor, permite cancelar con `Esc` y cambia el botón enviar por `Check` de guardado).
+     - En `MessageBubble`, si `message.isEdited === true`, renderiza `· ✎ Editado` junto a la hora con `title={message.originalBody ? \`Original: \${message.originalBody}\` : 'Mensaje editado'}`.
+
+---
+
+### 12.2 Menú Contextual en Portal Inteligente (`MessageBubbleMenu` `z-[9999]`), Guardado Vivo de Ubicación y Ciclo Completo de Replies (`replyTo`)
+
+1. **`MessageBubbleMenu` en Portal Flotante `z-[9999]` (`src/components/crm/message-bubble-menu.tsx`)**:
+   - **Nunca** renderizar el menú de `⋮` con `position: absolute` dentro de la burbuja (queda recortado por `overflow-hidden` del contenedor o tapado por `ChatHeader`).
+   - Se monta vía `createPortal(..., document.body)` con `position: fixed; z-index: 9999` y cálculo en `useLayoutEffect` + `requestAnimationFrame`:
+     - Evalúa `spaceAbove = rect.top - 8` vs `spaceBelow = vh - rect.bottom - 8`; si `spaceAbove < menuH + 16 && spaceBelow >= spaceAbove`, abre hacia abajo (ideal en los primeros mensajes pegados al header); clampa `top` y `left` dentro del viewport y cierra en `Escape`, `mousedown` fuera o `scroll` externo al menú.
+     - Acciones dinámicas: `Guardar <email>` (si hay correos detectados), `Guardar ubicación` (unificado: persiste `metadata.deliveryMapUrl` en contacto + conversación vía `updateContact`, hidratando en vivo Entrega/Visitas/Proyectos sin abrir forzosamente el panel), `Responder`, `Editar` (visible solo si `canEdit`: `isUs && type === 'text' && !isRevoked && status !== 'sending' && status !== 'failed' && canAuthorEdit && Date.now() - message.timestamp <= 15m`), `Reenviar mensaje`, `Copiar texto` (no-audio), `Guardar en dispositivo` (`downloadAudioFile` en audios) y `Guardar en stickers` (en stickers).
+
+2. **Circuito Completo de Replies / Citas (`replyTo`) de Punta a Punta**:
+   - **Persistencia en Webhook (Inbound y `smb_message_echoes`)**: Cuando `msg.context?.id` o `echo.context?.id` está presente, ejecutar `getOriginalMessageContext(conversationId, waMessageId)` (`where('waMessageId', '==', waMessageId).limit(1)`) para guardar `context: { quotedWaMessageId, quotedMessageId, quotedMessageBody, quotedMessageSenderName, quotedMessageType, quotedMediaUrl }`.
+   - **Composición Saliente**:
+     - Al pulsar `Responder` en cualquier burbuja o en el botón lateral de un álbum `ImageGridBubble` (`onReply(validMessages[0])`), `ChatArea` limpia `editingMessage`, fija `replyingTo`, muestra `ChatReplyQuoteBanner` sobre el compositor y envía `replyContext` adjunto al primer elemento del lote (`idx === 0 ? replyContext : undefined`).
+   - **Hidratación `O(N)` sin lecturas extra**: `useCrmMessages` construye `mediaById` y `mediaByWaId` en memoria para rellenar miniaturas `replyTo.mediaUrl`, `type`, `text` e `id` faltantes.
+   - **Salto Exacto al Mensaje Citado (Intra-Ventana + Sub-Ítem de Álbum + Cross-Window)**:
+     - En `MessageList.handleScrollToMessage(replyTo)`:
+       1. Busca primero sub-ítem individual dentro de un álbum `ImageGridBubble`: `querySelector('[data-sub-message-id="..."]')` o `[data-sub-wa-message-id="..."]` y aplica foco visual `ring-4 ring-primary ring-offset-2 scale-[1.03]` durante `2.5s`.
+       2. Si no es sub-ítem, busca el contenedor `[data-message-id~="..."]` / `[data-wa-message-id~="..."]` y aplica pulso `ring-2 ring-primary ring-offset-2` por `1.5s`.
+       3. **Salto Cross-Window**: Si `handleScrollToMessage` retorna `false` (el mensaje citado es más antiguo que los `50` mensajes cargados en RAM) y existe `replyTo.id`, invocar `onJumpToMessage?.(replyTo.id)` para activar automáticamente el **Target Window Mode (`±30`)** de `useCrmMessages`, cargar el contexto histórico y centrar la burbuja original sin descargar miles de mensajes intermedios.
+
+---
+
+### 12.3 Visor PDF In-App (`PdfViewerModal` + `pdfjs-dist`) y Proxy Streaming Anti-CORS (`/api/crm/media/pdf-proxy`)
+
+Abrir PDFs directamente en una pestaña externa falla en móviles PWA (saca al asesor de la app) y los enlaces firmados de ERPs externos o Firebase Storage suelen expirar o bloquear `fetch()` por CORS.
+
+1. **Dependencia y Worker Estático**:
+   - Instalar `pdfjs-dist` y copiar `node_modules/pdfjs-dist/build/pdf.worker.min.mjs` (o `.js`) a `public/pdf.worker.min.js` en el script `postinstall` de `package.json`.
+   - Incluir `public/pdf.worker.min.js` en las exclusiones o assets servidos con `Content-Type: application/javascript`.
+2. **Proxy Autenticado de Streaming y Refresco de Enlaces (`POST /api/crm/media/pdf-proxy`)**:
+   - Protegido por `verifyCrmRequestAuth(request, 'crm.chats')`.
+   - Acepta `{ conversationId, messageId, rawUrl, fileName, stream?: boolean }`.
+   - Verifica acceso RBAC a la conversación, valida `rawUrl` contra allowlist Anti-SSRF (bucket Firebase Storage del proyecto o dominios CDN confiables del adaptador POS/ERP), refresca automáticamente el enlace firmado si proviene de un ERP con URLs temporales expiradas (`externalDocId` / `posDocId`) persistiendo la nueva URL en `messages/{messageId}.media.url`, y cuando `stream: true` devuelve los bytes `application/pdf` (`Cache-Control: private, max-age=300`) como `ArrayBuffer` limpio para `PdfViewerModal` (cero errores CORS).
+3. **Componente `PdfViewerModal` (`src/components/crm/pdf-viewer-modal.tsx`, Portal `z-[9999]`, Token-Pure)**:
+   - Se registra en la pila móvil: `useCrmMobileBackLayer('crm-pdf-viewer', true, onClose)`.
+   - Carga dinámica `const pdfjsLib = await import('pdfjs-dist'); pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';` + `AbortController` + limpieza de `renderTask.cancel()` y `doc.destroy()` al desmontar.
+   - Renderiza cada página en `<canvas>` adaptado al ancho del contenedor y `dpr = Math.min(window.devicePixelRatio || 1, 2.5)`.
+   - Controles: `Esc` cerrar, `←`/`→` paginar, barra inferior flotante (`Página X / N` + zoom `50%..250%` en pasos de `25%`), descarga local por `Blob`, abrir en pestaña externa (con pre-apertura síncrona de pestaña para evitar popup-blocker) y botón **`Reenviar`** integrado (`onClose(); setTimeout(() => onForward(message), 60)`).
+   - En `MessageBubbleMedia`, hacer clic en cualquier documento PDF (detectado por `type === 'pdf'`, `mimeType === 'application/pdf'`, `externalDocId` o extensión `.pdf`) abre `PdfViewerModal` in-app en lugar de expulsar al usuario del chat.
+
+---
+
+### 12.4 Reenvío Single y por Lote de Álbumes (`ForwardMessageModal` con Búsqueda Profunda Indexada + Auto-Descarga Previa)
+
+1. **Hook `useCrmMessageActions.forwardMessage(targetConversationId, messageOrMessages)`**:
+   - Acepta `Message | Message[]` (1 mensaje individual o el lote completo de fotos de un `ImageGridBubble`).
+   - **Auto-Descarga Preventiva**: Antes de enviar a `POST /api/crm/messages/send`, si `!mediaUrl && message.media?.mediaId && message.chatId && message.id`, ejecuta `await downloadMedia(message.chatId, message.id, message.media.mediaId)` automáticamente para garantizar que reenviar multimedia entrante/móvil nunca falle con `HTTP 400`.
+   - Limpia placeholders con `isSystemPlaceholder(message.text)`, preserva `location`, `fileName` y metadatos del documento, y envía `forwarded: true` secuencialmente para mostrar la etiqueta `↱ Reenviado` en el destino.
+2. **Puntos de Entrada de Reenvío**:
+   - Menú `⋮` de cualquier burbuja (`MessageBubbleMenu`).
+   - Botón de lote junto a `ImageGridBubble` (`Reenviar las N fotos` → pasa el arreglo completo `validMessages`).
+   - Botón `Reenviar` dentro de `MediaLightboxModal` (reenvía el ítem activo de la galería y registra `useCrmMobileBackLayer('crm-media-lightbox', true, onClose)`).
+   - Botón `Reenviar` dentro de `PdfViewerModal`.
+3. **Búsqueda Profunda en `ForwardMessageModal` (Sin Techo `LIVE_LIMIT = 80`)**:
+   - **Antipatrón prohibido**: filtrar únicamente el arreglo `conversations` en RAM (`LIVE_LIMIT = 80`) deja invisibles clientes antiguos a la hora de reenviar una cotización o foto.
+   - **Estándar obligatorio**: conservar los tabs rápidos (`Todos | Clientes | Subdivisiones Operativas`) y el badge/alerta de ventana `>24h`, **fusionando** los chats vivos con una búsqueda remota debounced (`350ms`) sobre `crm_contacts.searchPrefixes` (`qOwn` + `qShared` según RBAC, `limit(30)` + `startAfter`, resolviendo conversaciones en bloques `where('contactId', 'in', chunk30)`), idéntica al motor de `useCrmSidebarSearch`.
+
+---
+
+### 12.5 Traductor Humano de Errores Meta (`crm-meta-errors.ts`), Banner `130497`, Selector Internacional en `NewChatModal` y Regla React Hooks (`#310`)
+
+1. **Traductor Canónico (`src/lib/utils/crm-meta-errors.ts`)**:
+   - Todo `status === 'failed'` proveniente de webhooks `value.statuses` debe persistir `errorCode` (numérico) y `errorMessage`, y renderizarse con `formatMetaDeliveryError(message.errorCode, message.errorMessage)`:
+     - **`130497`** (`isCountryRestrictedMetaError`): *"Meta bloquea envíos API a este país (130497) — Usa WhatsApp Business móvil"* (activa además un banner persistente en `ChatArea` cuando el último mensaje saliente del asesor falló con `130497`).
+     - **`131047`**: *"Ventana de 24 h expirada (131047) — Envía una plantilla"*.
+     - **`131026`**: *"No entregable (131026) — Número sin WhatsApp o versión antigua"*.
+     - **`131049`**: *"Límite de frecuencia de Meta (131049)"*.
+     - **`131053`**: *"Archivo no soportado por WhatsApp (131053)"*.
+     - **`131056`**: *"Demasiados mensajes seguidos (131056) — Reintenta pronto"*.
+   - Bajo toda burbuja fallida (`isUs && message.status === 'failed'`), mostrar un chip semántico (`bg-destructive/10 border-destructive/30 text-destructive`) con `errInfo.shortLabel` y `title={errInfo.detail}`.
+2. **Invariante Crítico React Rules of Hooks (`Error #310`) en `ChatArea`**:
+   - Todos los hooks (`useState`, `useEffect`, `useMemo` como `isCountryApiRestricted`, `useCallback`, `useCrmMobileBackLayer`) **DEBEN declararse ANTES de cualquier retorno temprano (`if (!chat) return ...` o `if (isAssignedToOther && !isAdmin) return ...`)**. Abrir un chat desde estado `chat === null` tras un `useMemo` posterior al `if (!chat)` dispara el crash fatal de producción `React Error #310`.
+3. **Selector Internacional de Países en `NewChatModal`**:
+   - Combina `<Select>` de países (`COUNTRIES`, default parametrizado desde `crm_settings/general.defaultCountryCode` + opción `"Otro"` para códigos internacionales libres) con `parsePhoneInput(raw, currentDialCode)` que detecta automáticamente el país al pegar números con `+506`, `+52`, `+1`, etc., y auto-detecta categoría si el contacto ya existe en `crm_contacts` (`where('phone', 'in', lookupVariants).limit(1)`).
+
+---
+
+### 12.6 `ChatInSearchBar` Completo (Híbrido RAM + Servidor `Mode A` con `AbortController`) y Paginación Profunda en Buscadores
+
+```tsx
+// Patrón obligatorio en src/components/crm/chat-in-search-bar.tsx
+// 1. RAM instantáneo (0ms): filtra `messages` cargados buscando en `text`, `media.filename`, `location.{name,address}`
+//    normalizados con `normalizeSearchText`, excluyendo `isRevoked` y placeholders `[Mensaje edit/revoke]`.
+// 2. Servidor Mode A (debounce 260ms + AbortController): dispara solo cuando cambia `conversationId` o `normalizedQuery` (>=2 chars):
+//    GET /api/crm/messages/search?conversationId=${encodeURIComponent(conversationId)}&q=${encodeURIComponent(trimmedQuery)}
+//    (El servidor consulta `where('searchTokens', 'array-contains', primaryToken).orderBy('createdAt', 'desc').limit(500)`
+//    con fallback `limit(3000)` únicamente si el hilo aún tiene mensajes históricos sin backfill).
+// 3. Fusión deduplicada por `messageId` ordenada cronológicamente ASC (`timestamp`).
+// 4. Auto-navegación exactamente 1 vez por `currentQueryKey` (`${conversationId}:${normalizedQuery}`) al acierto más reciente
+//    (`matches.length - 1`), disparando `onNavigateToMessage(id)` -> `useCrmMessages` Target Window Mode (±30).
+// 5. Atajos: `Enter` siguiente, `Shift+Enter` anterior, `Esc` cerrar; input `text-[16px] sm:text-sm` anti-zoom móvil.
+```
+
+- **En `ChatMessageSearchList` (Resultados Globales de la Barra Lateral)**:
+  - Renderiza fragmentos resaltados en JSX puro (`renderHighlightedSnippet` con `<mark>` sin `dangerouslySetInnerHTML`), soporta scroll infinito automático (`scrollHeight - scrollTop - clientHeight <= 200` → `onLoadMore()`) **y** botón explícito *"Cargar coincidencias más antiguas"* consumiendo `nextCursor: { createdAtMs, path }` de `GET /api/crm/messages/search` (`Mode B`, `SCAN_BATCH_SIZE = 80`, `MAX_SCAN_HOPS = 4`, `GLOBAL_PAGE_LIMIT = 40`, preservando `lastConsumedDoc` para no saltar ningún acierto).
