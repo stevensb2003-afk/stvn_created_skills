@@ -1,0 +1,845 @@
+<template>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #090c15;
+      font-family: "Inter";
+    }
+    .demo-beat {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #demo-beat2,
+    #demo-beat3,
+    #demo-beat4,
+    #demo-b4-flash {
+      opacity: 0;
+    }
+    #demo-svg-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    /* BEAT 1: Polaroid Frame Escape + 2.5D Icon Orbit */
+    #demo-b1-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 46%,
+        rgba(229, 91, 60, 0.18) 0%,
+        rgba(17, 24, 48, 0.52) 38%,
+        #050507 76%
+      );
+      z-index: 1;
+    }
+    #demo-b1-kicker {
+      position: absolute;
+      top: 292px;
+      left: 90px;
+      right: 90px;
+      text-align: center;
+      font-family: "Space Mono";
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #cbd5e1;
+      z-index: 40;
+    }
+    #demo-b1-orbit-back {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+    }
+    #demo-b1-polaroid-frame {
+      position: absolute;
+      left: 132px;
+      top: 830px;
+      width: 816px;
+      height: 720px;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 24px 24px 124px 24px;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.2);
+      z-index: 14;
+    }
+    .demo-b1-aperture {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(170deg, #1b2234 0%, #101522 60%, #090c15 100%);
+      border: 2px solid #e2e8f0;
+    }
+    #demo-b1-presenter-escape {
+      position: absolute;
+      left: 136px;
+      top: 416px;
+      width: 808px;
+      height: 1020px;
+      z-index: 22;
+    }
+    #demo-b1-orbit-front {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+    }
+    .demo-orbit-badge {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 24px;
+      font-family: "Montserrat";
+      font-weight: 900;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+    }
+    #demo-b1-icon-scissors {
+      left: 120px;
+      top: 646px;
+      width: 96px;
+      height: 96px;
+      background: #141720;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+    }
+    #demo-b1-icon-wave {
+      left: 866px;
+      top: 580px;
+      width: 96px;
+      height: 96px;
+      background: var(--accentCobalt, #2563eb);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+    }
+    #demo-b1-icon-play {
+      left: 92px;
+      top: 860px;
+      width: 102px;
+      height: 102px;
+      background: #ffffff;
+    }
+    #demo-b1-icon-spark {
+      left: 146px;
+      top: 1030px;
+      width: 112px;
+      height: 112px;
+      background: #11131a;
+      border: 2px solid rgba(229, 91, 60, 0.55);
+    }
+    #demo-b1-icon-aa {
+      left: 842px;
+      top: 924px;
+      width: 112px;
+      height: 112px;
+      background: var(--editorialCream, #ede8df);
+      color: #090c15;
+      font-size: 42px;
+    }
+    #demo-b1-icon-cc {
+      left: 786px;
+      top: 1116px;
+      width: 118px;
+      height: 82px;
+      background: #0f121a;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 34px;
+      letter-spacing: 0.04em;
+    }
+
+    /* BEAT 2: Growth Curve Behind Z-Sandwich */
+    #demo-b2-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+          circle at 82% 24%,
+          rgba(37, 99, 235, 0.24) 0%,
+          rgba(9, 12, 21, 0) 48%
+        ),
+        radial-gradient(
+          circle at 76% 42%,
+          rgba(229, 91, 60, 0.18) 0%,
+          rgba(9, 12, 21, 0) 44%
+        ),
+        #090c15;
+      z-index: 1;
+    }
+    #demo-b2-grid-svg,
+    #demo-b2-curve-svg {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #demo-b2-grid-svg {
+      z-index: 4;
+    }
+    #demo-b2-curve-svg {
+      z-index: 10;
+    }
+    #demo-b2-sample-tag {
+      position: absolute;
+      top: 294px;
+      left: 94px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Space Mono";
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #cbd5e1;
+      z-index: 12;
+    }
+    .demo-b2-dot-sq {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      background: var(--accentCoral, #e55b3c);
+    }
+    #demo-b2-presenter {
+      position: absolute;
+      left: 60px;
+      top: 430px;
+      width: 960px;
+      height: 1500px;
+      z-index: 20;
+    }
+    #demo-b2-growth-pill {
+      position: absolute;
+      top: 310px;
+      right: 94px;
+      background: var(--accentCoral, #e55b3c);
+      color: #090c15;
+      padding: 18px 34px;
+      border-radius: 20px;
+      font-family: "Montserrat";
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      box-shadow: 0 18px 46px rgba(229, 91, 60, 0.45);
+      z-index: 32;
+    }
+
+    /* BEAT 3: Paper Cutout Stop-Motion (9fps) */
+    #demo-b3-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, var(--paperRed, #e03e1a) 0%, #c83212 100%);
+      z-index: 1;
+    }
+    #demo-b3-kicker-pill {
+      position: absolute;
+      top: 286px;
+      left: 200px;
+      right: 200px;
+      text-align: center;
+      background: #0a0c10;
+      color: #ffffff;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-family: "Space Mono";
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.28);
+      z-index: 35;
+    }
+    .demo-b3-cutout-shadow {
+      position: absolute;
+      filter: drop-shadow(10px 12px 0 rgba(0, 0, 0, 0.28));
+      z-index: 10;
+    }
+    #demo-b3-star {
+      left: 72px;
+      top: 400px;
+      width: 220px;
+      height: 220px;
+    }
+    #demo-b3-circle {
+      right: 46px;
+      top: 355px;
+      width: 344px;
+      height: 344px;
+      border-radius: 50%;
+      background: var(--accentCobalt, #2563eb);
+    }
+    #demo-b3-dot-blue {
+      left: 74px;
+      top: 940px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--accentCobalt, #2563eb);
+    }
+    #demo-b3-dot-cream {
+      right: 84px;
+      top: 912px;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--editorialCream, #ede8df);
+    }
+    #demo-b3-strip-white {
+      left: -34px;
+      top: 1240px;
+      width: 370px;
+      height: 66px;
+      background: #ffffff;
+    }
+    #demo-b3-strip-black {
+      right: -32px;
+      top: 1200px;
+      width: 370px;
+      height: 64px;
+      background: #0a0c10;
+    }
+    #demo-b3-presenter {
+      position: absolute;
+      left: 60px;
+      top: 430px;
+      width: 960px;
+      height: 1520px;
+      z-index: 20;
+    }
+
+    /* BEAT 4: Magazine Cover Editorial Z-Sandwich */
+    #demo-b4-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 42%,
+        #f5f1e9 0%,
+        var(--editorialCream, #ede8df) 65%,
+        #dfd8ca 100%
+      );
+      z-index: 1;
+    }
+    #demo-b4-meta {
+      position: absolute;
+      top: 292px;
+      left: 92px;
+      right: 92px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: "Space Mono";
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #141418;
+      z-index: 14;
+    }
+    .demo-b4-rule {
+      flex: 1;
+      height: 2px;
+      background: #141418;
+    }
+    #demo-b4-masthead {
+      position: absolute;
+      top: 344px;
+      left: 36px;
+      right: 36px;
+      text-align: center;
+      font-family: "Archivo Black";
+      font-size: 196px;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      color: var(--accentCoral, #e55b3c);
+      text-transform: uppercase;
+      z-index: 10;
+    }
+    #demo-b4-left-col {
+      position: absolute;
+      left: 92px;
+      top: 632px;
+      width: 248px;
+      z-index: 16;
+    }
+    .demo-b4-eyebrow {
+      font-family: "Space Mono";
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #9e2a10;
+      margin-bottom: 6px;
+    }
+    .demo-b4-big-num {
+      font-family: "Archivo Black";
+      font-size: 88px;
+      line-height: 0.92;
+      color: #c23919;
+      margin-bottom: 10px;
+    }
+    .demo-b4-copy {
+      font-family: "Inter";
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #141418;
+    }
+    #demo-b4-right-col {
+      position: absolute;
+      right: 92px;
+      top: 632px;
+      width: 268px;
+      text-align: right;
+      z-index: 16;
+    }
+    .demo-b4-headline {
+      font-family: "Montserrat";
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.04;
+      color: #141418;
+      margin-bottom: 10px;
+    }
+    #demo-b4-presenter {
+      position: absolute;
+      left: 60px;
+      top: 300px;
+      width: 960px;
+      height: 1620px;
+      z-index: 20;
+    }
+    #demo-b4-barcode {
+      position: absolute;
+      left: 92px;
+      top: 1168px;
+      background: #ffffff;
+      border: 2px solid #141418;
+      padding: 14px 18px 10px 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+      z-index: 32;
+    }
+    .demo-b4-barcode-num {
+      margin-top: 6px;
+      text-align: center;
+      font-family: "Space Mono";
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #141418;
+    }
+    #demo-b4-seal {
+      position: absolute;
+      right: 94px;
+      top: 1120px;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: #be3819;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(190, 56, 25, 0.38);
+      z-index: 32;
+    }
+    .demo-b4-seal-num {
+      font-family: "Archivo Black";
+      font-size: 54px;
+      line-height: 1;
+      color: #ffffff;
+    }
+    .demo-b4-seal-sub {
+      margin-top: 4px;
+      font-family: "Montserrat";
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    #demo-b4-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* SHARED: Word-by-Word Pop Caption */
+    .demo-caption-wrap {
+      position: absolute;
+      top: 1442px;
+      left: 90px;
+      right: 90px;
+      display: flex;
+      justify-content: center;
+      z-index: 45;
+    }
+    .demo-caption-pill {
+      background: #0a0c10;
+      color: #ffffff;
+      border: 4px solid #ffffff;
+      border-radius: 22px;
+      padding: 12px 42px;
+      font-family: "Montserrat";
+      font-size: 66px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+
+  <div id="root" data-composition-id="demo" data-width="1080" data-height="1920">
+    <!-- Shared Reusable Vector Presenter Bust & Master Silhouette Path -->
+    <svg id="demo-svg-defs" data-layout-ignore viewBox="0 0 640 1100">
+      <defs>
+        <linearGradient id="demoSkinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#EBB99A" />
+          <stop offset="100%" stop-color="#C88765" />
+        </linearGradient>
+        <linearGradient id="demoShirtGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#F8FAFC" />
+          <stop offset="55%" stop-color="#E4EAF2" />
+          <stop offset="100%" stop-color="#CBD5E1" />
+        </linearGradient>
+        <linearGradient id="demoHairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#222836" />
+          <stop offset="100%" stop-color="#0B0D12" />
+        </linearGradient>
+        <path
+          id="demoPresenterOutline"
+          d="M 48,1100 C 54,680 124,554 246,518 L 260,516 L 266,444 C 232,422 214,376 212,356 C 194,350 188,334 188,322 C 188,306 196,292 206,284 C 192,202 214,126 286,98 C 350,74 426,96 446,166 C 454,200 448,248 434,284 C 444,292 452,306 452,322 C 452,334 446,350 428,356 C 426,376 408,422 374,444 L 380,516 L 394,518 C 516,554 586,680 592,1100 Z"
+        />
+        <g id="demoPresenterArt">
+          <!-- White Crewneck T-Shirt extending flush to bottom -->
+          <path d="M 48,1100 C 54,680 124,554 246,518 L 394,518 C 516,554 586,680 592,1100 Z" fill="url(#demoShirtGrad)" />
+          <!-- Subtle shirt folds -->
+          <path d="M 150,760 Q 176,880 156,1080" fill="none" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round" stroke-opacity="0.55" />
+          <path d="M 490,760 Q 464,880 484,1080" fill="none" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round" stroke-opacity="0.55" />
+          <!-- Neck & Soft Jaw Shadow -->
+          <path d="M 268,422 L 372,422 L 382,530 Q 320,572 258,530 Z" fill="url(#demoSkinGrad)" />
+          <path d="M 268,430 Q 320,468 372,430 L 374,458 Q 320,492 266,458 Z" fill="#A46648" fill-opacity="0.32" />
+          <!-- Clean Crewneck Collar Rib (drawn over neck edge) -->
+          <path d="M 244,518 Q 320,590 396,518" fill="none" stroke="#CBD5E1" stroke-width="20" stroke-linecap="round" />
+          <path d="M 244,518 Q 320,590 396,518" fill="none" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round" />
+          <!-- Clip-on Creator Lavalier Mic -->
+          <rect x="306" y="570" width="28" height="36" rx="14" fill="#141821" />
+          <circle cx="320" cy="584" r="5" fill="#E55B3C" />
+          <!-- Ears -->
+          <ellipse cx="212" cy="322" rx="22" ry="38" fill="#D59573" />
+          <ellipse cx="428" cy="322" rx="22" ry="38" fill="#D59573" />
+          <!-- Sculpted Head -->
+          <path d="M 214,262 C 214,126 426,126 426,262 C 426,380 390,454 320,454 C 250,454 214,380 214,262 Z" fill="url(#demoSkinGrad)" />
+          <!-- Modern Swept Textured Hair -->
+          <path d="M 206,278 C 190,196 212,126 286,98 C 350,74 426,96 446,166 C 454,200 448,248 434,278 C 426,236 410,204 378,194 C 344,184 294,184 256,198 C 228,208 214,240 206,278 Z" fill="url(#demoHairGrad)" />
+          <path d="M 254,142 C 304,112 368,114 412,152" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round" stroke-opacity="0.48" />
+          <!-- Eyebrows & Eyes -->
+          <path d="M 244,266 Q 272,256 298,264" fill="none" stroke="#181C24" stroke-width="7" stroke-linecap="round" />
+          <path d="M 342,264 Q 368,256 396,266" fill="none" stroke="#181C24" stroke-width="7" stroke-linecap="round" />
+          <circle cx="272" cy="298" r="8" fill="#141720" />
+          <circle cx="368" cy="298" r="8" fill="#141720" />
+          <circle cx="275" cy="295" r="2.6" fill="#FFFFFF" />
+          <circle cx="371" cy="295" r="2.6" fill="#FFFFFF" />
+          <!-- Clear-Frame Creator Glasses -->
+          <rect x="226" y="274" width="82" height="54" rx="18" fill="rgba(255,255,255,0.14)" stroke="#E2E8F0" stroke-width="6" />
+          <rect x="332" y="274" width="82" height="54" rx="18" fill="rgba(255,255,255,0.14)" stroke="#E2E8F0" stroke-width="6" />
+          <path d="M 308,298 Q 320,290 332,298" fill="none" stroke="#E2E8F0" stroke-width="5" />
+          <line x1="214" y1="292" x2="226" y2="294" stroke="#E2E8F0" stroke-width="5" />
+          <line x1="414" y1="294" x2="426" y2="292" stroke="#E2E8F0" stroke-width="5" />
+          <!-- Nose & Confident Smile -->
+          <path d="M 320,308 L 315,352 Q 320,358 329,352" fill="none" stroke="#B67658" stroke-width="5" stroke-linecap="round" />
+          <path d="M 288,386 Q 320,404 352,386" fill="none" stroke="#8C4838" stroke-width="6" stroke-linecap="round" />
+        </g>
+        <clipPath id="b1PolaroidBottomClip">
+          <path d="M 0,0 L 640,0 L 640,762 L 0,784 Z" />
+        </clipPath>
+      </defs>
+    </svg>
+
+    <!-- BEAT 1 (0.0s - 1.3s): Polaroid Frame Escape + 2.5D Icon Orbit -->
+    <div id="demo-beat1" class="demo-beat">
+      <div id="demo-b1-bg" data-layout-ignore></div>
+      <div id="demo-b1-kicker" data-layout-allow-safe-zone>POLAROID ESCAPE · 2.5D ORBIT</div>
+
+      <div id="demo-b1-orbit-back" data-layout-ignore>
+        <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+          <ellipse cx="540" cy="885" rx="465" ry="175" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-dasharray="12 12" transform="rotate(-17 540 885)" />
+          <ellipse cx="540" cy="915" rx="445" ry="150" fill="none" stroke="rgba(229,91,60,0.3)" stroke-width="3" stroke-dasharray="10 14" transform="rotate(15 540 915)" />
+        </svg>
+        <div id="demo-b1-icon-scissors" class="demo-orbit-badge">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" />
+            <line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" />
+          </svg>
+        </div>
+        <div id="demo-b1-icon-wave" class="demo-orbit-badge">
+          <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round">
+            <line x1="4" y1="10" x2="4" y2="14" /><line x1="8" y1="6" x2="8" y2="18" /><line x1="12" y1="3" x2="12" y2="21" />
+            <line x1="16" y1="7" x2="16" y2="17" /><line x1="20" y1="10" x2="20" y2="14" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="demo-b1-polaroid-frame" data-layout-ignore>
+        <div class="demo-b1-aperture">
+          <svg width="768" height="572" viewBox="0 0 768 572">
+            <defs>
+              <radialGradient id="b1InnerGlow" cx="50%" cy="22%" r="68%">
+                <stop offset="0%" stop-color="#334155" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#0B0F1A" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="768" height="572" fill="url(#b1InnerGlow)" />
+            <circle cx="120" cy="110" r="64" fill="#E55B3C" fill-opacity="0.14" />
+            <circle cx="650" cy="160" r="88" fill="#2563EB" fill-opacity="0.18" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="demo-b1-presenter-escape" data-layout-ignore>
+        <svg width="808" height="1020" viewBox="0 0 640 810">
+          <g clip-path="url(#b1PolaroidBottomClip)">
+            <use href="#demoPresenterArt" />
+            <path d="M 424,256 C 424,358 394,432 332,448" fill="none" stroke="#E55B3C" stroke-width="4" stroke-opacity="0.45" />
+          </g>
+        </svg>
+      </div>
+
+      <div id="demo-b1-orbit-front" data-layout-ignore>
+        <div id="demo-b1-icon-play" class="demo-orbit-badge">
+          <svg width="46" height="46" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="#E55B3C" /></svg>
+        </div>
+        <div id="demo-b1-icon-spark" class="demo-orbit-badge">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#E55B3C" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="22" /><line x1="2" y1="12" x2="22" y2="12" />
+            <line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" />
+          </svg>
+        </div>
+        <div id="demo-b1-icon-aa" class="demo-orbit-badge">Aa</div>
+        <div id="demo-b1-icon-cc" class="demo-orbit-badge">CC</div>
+      </div>
+
+      <div class="demo-caption-wrap">
+        <div id="demo-b1-caption" class="demo-caption-pill" data-layout-allow-safe-zone>ESCAPE</div>
+      </div>
+    </div>
+
+    <!-- BEAT 2 (1.3s - 2.5s): Growth Curve Behind Z-Sandwich -->
+    <div id="demo-beat2" class="demo-beat">
+      <div id="demo-b2-bg" data-layout-ignore></div>
+      <svg id="demo-b2-grid-svg" data-layout-ignore viewBox="0 0 1080 1920">
+        <defs>
+          <pattern id="b2Grid" width="90" height="90" patternUnits="userSpaceOnUse">
+            <path d="M 90 0 L 0 0 0 90" fill="none" stroke="#1B2438" stroke-width="1.6" />
+          </pattern>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#b2Grid)" />
+      </svg>
+
+      <div id="demo-b2-sample-tag" data-layout-allow-safe-zone>
+        <span class="demo-b2-dot-sq"></span>
+        <span>SAMPLE DATA</span>
+      </div>
+
+      <svg id="demo-b2-curve-svg" data-layout-ignore viewBox="0 0 1080 1920">
+        <defs>
+          <linearGradient id="b2AreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#E55B3C" stop-opacity="0.44" />
+            <stop offset="65%" stop-color="#E55B3C" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#E55B3C" stop-opacity="0" />
+          </linearGradient>
+          <filter id="b2Glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="10" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <path id="demo-b2-curve-area" d="M 30,1215 L 175,1185 L 285,1135 L 420,1165 L 555,1045 L 700,940 L 835,715 L 964,468 L 964,1920 L 30,1920 Z" fill="url(#b2AreaGrad)" />
+        <path id="demo-b2-curve-line" d="M 30,1215 L 175,1185 L 285,1135 L 420,1165 L 555,1045 L 700,940 L 835,715 L 964,468" fill="none" stroke="#E55B3C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1520" stroke-dashoffset="1520" filter="url(#b2Glow)" />
+        <circle id="demo-b2-tip-halo" cx="964" cy="468" r="28" fill="#E55B3C" fill-opacity="0.4" />
+        <circle id="demo-b2-tip-dot" cx="964" cy="468" r="12" fill="#FFFFFF" />
+      </svg>
+
+      <div id="demo-b2-presenter" data-layout-ignore>
+        <svg width="960" height="1500" viewBox="0 0 640 1000">
+          <use href="#demoPresenterArt" />
+          <path d="M 424,256 C 424,358 394,432 332,448" fill="none" stroke="#E55B3C" stroke-width="5" stroke-opacity="0.68" />
+        </svg>
+      </div>
+
+      <div id="demo-b2-growth-pill" data-var-text="growthLabel" data-layout-allow-safe-zone>10× GROWTH</div>
+      <div class="demo-caption-wrap">
+        <div id="demo-b2-caption" class="demo-caption-pill" data-layout-allow-safe-zone>GROWTH</div>
+      </div>
+    </div>
+
+    <!-- BEAT 3 (2.5s - 3.8s): Paper Cutout Stop-Motion Collage -->
+    <div id="demo-beat3" class="demo-beat">
+      <div id="demo-b3-bg" data-layout-ignore></div>
+      <div id="demo-b3-kicker-pill" data-layout-allow-safe-zone>PAPER CUTOUT · 9 FPS STOP-MOTION</div>
+
+      <svg id="demo-b3-star" class="demo-b3-cutout-shadow" data-layout-ignore viewBox="0 0 220 220">
+        <polygon points="110,12 138,80 210,86 155,134 172,206 110,168 48,206 65,134 10,86 82,80" fill="#0A0C10" />
+      </svg>
+      <div id="demo-b3-circle" class="demo-b3-cutout-shadow" data-layout-ignore></div>
+      <div id="demo-b3-dot-blue" class="demo-b3-cutout-shadow" data-layout-ignore></div>
+      <div id="demo-b3-dot-cream" class="demo-b3-cutout-shadow" data-layout-ignore></div>
+      <div id="demo-b3-strip-white" class="demo-b3-cutout-shadow" data-layout-ignore></div>
+      <div id="demo-b3-strip-black" class="demo-b3-cutout-shadow" data-layout-ignore></div>
+
+      <div id="demo-b3-presenter" data-layout-ignore>
+        <svg width="960" height="1520" viewBox="0 0 640 1014">
+          <use href="#demoPresenterOutline" x="14" y="16" fill="#0A0C10" fill-opacity="0.3" stroke="#0A0C10" stroke-opacity="0.3" stroke-width="30" stroke-linejoin="round" />
+          <use href="#demoPresenterOutline" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" />
+          <use href="#demoPresenterArt" />
+        </svg>
+      </div>
+
+      <div class="demo-caption-wrap">
+        <div id="demo-b3-caption" class="demo-caption-pill" data-layout-allow-safe-zone>CUTOUT</div>
+      </div>
+    </div>
+
+    <!-- BEAT 4 (3.8s - 5.0s): Magazine Cover Editorial Z-Sandwich -->
+    <div id="demo-beat4" class="demo-beat">
+      <div id="demo-b4-bg" data-layout-ignore></div>
+
+      <div id="demo-b4-meta" data-layout-allow-safe-zone>
+        <span>THE AI EDIT ISSUE</span>
+        <span class="demo-b4-rule"></span>
+        <span>NO. 30 · OCT 2026</span>
+      </div>
+
+      <div id="demo-b4-masthead" data-var-text="magazineMasthead" data-layout-allow-overlap data-layout-allow-overflow data-layout-allow-safe-zone>
+        CREATOR
+      </div>
+
+      <div id="demo-b4-left-col" data-layout-allow-overlap data-layout-allow-safe-zone>
+        <div class="demo-b4-eyebrow">COVER STORY</div>
+        <div class="demo-b4-big-num">10×</div>
+        <div class="demo-b4-copy">Editorial motion in one cut.</div>
+      </div>
+
+      <div id="demo-b4-right-col" data-layout-allow-overlap data-layout-allow-safe-zone>
+        <div class="demo-b4-eyebrow">INSIDE</div>
+        <div class="demo-b4-headline">VIRAL CUTOUT ENGINE</div>
+        <div class="demo-b4-copy">Every frame, crafted.</div>
+      </div>
+
+      <div id="demo-b4-presenter" data-layout-ignore>
+        <svg width="960" height="1620" viewBox="0 0 640 1080">
+          <use href="#demoPresenterArt" />
+        </svg>
+      </div>
+
+      <div id="demo-b4-barcode" data-layout-ignore>
+        <svg width="184" height="82" viewBox="0 0 184 82">
+          <rect x="2" y="0" width="6" height="82" fill="#141418" /><rect x="12" y="0" width="3" height="82" fill="#141418" />
+          <rect x="20" y="0" width="9" height="82" fill="#141418" /><rect x="34" y="0" width="4" height="82" fill="#141418" />
+          <rect x="44" y="0" width="7" height="82" fill="#141418" /><rect x="56" y="0" width="3" height="82" fill="#141418" />
+          <rect x="64" y="0" width="11" height="82" fill="#141418" /><rect x="80" y="0" width="4" height="82" fill="#141418" />
+          <rect x="89" y="0" width="8" height="82" fill="#141418" /><rect x="102" y="0" width="3" height="82" fill="#141418" />
+          <rect x="110" y="0" width="6" height="82" fill="#141418" /><rect x="122" y="0" width="10" height="82" fill="#141418" />
+          <rect x="138" y="0" width="4" height="82" fill="#141418" /><rect x="148" y="0" width="7" height="82" fill="#141418" />
+          <rect x="160" y="0" width="4" height="82" fill="#141418" /><rect x="170" y="0" width="10" height="82" fill="#141418" />
+        </svg>
+        <div class="demo-b4-barcode-num">0 30 2026 10</div>
+      </div>
+
+      <div id="demo-b4-seal" data-layout-allow-overlap data-layout-allow-safe-zone>
+        <div class="demo-b4-seal-num">FX</div>
+        <div class="demo-b4-seal-sub">EDITION<br />INSIDE</div>
+      </div>
+
+      <div class="demo-caption-wrap">
+        <div id="demo-b4-caption" class="demo-caption-pill" data-layout-allow-safe-zone>COVER</div>
+      </div>
+      <div id="demo-b4-flash" data-layout-ignore></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // BEAT 1 (0.00s - 1.30s): Polaroid Frame Escape + 2.5D Icon Orbit (hero t = 0.60s)
+    tl.fromTo(
+      "#demo-b1-polaroid-frame",
+      { rotation: 0, scale: 1.08, y: 40, opacity: 0.2 },
+      { rotation: -3.2, scale: 1.0, y: 0, opacity: 1, duration: 0.34, ease: "power3.out" },
+      0
+    ).to("#demo-b1-polaroid-frame", { rotation: -2.6, y: -8, duration: 0.8, ease: "sine.inOut" }, 0.34)
+     .to("#demo-b1-polaroid-frame", { rotation: 0, scale: 1.12, duration: 0.14, ease: "expo.in" }, 1.15);
+
+    tl.fromTo(
+      "#demo-b1-presenter-escape",
+      { y: 36, scale: 0.94, opacity: 0.2 },
+      { y: 0, scale: 1.0, opacity: 1, duration: 0.36, ease: "power3.out" },
+      0
+    ).to("#demo-b1-presenter-escape", { y: -10, scale: 1.02, duration: 0.82, ease: "sine.inOut" }, 0.36);
+
+    tl.fromTo("#demo-b1-icon-scissors", { x: -30, y: 20, scale: 0.5, opacity: 0 }, { x: 0, y: 0, scale: 0.78, opacity: 0.85, duration: 0.3, ease: "back.out(1.4)" }, 0.04)
+      .to("#demo-b1-icon-scissors", { x: 46, y: -22, scale: 0.72, duration: 0.94, ease: "none" }, 0.34);
+    tl.fromTo("#demo-b1-icon-wave", { x: 30, y: -20, scale: 0.5, opacity: 0 }, { x: 0, y: 0, scale: 0.8, opacity: 0.88, duration: 0.3, ease: "back.out(1.4)" }, 0.06)
+      .to("#demo-b1-icon-wave", { x: -42, y: 26, scale: 0.74, duration: 0.92, ease: "none" }, 0.36);
+    tl.fromTo("#demo-b1-icon-play", { x: -44, y: 18, scale: 0.6, opacity: 0 }, { x: 0, y: 0, scale: 1.06, opacity: 1, duration: 0.32, ease: "back.out(1.6)" }, 0.08)
+      .to("#demo-b1-icon-play", { x: 32, y: 22, scale: 1.12, duration: 0.88, ease: "none" }, 0.4);
+    tl.fromTo("#demo-b1-icon-spark", { x: -30, y: 36, scale: 0.6, opacity: 0 }, { x: 0, y: 0, scale: 1.08, opacity: 1, duration: 0.32, ease: "back.out(1.6)" }, 0.1)
+      .to("#demo-b1-icon-spark", { x: 48, y: 14, scale: 1.14, duration: 0.86, ease: "none" }, 0.42);
+    tl.fromTo("#demo-b1-icon-aa", { x: 42, y: -16, scale: 0.6, opacity: 0 }, { x: 0, y: 0, scale: 1.08, opacity: 1, duration: 0.32, ease: "back.out(1.6)" }, 0.12)
+      .to("#demo-b1-icon-aa", { x: -30, y: -24, scale: 1.12, duration: 0.84, ease: "none" }, 0.44);
+    tl.fromTo("#demo-b1-icon-cc", { x: 36, y: 26, scale: 0.6, opacity: 0 }, { x: 0, y: 0, scale: 1.05, opacity: 1, duration: 0.32, ease: "back.out(1.6)" }, 0.14)
+      .to("#demo-b1-icon-cc", { x: -38, y: -14, scale: 1.1, duration: 0.82, ease: "none" }, 0.46);
+    tl.fromTo("#demo-b1-caption", { scale: 0.8, opacity: 0, y: 16 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.22, ease: "back.out(1.8)" }, 0.16);
+
+    // BEAT 2 (1.30s - 2.50s): Growth Curve Behind Z-Sandwich (hero t = 1.80s)
+    tl.set("#demo-beat1", { opacity: 0 }, 1.3);
+    tl.set("#demo-beat2", { opacity: 1 }, 1.3);
+    tl.fromTo("#demo-b2-curve-line", { strokeDashoffset: 1520 }, { strokeDashoffset: 0, duration: 0.44, ease: "power2.out" }, 1.32);
+    tl.fromTo("#demo-b2-curve-area", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 1.38);
+    tl.fromTo(["#demo-b2-tip-dot", "#demo-b2-tip-halo"], { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.2, ease: "back.out(2.0)" }, 1.66)
+      .to("#demo-b2-tip-halo", { scale: 1.35, opacity: 0.22, duration: 0.6, ease: "sine.inOut" }, 1.86);
+    tl.fromTo("#demo-b2-presenter", { scale: 1.05, y: 22 }, { scale: 1.0, y: 0, duration: 0.34, ease: "power3.out" }, 1.3)
+      .to("#demo-b2-presenter", { scale: 1.02, y: -6, duration: 0.84, ease: "sine.inOut" }, 1.64);
+    tl.fromTo("#demo-b2-growth-pill", { scale: 0.72, y: -18, opacity: 0 }, { scale: 1.0, y: 0, opacity: 1, duration: 0.28, ease: "back.out(1.7)" }, 1.44);
+    tl.fromTo("#demo-b2-caption", { scale: 0.8, opacity: 0, y: 16 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.22, ease: "back.out(1.8)" }, 1.42);
+
+    // BEAT 3 (2.50s - 3.80s): Paper Cutout Stop-Motion (9.4 fps stepped, hero t = 3.20s)
+    tl.set("#demo-beat2", { opacity: 0 }, 2.5);
+    tl.set("#demo-beat3", { opacity: 1 }, 2.5);
+    tl.fromTo("#demo-b3-presenter", { rotation: -2.2, y: 10, scale: 0.99 }, { rotation: 2.0, y: -8, scale: 1.01, duration: 0.64, ease: "steps(6)" }, 2.5)
+      .to("#demo-b3-presenter", { rotation: -1.6, y: 6, scale: 1.0, duration: 0.64, ease: "steps(6)" }, 3.14);
+    tl.fromTo("#demo-b3-star", { rotation: -14, scale: 0.92, y: 8 }, { rotation: 12, scale: 1.06, y: -10, duration: 0.64, ease: "steps(6)" }, 2.5)
+      .to("#demo-b3-star", { rotation: -10, scale: 0.96, y: 6, duration: 0.64, ease: "steps(6)" }, 3.14);
+    tl.fromTo("#demo-b3-circle", { x: 16, y: -12, scale: 0.96 }, { x: -12, y: 12, scale: 1.03, duration: 0.64, ease: "steps(6)" }, 2.5)
+      .to("#demo-b3-circle", { x: 12, y: -8, scale: 0.98, duration: 0.64, ease: "steps(6)" }, 3.14);
+    tl.fromTo("#demo-b3-dot-blue", { y: -10, scale: 0.92 }, { y: 12, scale: 1.08, duration: 0.64, ease: "steps(6)" }, 2.5)
+      .to("#demo-b3-dot-blue", { y: -6, scale: 0.96, duration: 0.64, ease: "steps(6)" }, 3.14);
+    tl.fromTo("#demo-b3-dot-cream", { y: 12, scale: 1.06 }, { y: -10, scale: 0.92, duration: 0.64, ease: "steps(6)" }, 2.5)
+      .to("#demo-b3-dot-cream", { y: 8, scale: 1.02, duration: 0.64, ease: "steps(6)" }, 3.14);
+    tl.fromTo("#demo-b3-strip-white", { rotation: -21, x: -10 }, { rotation: -16, x: 12, duration: 0.64, ease: "steps(6)" }, 2.5)
+      .to("#demo-b3-strip-white", { rotation: -20, x: -6, duration: 0.64, ease: "steps(6)" }, 3.14);
+    tl.fromTo("#demo-b3-strip-black", { rotation: -16, x: 12 }, { rotation: -11, x: -10, duration: 0.64, ease: "steps(6)" }, 2.5)
+      .to("#demo-b3-strip-black", { rotation: -15, x: 8, duration: 0.64, ease: "steps(6)" }, 3.14);
+    tl.fromTo("#demo-b3-caption", { scale: 0.84, opacity: 0, rotation: -3 }, { scale: 1.0, opacity: 1, rotation: 0, duration: 0.24, ease: "steps(3)" }, 2.56);
+
+    // BEAT 4 (3.80s - 5.00s): Magazine Cover Editorial Z-Sandwich (hero t = 4.50s)
+    tl.set("#demo-beat3", { opacity: 0 }, 3.8);
+    tl.set("#demo-beat4", { opacity: 1 }, 3.8);
+    tl.fromTo("#demo-b4-flash", { opacity: 0.94 }, { opacity: 0, duration: 0.12, ease: "power2.out" }, 3.8);
+    tl.fromTo("#demo-b4-masthead", { y: -28, scale: 0.95, opacity: 0 }, { y: 0, scale: 1.0, opacity: 1, duration: 0.3, ease: "expo.out" }, 3.84);
+    tl.fromTo("#demo-b4-presenter", { y: 34, scale: 0.97 }, { y: 0, scale: 1.0, duration: 0.34, ease: "expo.out" }, 3.84)
+      .to("#demo-b4-presenter", { scale: 1.015, y: -4, duration: 0.8, ease: "sine.inOut" }, 4.18);
+    tl.fromTo("#demo-b4-left-col", { x: -32, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: "expo.out" }, 3.92);
+    tl.fromTo("#demo-b4-right-col", { x: 32, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: "expo.out" }, 3.94);
+    tl.fromTo("#demo-b4-barcode", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: "expo.out" }, 3.96);
+    tl.fromTo("#demo-b4-seal", { scale: 0.55, rotation: -32, opacity: 0 }, { scale: 1.0, rotation: -12, opacity: 1, duration: 0.34, ease: "back.out(1.7)" }, 3.98);
+    tl.fromTo("#demo-b4-caption", { scale: 0.8, opacity: 0, y: 16 }, { scale: 1.0, opacity: 1, y: 0, duration: 0.22, ease: "back.out(1.8)" }, 4.0);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["demo"] = tl;
+  </script>
+</template>

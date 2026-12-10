@@ -1,0 +1,668 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--bgDark, #07120d);
+      font-family: "Inter", sans-serif;
+      color: #ffffff;
+    }
+    #demo-bg-dark {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(34, 197, 94, 0.18) 0%, rgba(16, 185, 129, 0.06) 34%, transparent 66%),
+        radial-gradient(circle at 50% 50%, #0d1f16 0%, var(--bgDark, #07120d) 72%);
+    }
+    #demo-bg-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.14;
+      background-image:
+        linear-gradient(rgba(34, 197, 94, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 197, 94, 0.16) 1px, transparent 1px);
+      background-size: 90px 90px;
+      -webkit-mask-image: radial-gradient(circle at 50% 48%, #000000 10%, transparent 72%);
+      mask-image: radial-gradient(circle at 50% 48%, #000000 10%, transparent 72%);
+    }
+    #demo-bg-light {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 18%, #ffffff 0%, var(--bgLight, #f8fafc) 68%, #eef2f6 100%);
+    }
+
+    /* BEAT 1: BLUR-REVEAL + BADGE [22] */
+    #demo-b1 {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 260px 96px 380px 96px;
+      gap: 20px;
+    }
+    #demo-b1-orb {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      left: 240px;
+      top: 590px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.30) 0%, rgba(16, 185, 129, 0.08) 46%, transparent 72%);
+      pointer-events: none;
+    }
+    .b1-line {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      font-size: 108px;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      color: #ffffff;
+      text-shadow: 0 0 32px rgba(255, 255, 255, 0.22);
+    }
+    #demo-b1-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 176px;
+      height: 144px;
+      padding: 0 30px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, #16a34a 0%, #15803d 100%);
+      border: 2.5px solid #4ade80;
+      box-shadow: 0 0 76px rgba(34, 197, 94, 0.72), 0 0 26px rgba(16, 185, 129, 0.62), inset 0 2px 10px rgba(255, 255, 255, 0.32);
+      font-size: 98px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(5, 46, 22, 0.35);
+    }
+    #demo-b1-sub {
+      position: relative;
+      z-index: 2;
+      margin-top: 24px;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #86efac;
+    }
+
+    /* BEAT 2: HERO ESMERALDA + SILUETA + 3 TOASTS */
+    #demo-b2 {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      opacity: 0;
+      overflow: hidden;
+    }
+    #demo-b2-card {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 95% 42% at 50% 6%, rgba(74, 222, 128, 0.56) 0%, transparent 64%),
+        linear-gradient(180deg, #16a34a 0%, #0f6e33 34%, #09351c 62%, var(--bgDark, #07120d) 88%);
+    }
+    #demo-b2-hero-title {
+      position: absolute;
+      top: 268px;
+      left: 140px;
+      width: 800px;
+      z-index: 15;
+      text-align: center;
+      font-size: 138px;
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+      text-shadow: 0 12px 36px rgba(5, 46, 22, 0.45);
+    }
+    #demo-b2-silhouette {
+      position: absolute;
+      left: 90px;
+      top: 530px;
+      width: 900px;
+      height: 1100px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .b2-toast {
+      position: absolute;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 26px 32px;
+      border-radius: 28px;
+    }
+    .b2-toast-dark {
+      background: rgba(16, 24, 20, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.48);
+      color: #ffffff;
+    }
+    .b2-toast-emerald-accent {
+      background: rgba(14, 26, 20, 0.94);
+      border: 1.5px solid rgba(34, 197, 94, 0.52);
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.48), 0 0 36px rgba(34, 197, 94, 0.22);
+      color: #ffffff;
+    }
+    .b2-toast-white {
+      background: #ffffff;
+      border: 1.5px solid rgba(17, 24, 39, 0.08);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.46);
+      color: var(--inkDark, #111827);
+    }
+    .b2-icon-box {
+      width: 70px;
+      height: 70px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .b2-icon-white { background: #ffffff; }
+    .b2-icon-green {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.42);
+    }
+    .b2-toast-body { flex: 1; min-width: 0; }
+    .b2-toast-title { font-size: 33px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .b2-toast-meta { margin-top: 6px; font-size: 24px; font-weight: 500; line-height: 1.25; color: #86efac; }
+    .b2-toast-white .b2-toast-meta { color: #374151; }
+    .b2-toast-time { align-self: flex-start; font-family: "JetBrains Mono", monospace; font-size: 21px; font-weight: 500; color: #cbd5e1; }
+    .b2-toast-white .b2-toast-time { color: #4b5563; }
+    #demo-b2-t1 { top: 675px; left: 230px; width: 720px; }
+    #demo-b2-t2 { top: 925px; left: 96px; width: 690px; }
+    #demo-b2-t3 { top: 1175px; left: 220px; width: 730px; }
+
+    /* BEAT 3A: RADAR CONCÉNTRICO SVG */
+    #demo-b3-radar {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #demo-radar-svg { width: 860px; height: 860px; overflow: visible; }
+
+    /* BEAT 3B: DASHBOARD LIGHT-MODE OVERVIEW */
+    #demo-b3-dash {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 268px 92px 260px 92px;
+      color: var(--inkDark, #111827);
+    }
+    #demo-b3-header { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 38px; }
+    #demo-b3-kicker { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; color: var(--inkDark, #111827); }
+    #demo-b3-pill {
+      padding: 14px 40px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      box-shadow: 0 12px 38px rgba(34, 197, 94, 0.42);
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+    #demo-b3-window {
+      width: 896px;
+      background: #ffffff;
+      border-radius: 36px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 34px 72px rgba(17, 24, 39, 0.10), 0 6px 18px rgba(17, 24, 39, 0.05);
+      padding: 34px 42px 42px 42px;
+    }
+    .dash-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 22px;
+      border-bottom: 1.5px solid #f1f5f9;
+      margin-bottom: 26px;
+    }
+    .dash-topbar-left { display: flex; align-items: center; gap: 14px; }
+    .dash-dot { width: 14px; height: 14px; border-radius: 50%; background: #cbd5e1; }
+    .dash-section-label { margin-left: 10px; font-size: 24px; font-weight: 700; color: var(--inkDark, #111827); }
+    .dash-tabs { display: flex; align-items: center; gap: 12px; }
+    .dash-tab-active { padding: 8px 18px; border-radius: 10px; background: #15803d; color: #ffffff; font-size: 20px; font-weight: 700; }
+    .dash-tab-muted { padding: 8px 16px; border-radius: 10px; background: #f1f5f9; color: #334155; font-size: 20px; font-weight: 600; }
+    .dash-overview-title { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; color: var(--inkDark, #111827); }
+    .dash-overview-sub { margin-top: 6px; font-size: 24px; font-weight: 500; color: #475569; }
+    #demo-b3-kpi-card {
+      margin-top: 26px;
+      background: linear-gradient(145deg, #111827 0%, #172033 100%);
+      border-radius: 26px;
+      padding: 34px 38px;
+      color: #ffffff;
+      box-shadow: 0 20px 44px rgba(17, 24, 39, 0.22);
+    }
+    #demo-b3-sales-val {
+      font-size: 90px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+    .dash-kpi-caption { margin-top: 8px; font-size: 23px; font-weight: 500; color: #cbd5e1; }
+    .dash-kpi-grid {
+      margin-top: 30px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .dash-sub-val { font-size: 38px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; color: #ffffff; }
+    .dash-sub-lbl { margin-top: 4px; font-size: 20px; font-weight: 500; color: #94a3b8; }
+    .dash-chart-header { margin-top: 32px; display: flex; align-items: baseline; justify-content: space-between; }
+    .dash-chart-title { font-size: 28px; font-weight: 700; color: var(--inkDark, #111827); }
+    .dash-chart-sub { margin-top: 4px; font-size: 21px; font-weight: 500; color: #475569; }
+    .dash-chart-legend { font-size: 22px; font-weight: 700; color: #15803d; border-bottom: 3px solid #22c55e; padding-bottom: 4px; }
+    #demo-b3-chart-wrap { margin-top: 18px; width: 100%; height: 216px; }
+
+    /* BEAT 4: EMBUDO VERTICAL ESCALONADO */
+    #demo-b4-funnel {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 250px 100px 300px 100px;
+      color: var(--inkDark, #111827);
+    }
+    .fn-pill {
+      min-width: 540px;
+      padding: 24px 50px;
+      border-radius: 24px;
+      background: var(--inkDark, #111827);
+      box-shadow: 0 18px 38px rgba(17, 24, 39, 0.16);
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .fn-num { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; color: #ffffff; }
+    .fn-lbl { font-size: 46px; font-weight: 500; letter-spacing: -0.02em; color: #cbd5e1; }
+    .fn-conn { width: 6px; height: 34px; background: var(--inkDark, #111827); transform-origin: top center; }
+    .fn-badge {
+      width: 170px;
+      padding: 12px 16px 14px 16px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 14px 32px rgba(34, 197, 94, 0.36), inset 0 2px 6px rgba(255, 255, 255, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .fn-pct-chip {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 13px;
+      background: #ffffff;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--inkDark, #111827);
+    }
+    #demo-fn-footer {
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.06);
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--inkDark, #111827);
+    }
+    .fn-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--emerald, #22c55e); }
+  </style>
+
+  <div id="root" data-composition-id="demo" data-width="1080" data-height="1920">
+    <div id="demo-bg-dark" data-layout-ignore></div>
+    <div id="demo-bg-grid" data-layout-ignore></div>
+    <div id="demo-bg-light" data-layout-ignore></div>
+
+    <!-- BEAT 1 (0.0 - 1.2s): BLUR-REVEAL + BADGE [22] -->
+    <section id="demo-b1">
+      <div id="demo-b1-orb" data-layout-ignore></div>
+      <div id="demo-b1-l1" class="b1-line">You just</div>
+      <div id="demo-b1-l2" class="b1-line">
+        <span id="demo-b1-got">got</span>
+        <span id="demo-b1-badge">22</span>
+      </div>
+      <div id="demo-b1-l3" class="b1-line" data-layout-allow-safe-zone>new orders</div>
+      <div id="demo-b1-sub">REAL-TIME ATTRIBUTION · LIVE</div>
+    </section>
+
+    <!-- BEAT 2 (1.2 - 2.4s): HERO ESMERALDA + SILUETA + 3 TOASTS -->
+    <section id="demo-b2">
+      <div id="demo-b2-card">
+        <h1 id="demo-b2-hero-title" data-var-text="heroTitle" data-layout-allow-safe-zone>Organic Content</h1>
+
+        <svg id="demo-b2-silhouette" viewBox="0 0 900 1120" fill="none" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <defs>
+            <linearGradient id="silBodyGrad" x1="450" y1="120" x2="450" y2="1080" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E3B2B" />
+              <stop offset="35%" stop-color="#0D1A14" />
+              <stop offset="85%" stop-color="#07120D" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#07120D" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="silRimGrad" x1="450" y1="80" x2="450" y2="620" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.88" />
+              <stop offset="50%" stop-color="#22C55E" stop-opacity="0.30" />
+              <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="silGlow" cx="50%" cy="28%" r="48%">
+              <stop offset="0%" stop-color="#22C55E" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#07120D" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="450" cy="360" rx="340" ry="300" fill="url(#silGlow)" />
+          <path d="M110 1080 C128 840 198 690 342 636 L362 548 L538 548 L558 636 C702 690 772 840 790 1080 Z" fill="url(#silBodyGrad)" stroke="url(#silRimGrad)" stroke-width="4.5" />
+          <path d="M326 320 C326 196 380 124 452 124 C526 124 578 198 578 320 C578 446 520 538 452 538 C384 538 326 446 326 320 Z" fill="url(#silBodyGrad)" stroke="url(#silRimGrad)" stroke-width="5" />
+          <path d="M324 294 C318 190 374 108 456 108 C544 108 594 184 584 290 C556 226 508 196 448 202 C392 208 352 240 324 294 Z" fill="#132B1F" stroke="#4ADE80" stroke-opacity="0.58" stroke-width="3.5" />
+        </svg>
+
+        <div id="demo-b2-t1" class="b2-toast b2-toast-dark" data-layout-allow-overlap data-layout-allow-safe-zone>
+          <div class="b2-icon-box b2-icon-white" data-layout-ignore>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <path d="M7 3H17C18.1 3 19 3.9 19 5V21L16 19L13 21L10 19L7 21V5C7 3.9 7.9 3 9 3" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M10 8H16M10 12H14" stroke="#111827" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="b2-toast-body">
+            <div class="b2-toast-title">New order #2042</div>
+            <div class="b2-toast-meta">2 items · $68.00</div>
+          </div>
+          <div class="b2-toast-time" data-layout-allow-safe-zone>now</div>
+        </div>
+
+        <div id="demo-b2-t2" class="b2-toast b2-toast-emerald-accent" data-layout-allow-overlap data-layout-allow-safe-zone>
+          <div class="b2-icon-box b2-icon-green" data-layout-ignore>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="6" width="18" height="12" rx="3" stroke="#052E16" stroke-width="2.3" />
+              <path d="M3 10.5H21" stroke="#052E16" stroke-width="2.3" />
+            </svg>
+          </div>
+          <div class="b2-toast-body">
+            <div class="b2-toast-title">Order paid $124</div>
+            <div class="b2-toast-meta">James R. · Verified</div>
+          </div>
+          <div class="b2-toast-time" data-layout-allow-safe-zone>2s</div>
+        </div>
+
+        <div id="demo-b2-t3" class="b2-toast b2-toast-white" data-layout-allow-overlap data-layout-allow-safe-zone>
+          <div class="b2-icon-box b2-icon-green" data-layout-ignore>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#052E16" stroke-width="2.3" />
+              <path d="M8.5 12.2L10.8 14.5L15.6 9.6" stroke="#052E16" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="b2-toast-body">
+            <div class="b2-toast-title" data-layout-allow-safe-zone>Order fulfilled</div>
+            <div class="b2-toast-meta" data-layout-allow-safe-zone>Ships today · Express</div>
+          </div>
+          <div class="b2-toast-time" data-layout-allow-safe-zone>now</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEAT 3A (2.4 - 2.82s): ANILLOS RADAR CONCÉNTRICOS SVG -->
+    <section id="demo-b3-radar" data-layout-ignore>
+      <svg id="demo-radar-svg" viewBox="0 0 860 860" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="emeraldRadarGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="14" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <g id="demo-radar-outer" filter="url(#emeraldRadarGlow)">
+          <circle cx="430" cy="430" r="335" fill="none" stroke="#22C55E" stroke-width="62" stroke-dasharray="1300 810" stroke-linecap="butt" />
+        </g>
+        <g id="demo-radar-inner" filter="url(#emeraldRadarGlow)">
+          <circle cx="430" cy="430" r="228" fill="none" stroke="#10B981" stroke-width="54" stroke-dasharray="880 560" stroke-linecap="butt" />
+        </g>
+        <circle id="demo-radar-core" cx="430" cy="430" r="118" fill="#22C55E" filter="url(#emeraldRadarGlow)" />
+      </svg>
+    </section>
+
+    <!-- BEAT 3B (2.8 - 3.6s): DASHBOARD LIGHT-MODE OVERVIEW $30,797.00 -->
+    <section id="demo-b3-dash">
+      <div id="demo-b3-header">
+        <div id="demo-b3-kicker" data-layout-allow-safe-zone>It lets you</div>
+        <div id="demo-b3-pill">track conversions</div>
+      </div>
+      <div id="demo-b3-window">
+        <div class="dash-topbar">
+          <div class="dash-topbar-left">
+            <span class="dash-dot" data-layout-ignore></span>
+            <span class="dash-dot" data-layout-ignore></span>
+            <span class="dash-dot" data-layout-ignore></span>
+            <span class="dash-section-label">Analytics</span>
+          </div>
+          <div class="dash-tabs">
+            <span class="dash-tab-active">Last click</span>
+            <span class="dash-tab-muted" data-layout-allow-safe-zone>90 days</span>
+          </div>
+        </div>
+        <div class="dash-overview-title">Overview</div>
+        <div class="dash-overview-sub">What your content earned in this period</div>
+        <div id="demo-b3-kpi-card">
+          <div id="demo-b3-sales-val">$30,797.00</div>
+          <div class="dash-kpi-caption">Total sales from social</div>
+          <div class="dash-kpi-grid">
+            <div><div id="demo-kpi-orders" class="dash-sub-val">212</div><div class="dash-sub-lbl">Orders</div></div>
+            <div><div id="demo-kpi-customers" class="dash-sub-val">168</div><div class="dash-sub-lbl">Customers</div></div>
+            <div><div id="demo-kpi-rate" class="dash-sub-val">2.9%</div><div class="dash-sub-lbl">Conv. rate</div></div>
+            <div><div id="demo-kpi-aov" class="dash-sub-val" data-layout-allow-safe-zone>$145</div><div class="dash-sub-lbl" data-layout-allow-safe-zone>Avg. order</div></div>
+          </div>
+        </div>
+        <div class="dash-chart-header">
+          <div>
+            <div class="dash-chart-title">Total sales over time</div>
+            <div class="dash-chart-sub">Daily sales, net of returns</div>
+          </div>
+          <div class="dash-chart-legend" data-layout-allow-safe-zone>Sales</div>
+        </div>
+        <div id="demo-b3-chart-wrap" data-layout-ignore>
+          <svg viewBox="0 0 812 216" width="812" height="216" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="salesAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22C55E" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0.0" />
+              </linearGradient>
+              <clipPath id="salesAreaClip"><rect id="demo-chart-clip-rect" x="0" y="0" width="812" height="216" /></clipPath>
+            </defs>
+            <line x1="0" y1="48" x2="812" y2="48" stroke="#E2E8F0" stroke-width="1.5" />
+            <line x1="0" y1="112" x2="812" y2="112" stroke="#E2E8F0" stroke-width="1.5" />
+            <line x1="0" y1="176" x2="812" y2="176" stroke="#E2E8F0" stroke-width="1.5" />
+            <path d="M 10 190 C 66 182, 108 172, 152 158 C 198 142, 232 162, 282 138 C 334 114, 376 126, 424 104 C 476 80, 520 92, 574 64 C 626 38, 672 52, 724 28 C 760 14, 782 22, 800 12 L 800 212 L 10 212 Z" fill="url(#salesAreaGrad)" clip-path="url(#salesAreaClip)" />
+            <path id="demo-sales-curve" d="M 10 190 C 66 182, 108 172, 152 158 C 198 142, 232 162, 282 138 C 334 114, 376 126, 424 104 C 476 80, 520 92, 574 64 C 626 38, 672 52, 724 28 C 760 14, 782 22, 800 12" fill="none" stroke="#16A34A" stroke-width="7" stroke-linecap="round" stroke-dasharray="920" stroke-dashoffset="920" />
+            <circle id="demo-sales-dot" cx="800" cy="12" r="10" fill="#22C55E" stroke="#FFFFFF" stroke-width="4" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEAT 4 (3.6 - 5.0s): EMBUDO VERTICAL ESCALONADO -->
+    <section id="demo-b4-funnel">
+      <div id="demo-fn-n1" class="fn-pill"><span id="demo-fn-v1" class="fn-num">2.7K</span><span class="fn-lbl">Sessions</span></div>
+      <div id="demo-fn-c1" class="fn-conn" data-layout-ignore></div>
+      <div id="demo-fn-b1" class="fn-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" data-layout-ignore><path d="M12 4V19M12 19L6 13M12 19L18 13" stroke="#052E16" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <div id="demo-fn-p1" class="fn-pct-chip">6.5%</div>
+      </div>
+      <div id="demo-fn-c2" class="fn-conn" data-layout-ignore></div>
+      <div id="demo-fn-n2" class="fn-pill"><span id="demo-fn-v2" class="fn-num">177</span><span class="fn-lbl">Carts</span></div>
+      <div id="demo-fn-c3" class="fn-conn" data-layout-ignore></div>
+      <div id="demo-fn-b2" class="fn-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" data-layout-ignore><path d="M12 4V19M12 19L6 13M12 19L18 13" stroke="#052E16" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <div id="demo-fn-p2" class="fn-pct-chip">22%</div>
+      </div>
+      <div id="demo-fn-c4" class="fn-conn" data-layout-ignore></div>
+      <div id="demo-fn-n3" class="fn-pill"><span id="demo-fn-v3" class="fn-num">39</span><span class="fn-lbl">Checkouts</span></div>
+      <div id="demo-fn-c5" class="fn-conn" data-layout-ignore></div>
+      <div id="demo-fn-b3" class="fn-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" data-layout-ignore><path d="M12 4V19M12 19L6 13M12 19L18 13" stroke="#052E16" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <div id="demo-fn-p3" class="fn-pct-chip" data-layout-allow-safe-zone>41%</div>
+      </div>
+      <div id="demo-fn-c6" class="fn-conn" data-layout-ignore></div>
+      <div id="demo-fn-n4" class="fn-pill" data-layout-allow-safe-zone>
+        <span id="demo-fn-v4" class="fn-num" data-layout-allow-safe-zone>16</span>
+        <span class="fn-lbl" data-layout-allow-safe-zone>Orders</span>
+      </div>
+      <div id="demo-fn-footer" data-layout-allow-safe-zone>
+        <span class="fn-dot" data-layout-ignore></span>
+        <span data-layout-allow-safe-zone>Full-funnel conversion tracking</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const badgeProxy = { val: 0 };
+    const kpiProxy = { sales: 28000, orders: 180, customers: 140, rate: 2.2, aov: 135 };
+    const funnelProxy = { sessions: 1.7, p1: 4.5, carts: 132, p2: 16, checkouts: 28, p3: 32, orders: 11 };
+
+    const elBadge = document.getElementById("demo-b1-badge");
+    const elSales = document.getElementById("demo-b3-sales-val");
+    const elOrders = document.getElementById("demo-kpi-orders");
+    const elCustomers = document.getElementById("demo-kpi-customers");
+    const elRate = document.getElementById("demo-kpi-rate");
+    const elAov = document.getElementById("demo-kpi-aov");
+    const elFnV1 = document.getElementById("demo-fn-v1");
+    const elFnP1 = document.getElementById("demo-fn-p1");
+    const elFnV2 = document.getElementById("demo-fn-v2");
+    const elFnP2 = document.getElementById("demo-fn-p2");
+    const elFnV3 = document.getElementById("demo-fn-v3");
+    const elFnP3 = document.getElementById("demo-fn-p3");
+    const elFnV4 = document.getElementById("demo-fn-v4");
+
+    function renderBadge() {
+      elBadge.textContent = String(Math.round(badgeProxy.val)).padStart(2, "0");
+    }
+    function renderKpis() {
+      elSales.textContent = "$" + kpiProxy.sales.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      elOrders.textContent = String(Math.round(kpiProxy.orders));
+      elCustomers.textContent = String(Math.round(kpiProxy.customers));
+      elRate.textContent = kpiProxy.rate.toFixed(1) + "%";
+      elAov.textContent = "$" + String(Math.round(kpiProxy.aov));
+    }
+    function renderFunnel() {
+      elFnV1.textContent = funnelProxy.sessions.toFixed(1) + "K";
+      elFnP1.textContent = funnelProxy.p1.toFixed(1) + "%";
+      elFnV2.textContent = String(Math.round(funnelProxy.carts));
+      elFnP2.textContent = String(Math.round(funnelProxy.p2)) + "%";
+      elFnV3.textContent = String(Math.round(funnelProxy.checkouts));
+      elFnP3.textContent = String(Math.round(funnelProxy.p3)) + "%";
+      elFnV4.textContent = String(Math.round(funnelProxy.orders));
+    }
+
+    // BEAT 1 (0.00s -> 1.20s): BLUR-REVEAL + BADGE [22] (Asentado en t = 0.6s)
+    tl.fromTo("#demo-b1-orb", { scale: 0.65, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.0)
+      .fromTo("#demo-b1-l1", { opacity: 0, y: 24, scale: 0.94, filter: "blur(10px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" }, 0.04)
+      .fromTo("#demo-b1-got", { opacity: 0, y: 20, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.24, ease: "expo.out" }, 0.14)
+      .fromTo("#demo-b1-badge", { opacity: 0, scale: 0.35 }, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.7)" }, 0.18)
+      .fromTo(badgeProxy, { val: 0 }, { val: 22, duration: 0.36, ease: "power2.out", onUpdate: renderBadge, onComplete: renderBadge }, 0.20)
+      .fromTo("#demo-b1-l3", { opacity: 0, y: 24, scale: 0.95, filter: "blur(10px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" }, 0.28)
+      .fromTo("#demo-b1-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 0.34)
+      .to("#demo-b1-l1, #demo-b1-got, #demo-b1-l3, #demo-b1-sub", { opacity: 0, filter: "blur(10px)", y: -16, duration: 0.18, ease: "power2.in" }, 1.04)
+      .to("#demo-b1-badge", { scale: 7.5, opacity: 0, duration: 0.22, ease: "power3.inOut" }, 1.06)
+      .to("#demo-b1", { opacity: 0, duration: 0.01 }, 1.24);
+
+    // BEAT 2 (1.20s -> 2.40s): HERO 'ORGANIC CONTENT' + 3 TOASTS (Asentado en t = 1.8s)
+    tl.fromTo("#demo-b2", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.15)
+      .fromTo("#demo-b2-card", { scale: 0.22, borderRadius: "64px", opacity: 0 }, { scale: 1, borderRadius: "0px", opacity: 1, duration: 0.28, ease: "power3.inOut" }, 1.16)
+      .fromTo("#demo-b2-hero-title", { opacity: 0, y: 34, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "expo.out" }, 1.24)
+      .fromTo("#demo-b2-silhouette", { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.30, ease: "power2.out" }, 1.24)
+      .fromTo("#demo-b2-t1", { opacity: 0, y: 40, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.4)" }, 1.34)
+      .fromTo("#demo-b2-t2", { opacity: 0, y: 40, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.4)" }, 1.44)
+      .fromTo("#demo-b2-t3", { opacity: 0, y: 40, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.4)" }, 1.54)
+      .to("#demo-b2-card", { scale: 0.14, borderRadius: "72px", opacity: 0, duration: 0.24, ease: "expo.inOut" }, 2.20)
+      .to("#demo-b2", { opacity: 0, duration: 0.01 }, 2.44);
+
+    // BEAT 3A (2.40s -> 2.82s): ANILLOS RADAR CONCÉNTRICOS SVG ROTANDO
+    tl.fromTo("#demo-b3-radar", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 2.38)
+      .fromTo("#demo-radar-core", { scale: 0.2, opacity: 0, svgOrigin: "430 430" }, { scale: 1.05, opacity: 1, duration: 0.20, ease: "back.out(1.5)", svgOrigin: "430 430" }, 2.40)
+      .fromTo("#demo-radar-inner", { scale: 0.4, rotation: -35, opacity: 0, svgOrigin: "430 430" }, { scale: 1.15, rotation: 145, opacity: 0.95, duration: 0.36, ease: "power2.out", svgOrigin: "430 430" }, 2.42)
+      .fromTo("#demo-radar-outer", { scale: 0.38, rotation: 25, opacity: 0, svgOrigin: "430 430" }, { scale: 1.32, rotation: 225, opacity: 0.85, duration: 0.38, ease: "power2.out", svgOrigin: "430 430" }, 2.44)
+      .to("#demo-radar-svg", { scale: 2.35, opacity: 0, duration: 0.16, ease: "expo.in" }, 2.70)
+      .to("#demo-b3-radar", { opacity: 0, duration: 0.01 }, 2.86);
+
+    // BEAT 3B (2.80s -> 3.60s): DARK -> LIGHT DASHBOARD OVERVIEW (Asentado en t = 3.2s)
+    tl.fromTo("#demo-bg-light", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 2.80)
+      .fromTo("#demo-b3-dash", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 2.80)
+      .fromTo("#demo-b3-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.20, ease: "power3.out" }, 2.80)
+      .fromTo("#demo-b3-pill", { opacity: 0, scaleX: 0.25 }, { opacity: 1, scaleX: 1, duration: 0.24, ease: "power3.out" }, 2.83)
+      .fromTo("#demo-b3-window", { opacity: 0, y: 110, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.30, ease: "power4.out" }, 2.80)
+      .fromTo(kpiProxy, { sales: 28000, orders: 180, customers: 140, rate: 2.2, aov: 135 }, { sales: 30797, orders: 212, customers: 168, rate: 2.9, aov: 145, duration: 0.34, ease: "power3.out", onUpdate: renderKpis, onComplete: renderKpis }, 2.82)
+      .fromTo("#demo-sales-curve", { strokeDashoffset: 920 }, { strokeDashoffset: 0, duration: 0.34, ease: "power2.out" }, 2.84)
+      .fromTo("#demo-chart-clip-rect", { attr: { width: 0 } }, { attr: { width: 812 }, duration: 0.34, ease: "power2.out" }, 2.84)
+      .fromTo("#demo-sales-dot", { scale: 0, opacity: 0, svgOrigin: "800 12" }, { scale: 1, opacity: 1, duration: 0.16, ease: "back.out(2)", svgOrigin: "800 12" }, 3.10)
+      .to("#demo-b3-dash", { scale: 1.04, y: -22, opacity: 0, duration: 0.22, ease: "power2.in" }, 3.38);
+
+    // BEAT 4 (3.60s -> 5.00s): EMBUDO VERTICAL ESCALONADO (Asentado en t = 4.5s)
+    tl.fromTo("#demo-b4-funnel", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 3.60)
+      .fromTo("#demo-fn-n1", { opacity: 0, y: -18, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.20, ease: "power3.out" }, 3.60)
+      .fromTo("#demo-fn-c1", { scaleY: 0 }, { scaleY: 1, duration: 0.10, ease: "power2.out" }, 3.72)
+      .fromTo("#demo-fn-b1", { opacity: 0, scale: 0.65 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(1.6)" }, 3.76)
+      .fromTo("#demo-fn-c2", { scaleY: 0 }, { scaleY: 1, duration: 0.10, ease: "power2.out" }, 3.84)
+      .fromTo("#demo-fn-n2", { opacity: 0, y: -18, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.20, ease: "power3.out" }, 3.86)
+      .fromTo("#demo-fn-c3", { scaleY: 0 }, { scaleY: 1, duration: 0.10, ease: "power2.out" }, 3.96)
+      .fromTo("#demo-fn-b2", { opacity: 0, scale: 0.65 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(1.6)" }, 4.00)
+      .fromTo("#demo-fn-c4", { scaleY: 0 }, { scaleY: 1, duration: 0.10, ease: "power2.out" }, 4.08)
+      .fromTo("#demo-fn-n3", { opacity: 0, y: -18, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.20, ease: "power3.out" }, 4.10)
+      .fromTo("#demo-fn-c5", { scaleY: 0 }, { scaleY: 1, duration: 0.10, ease: "power2.out" }, 4.20)
+      .fromTo("#demo-fn-b3", { opacity: 0, scale: 0.65 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(1.6)" }, 4.24)
+      .fromTo("#demo-fn-c6", { scaleY: 0 }, { scaleY: 1, duration: 0.10, ease: "power2.out" }, 4.30)
+      .fromTo("#demo-fn-n4", { opacity: 0, y: -18, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.20, ease: "power3.out" }, 4.32)
+      .fromTo("#demo-fn-footer", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.18, ease: "power3.out" }, 4.36)
+      .fromTo(funnelProxy, { sessions: 1.7, p1: 4.5, carts: 132, p2: 16, checkouts: 28, p3: 32, orders: 11 }, { sessions: 2.7, p1: 6.5, carts: 177, p2: 22, checkouts: 39, p3: 41, orders: 16, duration: 0.78, ease: "power2.out", onUpdate: renderFunnel, onComplete: renderFunnel }, 3.62)
+      .to({}, { duration: 0.01 }, 4.99);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["demo"] = tl;
+  </script>
+</template>

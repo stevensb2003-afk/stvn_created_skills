@@ -1,0 +1,85 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"brandBg","type":"color","label":"Canvas Background","default":"#0A0D14"},
+    {"id":"brandSurface","type":"color","label":"Card Surface","default":"#131926"},
+    {"id":"brandAccent","type":"color","label":"Primary Brand Accent","default":"#38BDF8"},
+    {"id":"brandAccent2","type":"color","label":"Secondary Brand Accent","default":"#A855F7"},
+    {"id":"brandInk","type":"color","label":"Primary Text","default":"#F8FAFC"},
+    {"id":"brandMuted","type":"color","label":"Muted Text","default":"#94A3B8"},
+    {"id":"station1Title","type":"string","label":"Station 1 Headline","default":"ONE INFINITE CANVAS"},
+    {"id":"station2Title","type":"string","label":"Station 2 Headline","default":"ZERO HARD CUTS"},
+    {"id":"station3Metric","type":"string","label":"Station 3 Hero Metric","default":"3.4×"},
+    {"id":"station4Cta","type":"string","label":"Station 4 Final CTA","default":"THE WHOLE SYSTEM. ONE SHOT."}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --brandBg: #0a0d14;
+        --brandSurface: #131926;
+        --brandAccent: #38bdf8;
+        --brandAccent2: #a855f7;
+        --brandInk: #f8fafc;
+        --brandMuted: #94a3b8;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--brandBg);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--brandBg);
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="8"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

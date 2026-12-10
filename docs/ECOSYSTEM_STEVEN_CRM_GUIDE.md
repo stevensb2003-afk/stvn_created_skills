@@ -1,6 +1,6 @@
 # Manual Maestro del Ecosistema `steven-*` (CRM v5.6, Cloud, UI/UX y Tools)
 
-> Guía práctica de referencia para **Steven, colaboradores y cualquier equipo** que instale este repositorio. Explica cómo se conectan las **18 skills `steven-*` / `steven_*`**, la skill maestra autocontenida **`steven-waba-dualhook-connection` v5.6**, la suite de diseño UI/UX (incluyendo **`anti-vibecoding-design-guardrails`** y **`beui`**), las herramientas (**`stevtool-cleanyourtv`** y **`steven_agensi_mcp`**) y las suites creativas (`creative-agency-video/`, `video-editing/`, `affinity-photo/`).
+> Guía práctica de referencia para **Steven, colaboradores y cualquier equipo** que instale este repositorio. Explica cómo se conectan las **18 skills `steven-*` / `steven_*`**, la skill maestra autocontenida **`steven-waba-dualhook-connection` v5.6**, la suite de diseño UI/UX (incluyendo **`anti-vibecoding-design-guardrails`** y **`beui`**), las herramientas (**`stevtool-cleanyourtv`** y **`steven_agensi_mcp`**) y las suites creativas (`creative-agency-video/`, `video-editing/`, `motion-graphics-styles/`, `affinity-photo/`). Para instalación guiada por perfil y packs externos, consulta [`../AGENTS.md`](../AGENTS.md).
 
 ---
 
@@ -65,7 +65,10 @@ flowchart TD
 ### Tipo 5: `video-editing/` — Edición de Video Local, Shorts, B-Roll, SFX & 3D (8 Skills)
 * **[`video-editing/README.md`](../video-editing/README.md)** — Suite de postproducción local: `video_edit_sound_effects` (Openverse + Real SFX + earshot), `video_edit_ffmpeg`, `video_edit_claude_shorts`, `video_edit_ghost_editor`, `video_edit_motion_broll`, `video_edit_object_separation` (SAM 2), `video_edit_sfx` y `video_edit_threejs` (Three.js r186).
 
-### Tipo 6: `affinity-photo/` — Fotografía, Color e Iluminación en Affinity MCP (14 Skills)
+### Tipo 6: `motion-graphics-styles/` — Estilos Visuales `/motion-gra-*` (9 Skills)
+* **[`motion-graphics-styles/README.md`](../motion-graphics-styles/README.md)** — 9 sistemas de dirección de arte para videos verticales `9:16` / `16:9` en HyperFrames + HeyGen (cintas 3D glassmórficas, B2B dark-ámbar, rotoscopia corporativa, direct-response phone ad, editorial impreso halftone, lienzo infinito con cámara virtual, SaaS morph dashboard, pack viral talking-head VFX y dark-neón Rayos X).
+
+### Tipo 7: `affinity-photo/` — Fotografía, Color e Iluminación en Affinity MCP (14 Skills)
 * **[`affinity-photo/README.md`](../affinity-photo/README.md)** — Suite completa para **Affinity by Canva 3.3.x vía MCP** (`affinity-photo-mastery`, `raw-workflow`, `retouching-workflow`, `aesthetic-screener`, `composition-critic`, 4 skills `affinity-light-*` y 5 skills `affinity-color-*`).
 
 ---

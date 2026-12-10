@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"bgObsidian","type":"color","label":"Fondo Obsidiana","default":"#090B0F"},
+    {"id":"cobaltBlue","type":"color","label":"Azul Cobalto Editorial","default":"#1D4ED8"},
+    {"id":"electricBlue","type":"color","label":"Azul Eléctrico Luminoso","default":"#60A5FA"},
+    {"id":"cyanGlow","type":"color","label":"Cian Bloom 3D","default":"#38BDF8"},
+    {"id":"headlineKicker","type":"string","label":"Subtítulo Superior","default":"can\u0027t really"},
+    {"id":"headlineWord","type":"string","label":"Palabra Clave Serif","default":"edit"},
+    {"id":"searchQuery","type":"string","label":"Consulta Glass Search","default":"sent it this clip"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>3D Light Ribbon, Orbital Rings &amp; Glass Roto — HyperFrames Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #090b0f;
+        font-family: "Inter", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

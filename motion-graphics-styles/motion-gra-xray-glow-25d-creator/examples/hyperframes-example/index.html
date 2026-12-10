@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"bgDark","type":"color","label":"Fondo Oscuro Base","default":"#0B0A0F"},
+    {"id":"accentCrimson","type":"color","label":"Acento Carmesí Rayos X / Bloom","default":"#DC2626"},
+    {"id":"accentGold","type":"color","label":"Acento Dorado Neón","default":"#FACC15"},
+    {"id":"accentBlue","type":"color","label":"Acento Azul Cobalto","default":"#3B82F6"},
+    {"id":"heroTitle","type":"string","label":"Titular Principal Beat 2","default":"DE CERO"},
+    {"id":"lutsLabel","type":"string","label":"Etiqueta Toggle Beat 3","default":"LUTS"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Creador Dark-Neón VFX — Demo HyperFrames (1080×1920)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bgDark, #0B0A0F);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bgDark, #0B0A0F);
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

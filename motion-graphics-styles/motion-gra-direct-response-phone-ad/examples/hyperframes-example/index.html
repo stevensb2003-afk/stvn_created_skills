@@ -1,0 +1,74 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"brandBlue","type":"color","label":"Azul Acento","default":"#38BDF8"},
+    {"id":"alertRed","type":"color","label":"Rojo HUD / Flash","default":"#DC2626"},
+    {"id":"whatsappGreen","type":"color","label":"Verde WhatsApp","default":"#22C55E"},
+    {"id":"hookHeadline","type":"string","label":"Titular Principal","default":"HOUSTON"},
+    {"id":"quoteRange","type":"string","label":"Rango Cotizador","default":"$5,800 - $6,750"},
+    {"id":"ctaLabel","type":"string","label":"Barra CTA Inferior","default":"GET YOUR PRICE IN 30 SECONDS"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Direct-Response Phone Ad — HyperFrames Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #111318;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .scene-host {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

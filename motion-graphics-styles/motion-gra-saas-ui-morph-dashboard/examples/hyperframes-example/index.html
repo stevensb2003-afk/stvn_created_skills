@@ -1,0 +1,73 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"bgDark","type":"color","label":"Fondo oscuro esmeralda","default":"#07120D"},
+    {"id":"emerald","type":"color","label":"Verde esmeralda principal","default":"#22C55E"},
+    {"id":"emeraldDeep","type":"color","label":"Verde esmeralda profundo","default":"#10B981"},
+    {"id":"bgLight","type":"color","label":"Fondo modo claro","default":"#F8FAFC"},
+    {"id":"inkDark","type":"color","label":"Tinta principal modo claro","default":"#111827"},
+    {"id":"heroTitle","type":"string","label":"Titular Hero","default":"Organic Content"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Emerald SaaS UI Morph — HyperFrames Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bgDark, #07120d);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

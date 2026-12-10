@@ -1,0 +1,383 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #1c3138; font-family: "Inter", sans-serif; }
+    .demo-layer { position: absolute; inset: 0; pointer-events: none; }
+
+    /* Z=1: Cool Teal Studio Wall (Beats 1-3) */
+    #demo-bg-studio { z-index: 1; background: linear-gradient(168deg, #2d4b54 0%, #1c343d 48%, #102129 100%); }
+    #demo-bg-studio svg, #demo-bg-navy svg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+
+    /* Z=5: Deep Navy Spotlight Backdrop (Beat 4) */
+    #demo-bg-navy {
+      z-index: 5;
+      background: radial-gradient(ellipse 92% 62% at 50% 42%, #16409e 0%, var(--brandNavy, #0d1b4c) 52%, #03091a 100%);
+      opacity: 0;
+    }
+
+    /* Z=15..24: Midground BEHIND Presenter Silhouette */
+    #demo-b2-diag-panel {
+      position: absolute; left: -200px; top: -195px; width: 1480px; height: 1120px; z-index: 15;
+      background: linear-gradient(142deg, var(--brandBlue, #0a36d6) 0%, #0e52f8 58%, #07279e 100%);
+      border-bottom: 10px solid #ffffff; box-shadow: 0 22px 54px rgba(4, 14, 52, 0.55); opacity: 0;
+    }
+    #demo-b2-diag-panel svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.14; }
+    #demo-b2-headline-wrap { position: absolute; top: 295px; left: 110px; width: 820px; z-index: 18; text-align: center; opacity: 0; }
+    #demo-b2-kicker { font-family: "Montserrat", sans-serif; font-weight: 700; font-size: 30px; letter-spacing: 0.2em; color: #ffffff; text-transform: uppercase; margin-bottom: 14px; }
+    #demo-b2-title {
+      font-family: "Montserrat", sans-serif; font-weight: 900; font-style: italic; font-size: 72px; line-height: 1.05;
+      letter-spacing: -0.02em; color: var(--brandAccent, #f7e642); text-transform: uppercase;
+      text-shadow: 0 10px 28px rgba(4, 15, 64, 0.65);
+    }
+    #demo-b2-sub { margin-top: 14px; font-family: "Inter", sans-serif; font-weight: 600; font-size: 26px; letter-spacing: 0.14em; color: #e0f2fe; text-transform: uppercase; }
+
+    #demo-b3-wave-top { position: absolute; left: 0; top: 0; width: 1080px; height: 820px; z-index: 18; opacity: 0; }
+    #demo-b4-arc-wrap { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 20; opacity: 0; }
+    #demo-b4-sticker { position: absolute; left: 345px; top: 475px; width: 390px; height: 390px; z-index: 24; opacity: 0; }
+
+    /* Z=30: Rotoscoped Editorial Presenter Silhouette */
+    #demo-presenter-wrap { position: absolute; left: 40px; top: 470px; width: 1000px; height: 1490px; z-index: 30; }
+    #demo-presenter-wrap svg { width: 100%; height: 100%; display: block; }
+
+    /* Z=38..45: Foreground Motion Graphics (IN FRONT of Presenter) */
+    #demo-b1-grad {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 920px; z-index: 38; opacity: 0;
+      background: linear-gradient(0deg, var(--brandBlue, #0a36d6) 0%, rgba(10, 54, 214, 0.9) 42%, rgba(10, 54, 214, 0.32) 74%, rgba(10, 54, 214, 0) 100%);
+    }
+    #demo-b1-lower-third { position: absolute; left: 112px; right: 140px; bottom: 425px; z-index: 42; opacity: 0; }
+    #demo-b1-name {
+      font-family: "Playfair Display", serif; font-weight: 900; font-size: 152px; line-height: 0.95;
+      letter-spacing: -0.03em; color: #fff799; text-shadow: 0 12px 32px rgba(4, 15, 58, 0.65);
+    }
+    #demo-b1-role { margin-top: 16px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 34px; color: #e2e8f0; }
+    #demo-b1-org { margin-top: 4px; font-family: "Inter", sans-serif; font-weight: 800; font-size: 38px; color: #ffffff; }
+    #demo-b1-rule-row { margin-top: 26px; display: flex; align-items: center; width: 100%; }
+    #demo-b1-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--brandAccent, #f7e642); box-shadow: 0 0 18px rgba(247, 230, 66, 0.7); flex-shrink: 0; opacity: 0; }
+    #demo-b1-line { height: 7px; flex: 1; margin-left: -4px; border-radius: 4px; background: var(--brandAccent, #f7e642); box-shadow: 0 0 14px rgba(247, 230, 66, 0.45); opacity: 0; }
+
+    #demo-b2-diag-bottom {
+      position: absolute; left: -200px; bottom: -180px; width: 1480px; height: 770px; z-index: 40; opacity: 0;
+      background: linear-gradient(155deg, #1262f5 0%, var(--brandBlue, #0a36d6) 62%, #071e78 100%);
+      border-top: 10px solid var(--brandAccent, #f7e642); box-shadow: 0 -20px 48px rgba(4, 16, 62, 0.5);
+    }
+    #demo-b2-pills { position: absolute; left: 100px; right: 120px; bottom: 430px; z-index: 44; display: flex; align-items: center; justify-content: center; gap: 22px; }
+    .demo-date-pill {
+      display: flex; align-items: center; justify-content: center; min-width: 168px; height: 112px; padding: 0 30px;
+      border-radius: 999px; background: #ffffff; border: 6px solid var(--brandAccent, #f7e642); color: var(--brandBlue, #0a36d6);
+      font-family: "Montserrat", sans-serif; font-weight: 900; font-size: 52px; box-shadow: 0 16px 34px rgba(4, 15, 66, 0.45); opacity: 0;
+    }
+    #demo-b2-month {
+      font-family: "Montserrat", sans-serif; font-weight: 900; font-style: italic; font-size: 80px; line-height: 1;
+      color: #ffffff; text-shadow: 0 10px 26px rgba(4, 16, 62, 0.55); margin-left: 6px; opacity: 0;
+    }
+
+    #demo-b3-wave-bottom { position: absolute; left: 0; bottom: 0; width: 1080px; height: 860px; z-index: 40; opacity: 0; }
+    #demo-b3-stall-card { position: absolute; left: 110px; right: 110px; bottom: 410px; z-index: 45; text-align: center; opacity: 0; }
+    #demo-b3-stall-kicker {
+      display: inline-block; padding: 10px 34px; border-radius: 999px; background: rgba(13, 27, 76, 0.78);
+      border: 2px solid rgba(56, 189, 248, 0.65); font-family: "Montserrat", sans-serif; font-weight: 800; font-style: italic;
+      font-size: 38px; letter-spacing: 0.16em; color: var(--brandAccent, #f7e642); text-transform: uppercase; margin-bottom: 6px;
+    }
+    #demo-b3-stall-num {
+      font-family: "Archivo Black", sans-serif; font-size: 230px; line-height: 0.92; color: #fffbe0;
+      text-shadow: 0 16px 36px rgba(5, 16, 62, 0.68), 0 0 42px rgba(247, 230, 66, 0.36);
+    }
+
+    /* Z=60..63: Optical Light Leaks & Shockwave (Screen Blend) */
+    #demo-fx-ring {
+      position: absolute; left: 140px; top: 560px; width: 800px; height: 800px; border-radius: 50%; z-index: 60;
+      mix-blend-mode: screen; opacity: 0;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0) 40%, rgba(124, 58, 237, 0.9) 56%, rgba(56, 189, 248, 0.7) 68%, rgba(124, 58, 237, 0) 80%);
+    }
+    #demo-fx-leak-peak {
+      position: absolute; inset: 0; z-index: 62; mix-blend-mode: screen; opacity: 0;
+      background:
+        radial-gradient(ellipse 95% 65% at 52% 46%, rgba(255, 255, 255, 0.96) 0%, rgba(196, 181, 253, 0.9) 34%, rgba(124, 58, 237, 0.86) 64%, rgba(124, 58, 237, 0) 96%),
+        linear-gradient(132deg, rgba(124, 58, 237, 0.88) 0%, rgba(232, 121, 249, 0.72) 45%, rgba(56, 189, 248, 0.68) 100%);
+    }
+    #demo-fx-leak-ambient {
+      position: absolute; inset: 0; z-index: 61; mix-blend-mode: screen; opacity: 0;
+      background:
+        radial-gradient(ellipse 84% 48% at 90% 18%, rgba(192, 132, 252, 0.95) 0%, rgba(124, 58, 237, 0.78) 42%, rgba(124, 58, 237, 0) 78%),
+        radial-gradient(ellipse 74% 44% at 10% 42%, rgba(232, 121, 249, 0.82) 0%, rgba(124, 58, 237, 0.62) 44%, rgba(124, 58, 237, 0) 78%),
+        linear-gradient(126deg, rgba(124, 58, 237, 0) 26%, rgba(217, 70, 239, 0.34) 48%, rgba(255, 255, 255, 0.24) 51%, rgba(124, 58, 237, 0) 68%);
+    }
+    #demo-fx-flash-b4 {
+      position: absolute; inset: 0; z-index: 63; mix-blend-mode: screen; opacity: 0;
+      background: radial-gradient(ellipse 95% 75% at 50% 42%, rgba(255, 255, 255, 0.95) 0%, rgba(56, 189, 248, 0.82) 38%, rgba(124, 58, 237, 0.65) 72%, rgba(13, 27, 76, 0) 100%);
+    }
+  </style>
+
+  <div id="root" data-composition-id="demo" data-width="1080" data-height="1920">
+    <!-- Z=1: Cool Teal Studio Wall -->
+    <div id="demo-bg-studio" class="demo-layer" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" fill="none">
+        <defs>
+          <radialGradient id="studioGlow" cx="50%" cy="38%" r="58%">
+            <stop offset="0%" stop-color="#4F8492" stop-opacity="0.38" />
+            <stop offset="65%" stop-color="#1E3740" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#0B151C" stop-opacity="0.56" />
+          </radialGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#studioGlow)" />
+        <g stroke="#8FB8C4" stroke-width="4" stroke-opacity="0.15">
+          <path d="M-40 160 Q 260 115, 540 165 T 1120 155" />
+          <path d="M-40 245 Q 260 200, 540 250 T 1120 240" />
+          <path d="M-40 330 Q 260 285, 540 335 T 1120 325" />
+          <path d="M-40 415 Q 260 370, 540 420 T 1120 410" />
+          <path d="M-40 500 Q 260 455, 540 505 T 1120 495" />
+          <path d="M-40 585 Q 260 540, 540 590 T 1120 580" />
+          <path d="M-40 670 Q 260 625, 540 675 T 1120 665" />
+          <path d="M-40 755 Q 260 710, 540 760 T 1120 750" />
+        </g>
+        <rect x="740" y="900" width="380" height="440" rx="28" fill="#3B5B66" fill-opacity="0.24" />
+        <ellipse cx="140" cy="1080" rx="180" ry="260" fill="#0F2626" fill-opacity="0.4" />
+        <circle cx="210" cy="310" r="145" fill="#38BDF8" fill-opacity="0.07" />
+      </svg>
+    </div>
+
+    <!-- Z=5: Deep Navy Spotlight Backdrop (Beat 4) -->
+    <div id="demo-bg-navy" class="demo-layer" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" fill="none">
+        <circle cx="540" cy="760" r="320" stroke="#38BDF8" stroke-opacity="0.12" stroke-width="2" />
+        <circle cx="540" cy="760" r="470" stroke="#38BDF8" stroke-opacity="0.09" stroke-width="2" />
+        <circle cx="540" cy="760" r="640" stroke="#7C3AED" stroke-opacity="0.1" stroke-width="2" />
+      </svg>
+    </div>
+
+    <!-- Z=15: Beat 2 Diagonal Blue Panel (BEHIND Presenter) -->
+    <div id="demo-b2-diag-panel" data-layout-ignore>
+      <svg viewBox="0 0 1480 1120" fill="none">
+        <g stroke="#FFFFFF" stroke-width="3">
+          <path d="M0 180 Q 380 130, 740 185 T 1480 175" />
+          <path d="M0 280 Q 380 230, 740 285 T 1480 275" />
+          <path d="M0 380 Q 380 330, 740 385 T 1480 375" />
+          <path d="M0 480 Q 380 430, 740 485 T 1480 475" />
+          <path d="M0 580 Q 380 530, 740 585 T 1480 575" />
+          <path d="M0 680 Q 380 630, 740 685 T 1480 675" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Z=18: Beat 2 Headline Inside Blue Panel -->
+    <div id="demo-b2-headline-wrap" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b2-kicker">EVENT INVITATION &raquo;</div>
+      <div id="demo-b2-title" data-var-text="eventTitle">JOIN THE GLOBAL SUMMIT</div>
+      <div id="demo-b2-sub">LIVE KEYNOTE &amp; EXHIBITION</div>
+    </div>
+
+    <!-- Z=18: Beat 3 Upper Blue Wave (BEHIND Head) -->
+    <div id="demo-b3-wave-top" data-layout-ignore>
+      <svg viewBox="0 0 1080 820" width="1080" height="820" fill="none">
+        <defs>
+          <linearGradient id="topWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0A36D6" /><stop offset="60%" stop-color="#1A5FF5" /><stop offset="100%" stop-color="#0B3CC4" />
+          </linearGradient>
+        </defs>
+        <path d="M 0,0 L 1080,0 L 1080,660 C 930,720 820,580 660,645 C 500,710 380,575 220,645 C 120,688 55,672 0,645 Z" fill="url(#topWaveGrad)" />
+        <g stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="3">
+          <path d="M0 180 Q 270 140, 540 185 T 1080 175" /><path d="M0 280 Q 270 240, 540 285 T 1080 275" /><path d="M0 380 Q 270 340, 540 385 T 1080 375" />
+        </g>
+        <path d="M -10,645 C 55,672 120,688 220,645 C 380,575 500,710 660,645 C 820,580 930,720 1090,660" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <!-- Z=20: Beat 4 Curved Arc Text Crowning Cleanly Above Sticker -->
+    <div id="demo-b4-arc-wrap" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" width="1080" height="1920" fill="none">
+        <defs>
+          <path id="demo-arc-path" d="M 110,760 A 430,430 0 0,1 970,760" />
+          <path id="demo-arc-echo" d="M 74,775 A 466,466 0 0,1 1006,775" />
+        </defs>
+        <text font-family="Montserrat, sans-serif" font-weight="800" font-size="48" letter-spacing="10" fill="#38BDF8" fill-opacity="0.2">
+          <textPath href="#demo-arc-echo" startOffset="50%" text-anchor="middle">DON'T FORGET TO VISIT</textPath>
+        </text>
+        <text font-family="Montserrat, sans-serif" font-weight="900" font-size="56" letter-spacing="8" fill="#E0F2FE">
+          <textPath href="#demo-arc-path" startOffset="50%" text-anchor="middle">DON'T FORGET TO VISIT</textPath>
+        </text>
+      </svg>
+    </div>
+
+    <!-- Z=24: Beat 4 Circular 3D Sticker '33' with Red Pushpin -->
+    <div id="demo-b4-sticker" data-layout-ignore>
+      <svg viewBox="0 0 420 420" width="420" height="420" fill="none">
+        <defs>
+          <filter id="stickerShadow" x="-15%" y="-15%" width="135%" height="135%">
+            <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020817" flood-opacity="0.58" />
+          </filter>
+          <linearGradient id="peelBack" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0A36D6" /><stop offset="55%" stop-color="#1E60F5" /><stop offset="100%" stop-color="#071E78" />
+          </linearGradient>
+          <radialGradient id="pinHeadGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FF9E9E" /><stop offset="28%" stop-color="#EF4444" /><stop offset="72%" stop-color="#B91C1C" /><stop offset="100%" stop-color="#7F1D1D" />
+          </radialGradient>
+          <radialGradient id="pinBaseGrad" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#F87171" /><stop offset="52%" stop-color="#DC2626" /><stop offset="100%" stop-color="#690F12" />
+          </radialGradient>
+        </defs>
+        <g filter="url(#stickerShadow)">
+          <circle cx="210" cy="212" r="164" fill="#FFFFFF" />
+          <path d="M 62,282 Q 112,354 198,374 L 160,312 Z" fill="#0D1B4C" />
+          <path d="M 62,282 C 110,300 152,320 198,374 C 142,354 94,322 62,282 Z" fill="url(#peelBack)" />
+          <path d="M 62,282 C 114,296 154,318 198,374" stroke="#061A64" stroke-width="3" stroke-opacity="0.45" />
+        </g>
+        <text id="demo-b4-sticker-text" x="220" y="266" text-anchor="middle" font-family="Playfair Display, serif" font-weight="900" font-size="168" letter-spacing="-6" fill="#0A36D6">33</text>
+        <g>
+          <ellipse cx="195" cy="94" rx="34" ry="18" fill="#0D1B4C" fill-opacity="0.24" />
+          <path d="M 214,82 L 204,104" stroke="#64748B" stroke-width="5" stroke-linecap="round" />
+          <ellipse cx="222" cy="70" rx="30" ry="26" fill="url(#pinBaseGrad)" />
+          <path d="M 206,56 L 236,68 L 246,44 L 216,32 Z" fill="#991B1B" />
+          <ellipse cx="236" cy="40" rx="26" ry="22" fill="url(#pinHeadGrad)" />
+          <ellipse cx="229" cy="32" rx="9" ry="5" fill="#FFFFFF" fill-opacity="0.76" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Z=30: Sculptural Editorial Presenter Silhouette (Rotoscope Core) -->
+    <div id="demo-presenter-wrap" data-layout-ignore>
+      <svg viewBox="0 0 1000 1490" fill="none">
+        <defs>
+          <linearGradient id="silBodyGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#1E335C" /><stop offset="45%" stop-color="#132240" /><stop offset="100%" stop-color="#091124" />
+          </linearGradient>
+          <linearGradient id="silHeadGrad" x1="35%" y1="10%" x2="70%" y2="95%">
+            <stop offset="0%" stop-color="#334E7D" /><stop offset="55%" stop-color="#1C2E52" /><stop offset="100%" stop-color="#0F1B36" />
+          </linearGradient>
+          <linearGradient id="silShirtGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#E2E8F0" /><stop offset="100%" stop-color="#94A3B8" />
+          </linearGradient>
+          <linearGradient id="rimStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F8FAFC" stop-opacity="0.92" /><stop offset="45%" stop-color="#38BDF8" stop-opacity="0.82" /><stop offset="100%" stop-color="#7C3AED" stop-opacity="0.58" />
+          </linearGradient>
+          <filter id="subjectDrop" x="-10%" y="-8%" width="120%" height="118%">
+            <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#03091A" flood-opacity="0.56" />
+          </filter>
+        </defs>
+        <g filter="url(#subjectDrop)">
+          <path d="M 500,456 C 378,456 254,504 206,602 C 158,700 128,965 108,1490 L 892,1490 C 872,965 842,700 794,602 C 746,504 622,456 500,456 Z" fill="url(#silBodyGrad)" />
+          <path d="M 412,466 L 500,770 L 588,466 C 556,456 444,456 412,466 Z" fill="url(#silShirtGrad)" />
+          <path d="M 398,468 L 486,796 L 374,734 L 350,552 Z" fill="#294375" />
+          <path d="M 602,468 L 514,796 L 626,734 L 650,552 Z" fill="#294375" />
+          <path d="M 442,478 L 494,850 L 506,850 L 558,478" stroke="#38BDF8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="462" y="848" width="76" height="98" rx="12" fill="#F8FAFC" stroke="#0A36D6" stroke-width="5" />
+          <rect x="476" y="866" width="48" height="15" rx="4" fill="#0A36D6" />
+          <rect x="476" y="894" width="38" height="8" rx="4" fill="#94A3B8" />
+          <rect x="476" y="912" width="48" height="8" rx="4" fill="#CBD5E1" />
+          <path d="M 500,124 C 414,124 360,192 360,290 C 360,362 390,422 414,464 C 446,496 554,496 586,464 C 610,422 640,362 640,290 C 640,192 586,124 500,124 Z" fill="url(#silHeadGrad)" />
+          <path d="M 432,172 C 392,208 380,264 388,334 C 396,386 420,424 446,448" stroke="#93C5FD" stroke-opacity="0.34" stroke-width="14" stroke-linecap="round" />
+          <path d="M 380,504 C 296,528 242,576 212,648" stroke="#7DD3FC" stroke-opacity="0.28" stroke-width="12" stroke-linecap="round" />
+          <path d="M 500,124 C 414,124 360,192 360,290 C 360,356 384,412 406,458 C 304,480 238,534 206,602 C 158,700 128,965 108,1490" stroke="url(#rimStroke)" stroke-width="6" stroke-linecap="round" />
+          <path d="M 500,124 C 586,124 640,192 640,290 C 640,356 616,412 594,458 C 696,480 762,534 794,602 C 842,700 872,965 892,1490" stroke="url(#rimStroke)" stroke-width="5" stroke-opacity="0.72" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Z=38..42: Beat 1 Royal Blue Lower-Third (IN FRONT of Presenter) -->
+    <div id="demo-b1-grad" data-layout-ignore></div>
+    <div id="demo-b1-lower-third" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b1-name" data-var-text="presenterName">Ms. Kimi</div>
+      <div id="demo-b1-role">Official Representative</div>
+      <div id="demo-b1-org">Global Summit &amp; University Partner</div>
+      <div id="demo-b1-rule-row" data-layout-ignore><div id="demo-b1-dot"></div><div id="demo-b1-line"></div></div>
+    </div>
+
+    <!-- Z=40..44: Beat 2 Lower Diagonal Panel & Date Pills -->
+    <div id="demo-b2-diag-bottom" data-layout-ignore></div>
+    <div id="demo-b2-pills" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b2-pill-1" class="demo-date-pill">4th</div>
+      <div id="demo-b2-pill-2" class="demo-date-pill">5th</div>
+      <div id="demo-b2-month">DEC</div>
+    </div>
+
+    <!-- Z=40..45: Beat 3 Lower Blue SVG Wave (IN FRONT of Torso) + STALL 33 -->
+    <div id="demo-b3-wave-bottom" data-layout-ignore>
+      <svg viewBox="0 0 1080 860" width="1080" height="860" fill="none">
+        <defs>
+          <linearGradient id="botWaveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1E6BF7" stop-opacity="0.93" /><stop offset="48%" stop-color="#0A36D6" stop-opacity="0.96" /><stop offset="100%" stop-color="#08248E" stop-opacity="0.99" />
+          </linearGradient>
+        </defs>
+        <path d="M 0,130 C 140,68 250,192 420,126 C 590,60 720,196 890,128 C 975,94 1035,108 1080,126 L 1080,860 L 0,860 Z" fill="url(#botWaveGrad)" />
+        <path d="M -10,130 C 140,68 250,192 420,126 C 590,60 720,196 890,128 C 975,94 1035,108 1090,126" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div id="demo-b3-stall-card" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b3-stall-kicker">STALL</div>
+      <div id="demo-b3-stall-num" data-var-text="stallNumber">33</div>
+    </div>
+
+    <!-- Z=60..63: Optical Light Leaks & Shockwave Overlays -->
+    <div id="demo-fx-ring" data-layout-ignore></div>
+    <div id="demo-fx-leak-ambient" data-layout-ignore></div>
+    <div id="demo-fx-leak-peak" data-layout-ignore></div>
+    <div id="demo-fx-flash-b4" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      if (window.__hyperframes && typeof window.__hyperframes.getVariables === "function") {
+        const vars = window.__hyperframes.getVariables() || {};
+        const stickerText = document.getElementById("demo-b4-sticker-text");
+        if (stickerText && vars.stallNumber) stickerText.textContent = String(vars.stallNumber);
+      }
+
+      gsap.set("#demo-presenter-wrap", { transformOrigin: "50% 35%", scale: 1.0, x: 0, y: 0 });
+      gsap.set("#demo-b1-line", { transformOrigin: "0% 50%", scaleX: 0, opacity: 0 });
+      gsap.set("#demo-b1-dot", { transformOrigin: "50% 50%", scale: 0, opacity: 0 });
+      gsap.set("#demo-b2-diag-panel", { transformOrigin: "50% 50%", rotation: -14, y: -1150, opacity: 0 });
+      gsap.set("#demo-b2-diag-bottom", { transformOrigin: "50% 50%", rotation: -11, y: 820, opacity: 0 });
+      gsap.set("#demo-b4-arc-wrap", { transformOrigin: "50% 42%", scale: 0.88, rotation: -8, opacity: 0 });
+      gsap.set("#demo-b4-sticker", { transformOrigin: "50% 50%", scale: 0, rotation: -18, opacity: 0 });
+      gsap.set("#demo-fx-ring", { transformOrigin: "50% 50%", scale: 0.2, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // BEAT 1 (0.0s - 1.3s): Cool Teal Studio + Royal Blue Lower-Third
+      tl.fromTo("#demo-presenter-wrap", { scale: 0.98, y: 20 }, { scale: 1.03, y: 0, duration: 0.48, ease: "power3.out" }, 0.0);
+      tl.fromTo("#demo-b1-grad", { opacity: 0, y: 110 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.04);
+      tl.fromTo("#demo-b1-lower-third", { opacity: 0, y: 72 }, { opacity: 1, y: 0, duration: 0.44, ease: "expo.out" }, 0.08);
+      tl.fromTo("#demo-b1-dot", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.26, ease: "back.out(1.8)" }, 0.2);
+      tl.fromTo("#demo-b1-line", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.34, ease: "expo.out" }, 0.24);
+      tl.to(["#demo-b1-lower-third", "#demo-b1-grad"], { y: 280, opacity: 0, duration: 0.2, ease: "expo.in" }, 1.08);
+
+      // BEAT 2 (1.3s - 2.5s): Diagonal Blue Panel Behind Presenter + Headline + Date Pills
+      tl.to("#demo-presenter-wrap", { scale: 1.24, y: 92, duration: 0.32, ease: "power3.out" }, 1.24);
+      tl.fromTo("#demo-b2-diag-panel", { y: -1150, rotation: -14, opacity: 1 }, { y: 0, rotation: -14, opacity: 1, duration: 0.3, ease: "power4.out" }, 1.24);
+      tl.fromTo("#demo-b2-headline-wrap", { y: 56, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: "expo.out" }, 1.32);
+      tl.fromTo("#demo-b2-diag-bottom", { y: 820, rotation: -11, opacity: 1 }, { y: 0, rotation: -11, opacity: 1, duration: 0.3, ease: "power4.out" }, 1.36);
+      tl.fromTo("#demo-b2-pill-1", { scale: 0, y: 36, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: "back.out(1.7)" }, 1.44);
+      tl.fromTo("#demo-b2-pill-2", { scale: 0, y: 36, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.28, ease: "back.out(1.7)" }, 1.5);
+      tl.fromTo("#demo-b2-month", { x: 42, opacity: 0 }, { x: 0, opacity: 1, duration: 0.26, ease: "expo.out" }, 1.54);
+      tl.to("#demo-b2-diag-panel", { y: -1180, duration: 0.16, ease: "expo.in" }, 2.32);
+      tl.to("#demo-b2-headline-wrap", { y: -90, opacity: 0, duration: 0.14, ease: "expo.in" }, 2.32);
+      tl.to("#demo-b2-diag-bottom", { y: 840, duration: 0.16, ease: "expo.in" }, 2.32);
+      tl.to(["#demo-b2-pill-1", "#demo-b2-pill-2", "#demo-b2-month"], { y: 120, opacity: 0, duration: 0.14, ease: "expo.in" }, 2.32);
+
+      // BEAT 3 (2.5s - 3.7s): Violet Light Leak (#7C3AED Screen) + Dual SVG Waves + STALL 33
+      tl.fromTo("#demo-fx-ring", { scale: 0.22, opacity: 0 }, { scale: 1.8, opacity: 0.95, duration: 0.14, ease: "power2.out" }, 2.42);
+      tl.fromTo("#demo-fx-leak-peak", { opacity: 0 }, { opacity: 0.96, duration: 0.12, ease: "power2.out" }, 2.44);
+      tl.set("#demo-presenter-wrap", { scale: 1.04, y: 0 }, 2.56);
+      tl.to("#demo-fx-ring", { opacity: 0, scale: 2.25, duration: 0.24, ease: "power2.out" }, 2.56);
+      tl.to("#demo-fx-leak-peak", { opacity: 0, duration: 0.3, ease: "expo.out" }, 2.56);
+      tl.fromTo("#demo-fx-leak-ambient", { opacity: 0, scale: 1.06 }, { opacity: 0.78, scale: 1.0, duration: 0.36, ease: "power2.out" }, 2.6);
+      tl.fromTo("#demo-b3-wave-top", { y: -440, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: "power3.out" }, 2.6);
+      tl.fromTo("#demo-b3-wave-bottom", { y: 560, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: "power3.out" }, 2.68);
+      tl.fromTo("#demo-b3-stall-card", { y: 90, scale: 0.84, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.34, ease: "back.out(1.45)" }, 2.76);
+      tl.to("#demo-b3-wave-top", { y: -460, opacity: 0, duration: 0.16, ease: "expo.in" }, 3.56);
+      tl.to(["#demo-b3-wave-bottom", "#demo-b3-stall-card"], { y: 580, opacity: 0, duration: 0.16, ease: "expo.in" }, 3.56);
+      tl.to("#demo-fx-leak-ambient", { opacity: 0, duration: 0.16, ease: "power2.in" }, 3.56);
+
+      // BEAT 4 (3.7s - 5.0s): Deep Navy #0D1B4C + Curved Arc Over Head + 3D Pinned Sticker '33'
+      tl.fromTo("#demo-fx-flash-b4", { opacity: 0 }, { opacity: 0.92, duration: 0.12, ease: "power2.out" }, 3.62);
+      tl.set("#demo-bg-navy", { opacity: 1 }, 3.74);
+      tl.set("#demo-presenter-wrap", { scale: 1.24, y: 390 }, 3.74);
+      tl.to("#demo-fx-flash-b4", { opacity: 0, duration: 0.24, ease: "expo.out" }, 3.74);
+      tl.fromTo("#demo-b4-arc-wrap", { scale: 0.88, rotation: -8, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, 3.78);
+      tl.fromTo("#demo-b4-sticker", { scale: 0, rotation: -18, y: -36, opacity: 0 }, { scale: 1, rotation: 7, y: 0, opacity: 1, duration: 0.38, ease: "back.out(1.7)" }, 3.92);
+      tl.to("#demo-b4-sticker", { y: -8, rotation: 9, duration: 0.65, ease: "sine.inOut" }, 4.34);
+      tl.to("#demo-presenter-wrap", { scale: 1.26, duration: 0.65, ease: "sine.inOut" }, 4.34);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["demo"] = tl;
+    })();
+  </script>
+</template>

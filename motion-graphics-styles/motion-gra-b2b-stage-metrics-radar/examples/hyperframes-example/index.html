@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"bgObsidian","type":"color","label":"Fondo Obsidiana","default":"#090807"},
+    {"id":"amberPrimary","type":"color","label":"Ámbar Principal","default":"#F59E0B"},
+    {"id":"amberDeep","type":"color","label":"Ámbar Cobrizo","default":"#D97706"},
+    {"id":"alertRed","type":"color","label":"Rojo Dropout","default":"#EF4444"},
+    {"id":"bubbleCopy","type":"string","label":"Texto Burbuja 2.5D","default":"Becoming a customer"},
+    {"id":"cardTitle","type":"string","label":"Título Tarjeta SaaS","default":"Revenue Flow"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Talking-Head B2B Dark-Ámbar — HyperFrames Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bgObsidian, #090807);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bgObsidian, #090807);
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

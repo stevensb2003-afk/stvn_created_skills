@@ -1,0 +1,565 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--brandBg, #0a0d14);
+      color: var(--brandInk, #f8fafc);
+      font-family: "Inter", sans-serif;
+    }
+
+    #ic-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      perspective: 1800px;
+      perspective-origin: 50% 50%;
+      background-color: var(--brandBg, #0a0d14);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1.5px, transparent 1.5px);
+      background-size: 42px 42px;
+    }
+
+    /* Single oversized spatial world — camera moves this container, ZERO cuts */
+    #ic-world {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 3400px;
+      height: 3600px;
+      transform-origin: 0 0;
+      transform-style: preserve-3d;
+      background-color: transparent;
+      background-image:
+        radial-gradient(circle at 750px 950px, rgba(56, 189, 248, 0.15) 0%, transparent 32%),
+        radial-gradient(circle at 2450px 1050px, rgba(168, 85, 247, 0.17) 0%, transparent 32%),
+        radial-gradient(circle at 2400px 2600px, rgba(56, 189, 248, 0.18) 0%, transparent 32%),
+        radial-gradient(circle at 900px 2650px, rgba(168, 85, 247, 0.15) 0%, transparent 32%);
+    }
+
+    #ic-paths-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 3400px;
+      height: 3600px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .ic-station {
+      position: absolute;
+      width: 820px;
+      padding: 56px;
+      border-radius: 36px;
+      background: rgba(19, 25, 38, 0.92);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55);
+      z-index: 5;
+    }
+
+    .ic-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--brandAccent, #38bdf8);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .ic-badge-alt {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #d8b4fe;
+    }
+
+    .ic-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--brandAccent, #38bdf8);
+      box-shadow: 0 0 14px var(--brandAccent, #38bdf8);
+    }
+
+    .ic-h1 {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 74px;
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: var(--brandInk, #f8fafc);
+      margin-bottom: 24px;
+    }
+
+    .ic-sub {
+      font-size: 28px;
+      line-height: 1.45;
+      color: var(--brandMuted, #94a3b8);
+      margin-bottom: 34px;
+    }
+
+    /* Station 1 coordinates: center (680, 960) */
+    #ic-st1 {
+      left: 270px;
+      top: 560px;
+    }
+
+    .ic-pill-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .ic-chip {
+      padding: 14px 24px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      color: #e2e8f0;
+    }
+
+    /* Station 2 coordinates: center (2480, 1020) */
+    #ic-st2 {
+      left: 2070px;
+      top: 560px;
+    }
+
+    .ic-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ic-step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 28px;
+      border-radius: 20px;
+      background: rgba(10, 13, 20, 0.72);
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      font-size: 26px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .ic-step-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      color: #d8b4fe;
+    }
+
+    /* Station 3 coordinates: center (2440, 2600) */
+    #ic-st3 {
+      left: 2030px;
+      top: 2140px;
+      border-color: rgba(56, 189, 248, 0.48);
+    }
+
+    .ic-metric-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .ic-metric-num {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 132px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--brandAccent, #38bdf8);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ic-metric-label {
+      font-size: 30px;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.25;
+    }
+
+    .ic-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      height: 180px;
+      padding-top: 12px;
+    }
+
+    .ic-bar {
+      flex: 1;
+      border-radius: 14px 14px 6px 6px;
+      background: linear-gradient(180deg, var(--brandAccent, #38bdf8) 0%, rgba(56, 189, 248, 0.22) 100%);
+      transform-origin: bottom center;
+    }
+
+    /* Station 4 coordinates: center (740, 2620) */
+    #ic-st4 {
+      left: 330px;
+      top: 2200px;
+      border-color: rgba(168, 85, 247, 0.55);
+      background: linear-gradient(145deg, rgba(19, 25, 38, 0.96), rgba(30, 20, 52, 0.94));
+    }
+
+    .ic-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 36px;
+      border-radius: 999px;
+      background: var(--brandAccent, #38bdf8);
+      color: #06101c;
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    /* Central World Hub visible during pull-back overview */
+    #ic-center-hub {
+      position: absolute;
+      left: 1220px;
+      top: 1550px;
+      width: 760px;
+      padding: 40px 44px;
+      border-radius: 999px;
+      background: rgba(10, 13, 20, 0.94);
+      border: 3px solid var(--brandAccent, #38bdf8);
+      box-shadow: 0 0 80px rgba(56, 189, 248, 0.35);
+      text-align: center;
+      z-index: 6;
+    }
+
+    .ic-hub-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--brandAccent, #38bdf8);
+      margin-bottom: 10px;
+    }
+
+    .ic-hub-title {
+      font-family: "Outfit", "Inter", sans-serif;
+      font-size: 56px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    /* Subtle HUD Coordinate Readout (fixed to camera lens, does not pan) */
+    #ic-lens-hud {
+      position: absolute;
+      left: 64px;
+      right: 64px;
+      top: 76px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .ic-hud-pill {
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: rgba(10, 13, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      color: #cbd5e1;
+      letter-spacing: 0.06em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="demo" data-width="1080" data-height="1920">
+    <div id="ic-viewport">
+      <!-- Single Continuous Spatial World (allowed to overflow viewport intentionally) -->
+      <div id="ic-world" data-layout-allow-overflow data-layout-ignore>
+        <!-- Connecting Spatial Routes drawn as camera flies -->
+        <svg id="ic-paths-svg" viewBox="0 0 3400 3600" fill="none" data-layout-ignore>
+          <defs>
+            <linearGradient id="icGrad1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="100%" stop-color="#A855F7" />
+            </linearGradient>
+            <linearGradient id="icGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#A855F7" />
+              <stop offset="100%" stop-color="#38BDF8" />
+            </linearGradient>
+            <filter id="icGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Route 1 -> 2 -->
+          <path
+            id="ic-route-12"
+            d="M 1090 920 C 1480 920, 1620 740, 2070 920"
+            stroke="url(#icGrad1)"
+            stroke-width="8"
+            stroke-linecap="round"
+            filter="url(#icGlow)"
+          />
+          <!-- Route 2 -> 3 -->
+          <path
+            id="ic-route-23"
+            d="M 2480 1320 C 2480 1650, 2720 1760, 2440 2140"
+            stroke="url(#icGrad2)"
+            stroke-width="8"
+            stroke-linecap="round"
+            filter="url(#icGlow)"
+          />
+          <!-- Route 3 -> 4 -->
+          <path
+            id="ic-route-34"
+            d="M 2030 2620 C 1650 2620, 1520 2820, 1150 2620"
+            stroke="url(#icGrad1)"
+            stroke-width="8"
+            stroke-linecap="round"
+            filter="url(#icGlow)"
+          />
+          <!-- Route 4 -> 1 closing loop -->
+          <path
+            id="ic-route-41"
+            d="M 740 2200 C 740 1820, 520 1700, 680 1340"
+            stroke="url(#icGrad2)"
+            stroke-width="6"
+            stroke-dasharray="18 18"
+            stroke-linecap="round"
+            opacity="0.55"
+          />
+
+          <!-- Orbiting coordinate rings behind center hub -->
+          <circle cx="1600" cy="1760" r="540" stroke="rgba(56,189,248,0.18)" stroke-width="3" stroke-dasharray="14 14" />
+          <circle cx="1600" cy="1760" r="820" stroke="rgba(168,85,247,0.14)" stroke-width="2" />
+        </svg>
+
+        <!-- STATION 01: HOOK -->
+        <section id="ic-st1" class="ic-station" data-layout-ignore>
+          <div class="ic-badge"><span class="ic-dot"></span> STATION 01 · HOOK</div>
+          <h1 class="ic-h1" data-var-text="station1Title">ONE INFINITE CANVAS</h1>
+          <p class="ic-sub">
+            Todo vive en un único universo espacial. Sin cortes abruptos: la cámara guía la narrativa de idea en idea.
+          </p>
+          <div class="ic-pill-row">
+            <div class="ic-chip">PAN 2D / 2.5D</div>
+            <div class="ic-chip">DEPTH OF FIELD</div>
+            <div class="ic-chip">100% BRAND TOKENS</div>
+          </div>
+        </section>
+
+        <!-- STATION 02: WORKFLOW NODES -->
+        <section id="ic-st2" class="ic-station" data-layout-ignore>
+          <div class="ic-badge ic-badge-alt"><span class="ic-dot"></span> STATION 02 · CONTINUITY</div>
+          <h2 class="ic-h1" data-var-text="station2Title">ZERO HARD CUTS</h2>
+          <p class="ic-sub">
+            Cada trazo vectorial arrastra la vista hacia la siguiente parada con curvas suaves y enfoque progresivo.
+          </p>
+          <div class="ic-step-list">
+            <div id="ic-step-1" class="ic-step-item">
+              <span>01 · Ruta SVG guiada por velocidad</span>
+              <span class="ic-step-tag">SVG DRAW</span>
+            </div>
+            <div id="ic-step-2" class="ic-step-item">
+              <span>02 · Cámara virtual unificada (.world)</span>
+              <span class="ic-step-tag">SINGLE RIG</span>
+            </div>
+            <div id="ic-step-3" class="ic-step-item">
+              <span>03 · Transición espacial con causa</span>
+              <span class="ic-step-tag">POWER2.INOUT</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATION 03: METRICS DIVE-IN -->
+        <section id="ic-st3" class="ic-station" data-layout-ignore>
+          <div class="ic-badge"><span class="ic-dot"></span> STATION 03 · 2.5D DIVE-IN</div>
+          <div class="ic-metric-row">
+            <div id="ic-metric-val" class="ic-metric-num" data-var-text="station3Metric">3.4×</div>
+            <div class="ic-metric-label">Mayor retención<br />en recorridos espaciales</div>
+          </div>
+          <div class="ic-bars">
+            <div id="ic-bar-1" class="ic-bar" style="height: 42%;"></div>
+            <div id="ic-bar-2" class="ic-bar" style="height: 58%;"></div>
+            <div id="ic-bar-3" class="ic-bar" style="height: 76%;"></div>
+            <div id="ic-bar-4" class="ic-bar" style="height: 98%;"></div>
+          </div>
+        </section>
+
+        <!-- STATION 04: PAYOFF & LOOP -->
+        <section id="ic-st4" class="ic-station" data-layout-ignore>
+          <div class="ic-badge ic-badge-alt"><span class="ic-dot"></span> STATION 04 · PAYOFF</div>
+          <h2 class="ic-h1" data-var-text="station4Cta">THE WHOLE SYSTEM. ONE SHOT.</h2>
+          <p class="ic-sub">
+            Cierra abriendo plano para revelar cómo todas las estaciones se conectan en un solo mapa mental.
+          </p>
+          <div class="ic-cta-btn">EXPLORE BRAND SYSTEM →</div>
+        </section>
+
+        <!-- CENTRAL HUB (revealed on panoramic pull-back) -->
+        <div id="ic-center-hub" data-layout-ignore>
+          <div class="ic-hub-kicker">INFINITE CANVAS ENGINE</div>
+          <div class="ic-hub-title">4 STATIONS · 0 CUTS</div>
+        </div>
+      </div>
+
+      <!-- Fixed subtle camera lens HUD -->
+      <div id="ic-lens-hud" data-layout-ignore>
+        <div id="ic-hud-station" class="ic-hud-pill">CAM · 01 / 04</div>
+        <div id="ic-hud-coords" class="ic-hud-pill">X:0680 · Y:0960 · 1.05×</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const world = document.getElementById("ic-world");
+      const hudStation = document.getElementById("ic-hud-station");
+      const hudCoords = document.getElementById("ic-hud-coords");
+
+      const VW = 1080;
+      const VH = 1920;
+
+      // Single seek-safe virtual camera state (x, y = world point centered on screen)
+      const cam = {
+        x: 680,
+        y: 940,
+        scale: 1.06,
+        rotZ: 0,
+        rotX: 0,
+        rotY: 0,
+      };
+
+      function applyCamera() {
+        const tx = VW / 2 - cam.x * cam.scale;
+        const ty = VH / 2 - cam.y * cam.scale;
+        world.style.transform =
+          "translate3d(" +
+          tx.toFixed(2) +
+          "px," +
+          ty.toFixed(2) +
+          "px,0px) scale(" +
+          cam.scale.toFixed(4) +
+          ") rotateZ(" +
+          cam.rotZ.toFixed(2) +
+          "deg) rotateX(" +
+          cam.rotX.toFixed(2) +
+          "deg) rotateY(" +
+          cam.rotY.toFixed(2) +
+          "deg)";
+
+        if (hudCoords) {
+          hudCoords.textContent =
+            "X:" +
+            String(Math.round(cam.x)).padStart(4, "0") +
+            " · Y:" +
+            String(Math.round(cam.y)).padStart(4, "0") +
+            " · " +
+            cam.scale.toFixed(2) +
+            "×";
+        }
+      }
+
+      // Prepare SVG stroke lengths deterministically
+      const routes = ["#ic-route-12", "#ic-route-23", "#ic-route-34"];
+      routes.forEach((sel) => {
+        const p = document.querySelector(sel);
+        if (p) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = String(len);
+          p.style.strokeDashoffset = String(len);
+        }
+      });
+
+      const tl = gsap.timeline({ paused: true, onUpdate: applyCamera });
+
+      // Initial pose: Station 1 centered
+      tl.set(cam, { x: 680, y: 940, scale: 1.04, rotZ: 0, rotX: 0, rotY: 0 }, 0);
+      tl.call(() => { if (hudStation) hudStation.textContent = "CAM · 01 / 04 HOOK"; }, null, 0);
+
+      // Beat 1 (0.0 -> 1.4s): Station 1 arrival pop + subtle push-in
+      tl.fromTo("#ic-st1", { opacity: 0.2, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.55, ease: "power4.out" }, 0.0);
+      tl.to(cam, { scale: 1.09, duration: 1.2, ease: "sine.inOut" }, 0.15);
+
+      // Leg 1 -> 2 (1.3 -> 2.3s): Draw path 1->2 & pan horizontally right across infinite board
+      tl.to("#ic-route-12", { strokeDashoffset: 0, duration: 0.85, ease: "power2.inOut" }, 1.25);
+      tl.to(
+        cam,
+        { x: 2480, y: 950, scale: 1.03, rotZ: -1.5, duration: 0.95, ease: "power2.inOut" },
+        1.35
+      );
+      tl.to(cam, { rotZ: 0, duration: 0.25, ease: "power3.out" }, 2.31);
+      tl.call(() => { if (hudStation) hudStation.textContent = "CAM · 02 / 04 ROUTE"; }, null, 1.85);
+
+      // Station 2 items stagger pop on arrival
+      tl.fromTo(
+        ["#ic-step-1", "#ic-step-2", "#ic-step-3"],
+        { opacity: 0, x: 40 },
+        { opacity: 1, x: 0, duration: 0.4, stagger: 0.1, ease: "power3.out" },
+        2.05
+      );
+
+      // Leg 2 -> 3 (3.1 -> 4.1s): Draw vertical S-curve & dive down with subtle 2.5D perspective
+      tl.to("#ic-route-23", { strokeDashoffset: 0, duration: 0.85, ease: "power2.inOut" }, 3.0);
+      tl.to(
+        cam,
+        { x: 2440, y: 2520, scale: 1.12, rotX: 6, rotY: -4, duration: 0.95, ease: "power2.inOut" },
+        3.1
+      );
+      tl.to(cam, { rotX: 0, rotY: 0, duration: 0.3, ease: "power4.out" }, 4.06);
+      tl.call(() => { if (hudStation) hudStation.textContent = "CAM · 03 / 04 METRICS"; }, null, 3.6);
+
+      // Station 3 bars animate upward on landing
+      tl.fromTo(
+        ["#ic-bar-1", "#ic-bar-2", "#ic-bar-3", "#ic-bar-4"],
+        { scaleY: 0.08, opacity: 0.3 },
+        { scaleY: 1, opacity: 1, duration: 0.55, stagger: 0.08, ease: "power3.out" },
+        3.85
+      );
+
+      // Leg 3 -> 4 (4.8 -> 5.75s): Draw bottom path & pan left to Payoff Station
+      tl.to("#ic-route-34", { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" }, 4.75);
+      tl.to(
+        cam,
+        { x: 740, y: 2560, scale: 1.05, rotZ: 1.2, duration: 0.9, ease: "power2.inOut" },
+        4.85
+      );
+      tl.to(cam, { rotZ: 0, duration: 0.25, ease: "power3.out" }, 5.76);
+      tl.call(() => { if (hudStation) hudStation.textContent = "CAM · 04 / 04 PAYOFF"; }, null, 5.3);
+
+      // Leg 4 -> Panoramic Pull-Back Overview (6.3 -> 7.6s): Zoom out to reveal ALL 4 stations + Central Hub
+      tl.fromTo(
+        "#ic-center-hub",
+        { opacity: 0, scale: 0.72 },
+        { opacity: 1, scale: 1, duration: 0.65, ease: "power4.out" },
+        6.55
+      );
+      tl.to(
+        cam,
+        { x: 1620, y: 1760, scale: 0.34, rotZ: 0, rotX: 0, rotY: 0, duration: 1.15, ease: "power3.inOut" },
+        6.3
+      );
+      tl.call(() => { if (hudStation) hudStation.textContent = "CAM · OVERVIEW MAP"; }, null, 6.9);
+
+      applyCamera();
+      window.__timelines = window.__timelines || {};
+      window.__timelines["demo"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,456 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--bgObsidian, #090b0f); font-family: "Inter", sans-serif; color: #f8fafc; }
+    .demo-full { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; }
+
+    /* Z=1: Penthouse Editorial Twilight Backdrop */
+    #demo-bg-penthouse { z-index: 1; background: linear-gradient(172deg, #1b2f45 0%, #101d2d 36%, #0c131d 68%, #090b0f 100%); }
+    #demo-bg-penthouse svg { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+
+    /* Z=10..15: Midground BEHIND Rotoscoped Subject */
+    #demo-b1-title { position: absolute; left: 50px; right: 50px; top: 375px; z-index: 12; text-align: center; opacity: 0; }
+    #demo-b1-kicker { display: block; text-align: left; padding-left: 118px; margin-bottom: -36px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 56px; letter-spacing: -0.025em; color: #f8fafc; text-shadow: 0 6px 24px rgba(9, 11, 15, 0.65); }
+    #demo-b1-hero { display: block; font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 326px; line-height: 0.86; letter-spacing: -0.03em; color: var(--cobaltBlue, #1d4ed8); text-shadow: 0 0 2px rgba(96, 165, 250, 0.92), 0 14px 48px rgba(29, 78, 216, 0.72), 0 0 44px rgba(56, 189, 248, 0.36); }
+
+    #demo-b2-ribbon-back { z-index: 10; opacity: 0; }
+
+    #demo-b3-title { position: absolute; left: 40px; right: 40px; top: 365px; z-index: 11; text-align: center; opacity: 0; }
+    #demo-b3-kicker { display: block; margin-bottom: -44px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 54px; letter-spacing: -0.02em; color: #f8fafc; text-shadow: 0 6px 20px rgba(9, 11, 15, 0.7); }
+    #demo-b3-hero { display: block; font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 308px; line-height: 0.88; letter-spacing: -0.035em; color: var(--cobaltBlue, #1d4ed8); text-shadow: 0 0 2px rgba(96, 165, 250, 0.95), 0 14px 50px rgba(29, 78, 216, 0.78), 0 0 40px rgba(56, 189, 248, 0.38); }
+    #demo-b3-chart-wrap { z-index: 12; opacity: 0; }
+
+    #demo-b4-title { position: absolute; left: 30px; right: 30px; top: 375px; z-index: 11; text-align: center; opacity: 0; }
+    #demo-b4-kicker { display: block; text-align: left; padding-left: 112px; margin-bottom: -30px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 52px; letter-spacing: -0.02em; color: #f8fafc; text-shadow: 0 6px 22px rgba(9, 11, 15, 0.7); }
+    #demo-b4-dot { color: var(--cyanGlow, #38bdf8); margin: 0 10px; }
+    #demo-b4-hero { display: block; font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 244px; line-height: 0.9; letter-spacing: -0.035em; color: var(--cobaltBlue, #1d4ed8); text-shadow: 0 0 2px rgba(96, 165, 250, 0.92), 0 14px 48px rgba(29, 78, 216, 0.74), 0 0 38px rgba(56, 189, 248, 0.36); }
+    #demo-b4-arc-wrap { z-index: 12; opacity: 0; }
+
+    /* Z=20..21: Rotoscoped Editorial Subject Cutout + White Segmentation Pulse */
+    #demo-subject-wrap, #demo-roto-pulse { position: absolute; left: 110px; top: 530px; width: 860px; height: 1390px; }
+    #demo-subject-wrap { z-index: 20; }
+    #demo-roto-pulse { z-index: 21; opacity: 0; }
+    #demo-subject-wrap svg, #demo-roto-pulse svg { width: 100%; height: 100%; display: block; }
+
+    /* Z=30..36: Foreground 3D Ribbon Front + Glassmorphic UI */
+    #demo-b1-eye-pill { position: absolute; left: 560px; top: 920px; z-index: 32; display: flex; align-items: center; gap: 16px; padding: 16px 30px 16px 20px; border-radius: 999px; background: rgba(9, 11, 15, 0.86); border: 1.5px solid rgba(248, 250, 252, 0.22); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.56); opacity: 0; }
+    #demo-b1-eye-icon { width: 52px; height: 52px; border-radius: 50%; background: rgba(56, 189, 248, 0.16); border: 1.5px solid rgba(96, 165, 250, 0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #demo-b1-eye-label { font-family: "Inter", sans-serif; font-weight: 600; font-size: 31px; letter-spacing: -0.015em; color: #f8fafc; }
+    #demo-b1-eye-sub { font-family: "Inter", sans-serif; font-weight: 400; font-size: 20px; color: #94a3b8; margin-top: 2px; }
+    #demo-b1-toggle { position: absolute; left: 150px; top: 1350px; width: 780px; height: 130px; z-index: 34; padding: 14px; border-radius: 999px; background: rgba(9, 11, 15, 0.78); border: 1.5px solid rgba(248, 250, 252, 0.22); box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: space-between; opacity: 0; }
+    #demo-b1-toggle-left { width: 350px; text-align: center; font-family: "Inter", sans-serif; font-weight: 500; font-size: 46px; letter-spacing: -0.02em; color: #e2e8f0; }
+    #demo-b1-toggle-active { width: 390px; height: 100px; border-radius: 999px; background: linear-gradient(102deg, #e2e8f0 0%, var(--electricBlue, #60a5fa) 46%, var(--cobaltBlue, #1d4ed8) 100%); border: 2px solid rgba(248, 250, 252, 0.72); box-shadow: 0 12px 38px rgba(56, 189, 248, 0.56), inset 0 2px 6px rgba(255, 255, 255, 0.6); display: flex; align-items: center; justify-content: center; font-family: "Inter", sans-serif; font-weight: 700; font-size: 46px; color: #ffffff; text-shadow: 0 2px 12px rgba(15, 23, 42, 0.45); }
+    #demo-b2-ribbon-front { z-index: 30; opacity: 0; }
+    #demo-b2-title { position: absolute; left: 100px; right: 100px; top: 910px; z-index: 32; text-align: center; opacity: 0; }
+    #demo-b2-kicker { display: block; text-align: left; padding-left: 72px; margin-bottom: -44px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 48px; letter-spacing: -0.02em; color: #f8fafc; text-shadow: 0 6px 24px rgba(9, 11, 15, 0.85); }
+    #demo-b2-hero { display: block; font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 262px; line-height: 0.86; letter-spacing: -0.03em; color: var(--electricBlue, #60a5fa); text-shadow: 0 0 24px rgba(56, 189, 248, 0.62), 0 14px 40px rgba(9, 11, 15, 0.82); }
+    #demo-b2-google { position: absolute; left: 120px; top: 1275px; width: 840px; z-index: 35; padding: 32px 36px; border-radius: 38px; background: rgba(248, 250, 252, 0.94); border: 2px solid rgba(15, 23, 42, 0.16); box-shadow: 0 32px 76px rgba(0, 0, 0, 0.62), 0 0 32px rgba(96, 165, 250, 0.25); opacity: 0; }
+    #demo-b2-google-logo { text-align: center; font-family: "Outfit", sans-serif; font-weight: 600; font-size: 76px; line-height: 1; letter-spacing: -0.03em; margin-bottom: 22px; }
+    #demo-b2-google-bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 26px; border-radius: 999px; background: rgba(226, 232, 240, 0.72); border: 1.5px solid rgba(15, 23, 42, 0.12); }
+    #demo-b2-google-left { display: flex; align-items: center; gap: 18px; }
+    #demo-b2-google-plus { font-family: "Inter", sans-serif; font-weight: 600; font-size: 38px; color: #334155; line-height: 1; }
+    #demo-b2-google-query { font-family: "Inter", sans-serif; font-weight: 600; font-size: 34px; letter-spacing: -0.015em; color: #0f172a; }
+    #demo-b2-google-caret { display: inline-block; width: 3px; height: 34px; background: #1d4ed8; margin-left: 4px; vertical-align: middle; }
+    #demo-b2-google-icons { display: flex; align-items: center; gap: 18px; }
+    #demo-b3-check-1 { position: absolute; left: 660px; top: 615px; z-index: 34; display: flex; align-items: center; gap: 16px; padding: 15px 28px 15px 18px; border-radius: 999px; background: rgba(9, 11, 15, 0.88); border: 1.5px solid rgba(96, 165, 250, 0.45); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56); opacity: 0; }
+    #demo-b3-check-2 { position: absolute; left: 565px; top: 820px; width: 395px; z-index: 35; display: flex; align-items: center; gap: 18px; padding: 18px 28px 18px 20px; border-radius: 28px; background: rgba(9, 11, 15, 0.9); border: 1.5px solid rgba(248, 250, 252, 0.22); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6); opacity: 0; }
+    .demo-check-badge { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%); box-shadow: 0 0 22px rgba(56, 189, 248, 0.65); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .demo-check-title { font-family: "Inter", sans-serif; font-weight: 700; font-size: 35px; line-height: 1.1; color: #f8fafc; }
+    .demo-check-sub { font-family: "Inter", sans-serif; font-weight: 400; font-size: 21px; color: #94a3b8; margin-top: 4px; }
+    #demo-b4-chat { position: absolute; left: 105px; top: 1175px; width: 870px; z-index: 35; padding: 32px 34px 34px 34px; border-radius: 32px; background: rgba(9, 11, 15, 0.92); border: 1.5px solid rgba(248, 250, 252, 0.2); box-shadow: 0 34px 84px rgba(0, 0, 0, 0.72), 0 0 36px rgba(29, 78, 216, 0.24); opacity: 0; }
+    #demo-b4-chat-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid rgba(248, 250, 252, 0.14); }
+    #demo-b4-chat-brand { display: flex; align-items: center; gap: 14px; font-family: "Inter", sans-serif; font-weight: 700; font-size: 32px; color: #f8fafc; }
+    #demo-b4-chat-pill { padding: 8px 18px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); font-family: "Inter", sans-serif; font-weight: 600; font-size: 22px; color: #bae6fd; }
+    #demo-b4-chat-user-row { display: flex; justify-content: flex-end; margin-top: 22px; }
+    #demo-b4-chat-user-bubble { padding: 17px 26px; border-radius: 20px; background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(148, 163, 184, 0.24); font-family: "Inter", sans-serif; font-weight: 500; font-size: 29px; color: #f8fafc; }
+    #demo-b4-chat-reply { display: flex; align-items: center; gap: 12px; margin-top: 22px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 30px; color: #cbd5e1; }
+    #demo-b4-chat-cta { margin-top: 20px; width: 100%; padding: 21px 26px; border-radius: 18px; background: linear-gradient(96deg, #e2e8f0 0%, #f8fafc 58%, #dbeafe 100%); color: #090b0f; font-family: "Inter", sans-serif; font-weight: 700; font-size: 30px; text-align: center; letter-spacing: -0.015em; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+
+    #demo-vignette { z-index: 40; background: radial-gradient(ellipse 84% 72% at 50% 42%, rgba(9, 11, 15, 0) 56%, rgba(9, 11, 15, 0.5) 100%); }
+  </style>
+
+  <div id="root" data-composition-id="demo" data-width="1080" data-height="1920">
+    <!-- Z=1: Luxury Manhattan Twilight Penthouse Backdrop -->
+    <div id="demo-bg-penthouse" class="demo-full" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="540" y1="0" x2="540" y2="1400" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#223B54" /><stop offset="38%" stop-color="#172A3E" /><stop offset="72%" stop-color="#101A28" /><stop offset="100%" stop-color="#090B0F" /></linearGradient>
+          <radialGradient id="windowGlow" cx="50%" cy="30%" r="55%"><stop offset="0%" stop-color="#60A5FA" stop-opacity="0.22" /><stop offset="55%" stop-color="#1D4ED8" stop-opacity="0.08" /><stop offset="100%" stop-color="#090B0F" stop-opacity="0" /></radialGradient>
+          <linearGradient id="brassDome" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8C784A" /><stop offset="45%" stop-color="#4A3F26" /><stop offset="100%" stop-color="#1A160D" /></linearGradient>
+          <linearGradient id="sofaGrad" x1="540" y1="1200" x2="540" y2="1780" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#242933" /><stop offset="50%" stop-color="#141820" /><stop offset="100%" stop-color="#090B0F" /></linearGradient>
+        </defs>
+        <rect width="1080" height="1920" fill="url(#skyGrad)" />
+        <rect width="1080" height="1500" fill="url(#windowGlow)" />
+        <g opacity="0.72">
+          <path d="M24,1320 L24,590 L70,590 L70,510 L108,430 L146,510 L146,590 L192,590 L192,1320 Z" fill="#1C2634" />
+          <rect x="44" y="630" width="128" height="650" fill="#141D29" />
+          <rect x="210" y="760" width="145" height="560" fill="#131C28" />
+          <rect x="372" y="840" width="120" height="480" fill="#101824" />
+          <rect x="590" y="790" width="140" height="530" fill="#131D2B" />
+          <path d="M800,1320 L800,660 L842,660 L842,560 L876,410 L884,310 L892,410 L926,560 L926,660 L972,660 L972,1320 Z" fill="#192638" />
+          <rect x="985" y="720" width="95" height="600" fill="#111A26" />
+          <g fill="#93C5FD" opacity="0.22">
+            <rect x="64" y="660" width="18" height="8" /><rect x="108" y="660" width="18" height="8" />
+            <rect x="64" y="710" width="18" height="8" /><rect x="132" y="740" width="18" height="8" />
+            <rect x="242" y="810" width="22" height="8" /><rect x="294" y="850" width="22" height="8" />
+            <rect x="620" y="840" width="24" height="8" /><rect x="676" y="890" width="24" height="8" />
+            <rect x="850" y="700" width="20" height="8" /><rect x="896" y="740" width="20" height="8" />
+          </g>
+        </g>
+        <g stroke="#0A0D13" stroke-width="20">
+          <line x1="230" y1="0" x2="230" y2="1460" /><line x1="650" y1="0" x2="650" y2="1460" />
+          <line x1="945" y1="0" x2="945" y2="1460" /><line x1="0" y1="110" x2="1080" y2="110" stroke-width="14" />
+        </g>
+        <rect x="240" y="118" width="400" height="1200" fill="#60A5FA" opacity="0.035" />
+        <path d="M-20,680 Q440,85 895,590" stroke="#0C0F14" stroke-width="12" stroke-linecap="round" fill="none" />
+        <path d="M-20,680 Q440,85 895,590" stroke="#60A5FA" stroke-opacity="0.14" stroke-width="3" stroke-linecap="round" fill="none" />
+        <path d="M800,665 C800,592 848,556 902,556 C956,556 1004,592 1004,665 C954,682 850,682 800,665 Z" fill="url(#brassDome)" />
+        <ellipse cx="902" cy="667" rx="92" ry="14" fill="#1C1912" />
+        <path d="M60,1375 C60,1240 210,1210 540,1210 C870,1210 1020,1240 1020,1375 L1020,1740 L60,1740 Z" fill="url(#sofaGrad)" opacity="0.92" />
+        <path d="M60,1375 C190,1330 890,1330 1020,1375" stroke="#60A5FA" stroke-opacity="0.14" stroke-width="3" fill="none" />
+        <rect y="1600" width="1080" height="320" fill="#090B0F" />
+      </svg>
+    </div>
+
+    <!-- Z=10..12: MIDGROUND BEHIND SUBJECT -->
+    <div id="demo-b1-title" data-layout-ignore>
+      <span id="demo-b1-kicker" data-var-text="headlineKicker">can't really</span>
+      <span id="demo-b1-hero" data-var-text="headlineWord">edit</span>
+    </div>
+
+    <div id="demo-b2-ribbon-back" class="demo-full" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="ribbonBackGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="20" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <linearGradient id="ribbonBackGrad" x1="180" y1="740" x2="995" y2="1030" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.3" />
+            <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.98" />
+          </linearGradient>
+        </defs>
+        <path id="demo-b2-back-aura" d="M210,805 C425,735 805,780 960,910 C1018,958 1005,1012 952,1044" stroke="#1D4ED8" stroke-width="76" stroke-linecap="round" opacity="0.5" filter="url(#ribbonBackGlow)" />
+        <path id="demo-b2-back-body" d="M210,805 C425,735 805,780 960,910 C1018,958 1005,1012 952,1044" stroke="url(#ribbonBackGrad)" stroke-width="44" stroke-linecap="round" filter="url(#ribbonBackGlow)" />
+        <path id="demo-b2-back-core" d="M210,788 C425,718 805,763 960,893 C1018,941 1005,995 952,1027" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" opacity="0.88" />
+        <path id="demo-b2-back-low" d="M105,1238 C240,1190 835,1222 965,1290" stroke="#38BDF8" stroke-width="26" stroke-linecap="round" opacity="0.56" filter="url(#ribbonBackGlow)" />
+      </svg>
+    </div>
+
+    <div id="demo-b3-title" data-layout-ignore>
+      <span id="demo-b3-kicker">and</span>
+      <span id="demo-b3-hero">look</span>
+    </div>
+
+    <div id="demo-b3-chart-wrap" class="demo-full" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="chartGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="16" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <linearGradient id="areaFillGrad" x1="540" y1="820" x2="540" y2="1480" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.56" />
+            <stop offset="48%" stop-color="#1D4ED8" stop-opacity="0.3" />
+            <stop offset="100%" stop-color="#090B0F" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="shoulderArcGrad" x1="200" y1="880" x2="860" y2="1150" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8" /><stop offset="50%" stop-color="#60A5FA" /><stop offset="100%" stop-color="#1D4ED8" />
+          </linearGradient>
+        </defs>
+        <path id="demo-b3-shoulder-arc" d="M185,1190 A355,355 0 0,1 865,1170" stroke="url(#shoulderArcGrad)" stroke-width="20" stroke-linecap="round" filter="url(#chartGlow)" opacity="0.88" />
+        <path id="demo-b3-shoulder-core" d="M185,1190 A355,355 0 0,1 865,1170" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" opacity="0.9" />
+        <path id="demo-b3-area" d="M20,1295 L185,1200 L345,1225 L535,1105 L685,1132 L855,985 L1060,870 L1060,1500 L20,1500 Z" fill="url(#areaFillGrad)" opacity="0" />
+        <path id="demo-b3-line-glow" d="M20,1295 L185,1200 L345,1225 L535,1105 L685,1132 L855,985 L1060,870" stroke="#38BDF8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" filter="url(#chartGlow)" />
+        <path id="demo-b3-line-core" d="M20,1295 L185,1200 L345,1225 L535,1105 L685,1132 L855,985 L1060,870" stroke="#F8FAFC" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+        <g id="demo-b3-node-1" opacity="0"><circle class="b3-halo" cx="185" cy="1200" r="24" fill="#38BDF8" opacity="0.44" filter="url(#chartGlow)" /><circle class="b3-core" cx="185" cy="1200" r="10" fill="#F8FAFC" /></g>
+        <g id="demo-b3-node-2" opacity="0"><circle class="b3-halo" cx="345" cy="1225" r="22" fill="#38BDF8" opacity="0.4" filter="url(#chartGlow)" /><circle class="b3-core" cx="345" cy="1225" r="9" fill="#F8FAFC" /></g>
+        <g id="demo-b3-node-3" opacity="0"><circle class="b3-halo" cx="685" cy="1132" r="24" fill="#38BDF8" opacity="0.44" filter="url(#chartGlow)" /><circle class="b3-core" cx="685" cy="1132" r="10" fill="#F8FAFC" /></g>
+        <g id="demo-b3-node-4" opacity="0"><circle class="b3-halo" cx="855" cy="985" r="26" fill="#60A5FA" opacity="0.5" filter="url(#chartGlow)" /><circle class="b3-core" cx="855" cy="985" r="11" fill="#F8FAFC" /></g>
+        <g id="demo-b3-node-5" opacity="0"><circle class="b3-halo" cx="1010" cy="898" r="28" fill="#38BDF8" opacity="0.54" filter="url(#chartGlow)" /><circle class="b3-core" cx="1010" cy="898" r="12" fill="#F8FAFC" /></g>
+      </svg>
+    </div>
+
+    <div id="demo-b4-title" data-layout-ignore>
+      <span id="demo-b4-kicker">done<span id="demo-b4-dot">&bull;</span>in</span>
+      <span id="demo-b4-hero">minutes</span>
+    </div>
+
+    <div id="demo-b4-arc-wrap" class="demo-full" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="arcOrbGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="18" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <linearGradient id="progressArcGrad" x1="560" y1="740" x2="880" y2="1140" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1D4ED8" /><stop offset="55%" stop-color="#60A5FA" /><stop offset="100%" stop-color="#38BDF8" />
+          </linearGradient>
+        </defs>
+        <g id="demo-b4-bg-card" opacity="0.72">
+          <rect x="64" y="820" width="318" height="400" rx="22" fill="#0F172A" stroke="#60A5FA" stroke-opacity="0.32" stroke-width="2" />
+          <rect x="82" y="838" width="282" height="170" rx="14" fill="#1E293B" />
+          <path d="M94,1008 L94,926 L126,926 L126,884 L160,884 L160,1008 Z" fill="#334155" />
+          <path d="M176,1008 L176,902 L222,902 L222,1008 Z" fill="#475569" />
+          <path d="M238,1008 L238,868 L274,868 L274,1008 Z" fill="#38BDF8" fill-opacity="0.38" />
+          <rect x="86" y="1032" width="180" height="14" rx="7" fill="#60A5FA" opacity="0.55" />
+          <rect x="86" y="1062" width="246" height="12" rx="6" fill="#94A3B8" opacity="0.35" />
+          <rect x="86" y="1090" width="210" height="12" rx="6" fill="#94A3B8" opacity="0.25" />
+        </g>
+        <path id="demo-b4-arc-halo" d="M540,775 A315,315 0 0,1 848,1130" stroke="#1D4ED8" stroke-width="44" stroke-linecap="round" opacity="0.56" filter="url(#arcOrbGlow)" />
+        <path id="demo-b4-arc-stroke" d="M540,775 A315,315 0 0,1 848,1130" stroke="url(#progressArcGrad)" stroke-width="22" stroke-linecap="round" filter="url(#arcOrbGlow)" />
+        <path id="demo-b4-arc-core" d="M540,775 A315,315 0 0,1 848,1130" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" opacity="0.94" />
+        <g id="demo-b4-arc-orb" opacity="0">
+          <circle id="demo-b4-orb-halo" cx="848" cy="1130" r="46" fill="#38BDF8" opacity="0.55" filter="url(#arcOrbGlow)" />
+          <circle id="demo-b4-orb-mid" cx="848" cy="1130" r="24" fill="#F8FAFC" filter="url(#arcOrbGlow)" />
+          <circle id="demo-b4-orb-core" cx="848" cy="1130" r="15" fill="#FFFFFF" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Z=20: Sleek Sculpted Editorial Presenter Silhouette -->
+    <div id="demo-subject-wrap" data-layout-ignore>
+      <svg viewBox="0 0 860 1390" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hairGrad" x1="430" y1="60" x2="430" y2="540" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3E4E6A" /><stop offset="45%" stop-color="#1E293D" /><stop offset="100%" stop-color="#0E1420" />
+          </linearGradient>
+          <linearGradient id="skinSilhouette" x1="430" y1="100" x2="430" y2="490" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2D3C54" /><stop offset="55%" stop-color="#1B2538" /><stop offset="100%" stop-color="#111827" />
+          </linearGradient>
+          <linearGradient id="dressGrad" x1="430" y1="400" x2="430" y2="1390" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#151D2A" /><stop offset="35%" stop-color="#0C1018" /><stop offset="100%" stop-color="#06080D" />
+          </linearGradient>
+          <linearGradient id="rimCyan" x1="220" y1="80" x2="640" y2="920" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.9" /><stop offset="50%" stop-color="#38BDF8" stop-opacity="0.6" /><stop offset="100%" stop-color="#1D4ED8" stop-opacity="0.32" />
+          </linearGradient>
+        </defs>
+        <!-- Wavy Layered Hair Silhouette -->
+        <path d="M430,68 C362,68 320,124 314,205 C307,282 284,344 298,422 C310,486 334,518 352,538 L508,538 C526,518 550,486 562,422 C576,344 553,282 546,205 C540,124 498,68 430,68 Z" fill="url(#hairGrad)" stroke="url(#rimCyan)" stroke-width="3.2" />
+        <!-- Graceful Presenter Arms & Open Gesturing Hands -->
+        <path d="M322,396 C276,442 252,542 224,634 C202,700 158,754 116,788 C102,800 112,822 130,816 C168,804 218,766 248,722 C276,680 308,582 342,506 Z" fill="url(#skinSilhouette)" stroke="url(#rimCyan)" stroke-width="2.4" />
+        <path d="M538,396 C584,442 608,542 636,634 C658,700 702,754 744,788 C758,800 748,822 730,816 C692,804 642,766 612,722 C584,680 552,582 518,506 Z" fill="url(#skinSilhouette)" stroke="url(#rimCyan)" stroke-width="2.4" />
+        <!-- Neck & Collarbone -->
+        <path d="M398,278 L398,342 C352,354 318,376 308,414 L552,414 C542,376 508,354 462,342 L462,278 Z" fill="url(#skinSilhouette)" />
+        <!-- Sculpted Head Oval -->
+        <path d="M430,114 C384,114 358,158 362,214 C366,264 394,304 430,304 C466,304 494,264 498,214 C502,158 476,114 430,114 Z" fill="url(#skinSilhouette)" stroke="#60A5FA" stroke-opacity="0.32" stroke-width="2" />
+        <!-- Framing Front Hair Waves -->
+        <path d="M430,96 C380,96 346,144 344,218 C341,284 318,356 330,438 C338,480 352,506 368,524 C362,456 374,386 376,306 C378,232 380,170 430,136 C480,170 482,232 484,306 C486,386 498,456 492,524 C508,506 522,480 530,438 C542,356 519,284 516,218 C514,144 480,96 430,96 Z" fill="url(#hairGrad)" opacity="0.96" />
+        <!-- Tailored Editorial Corset & High-Waist Trousers -->
+        <path d="M336,426 C374,446 406,456 430,448 C454,456 486,446 524,426 C534,500 522,592 506,668 C536,738 560,848 564,978 L576,1390 L284,1390 L296,978 C300,848 324,738 354,668 C338,592 326,500 336,426 Z" fill="url(#dressGrad)" stroke="url(#rimCyan)" stroke-width="2.8" />
+        <path d="M340,430 C376,450 408,460 430,451 C452,460 484,450 520,430" stroke="#93C5FD" stroke-opacity="0.6" stroke-width="3" fill="none" />
+        <path d="M356,668 Q430,684 504,668" stroke="#60A5FA" stroke-opacity="0.34" stroke-width="2.4" fill="none" />
+      </svg>
+    </div>
+
+    <!-- Z=21: AI Segmentation White Silhouette Pulse (0.03s -> 0.27s) -->
+    <div id="demo-roto-pulse" data-layout-ignore>
+      <svg viewBox="0 0 860 1390" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="rotoPulseGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="16" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <g fill="#F8FAFC" filter="url(#rotoPulseGlow)">
+          <path d="M430,68 C362,68 320,124 314,205 C307,282 284,344 298,422 C310,486 334,518 352,538 L508,538 C526,518 550,486 562,422 C576,344 553,282 546,205 C540,124 498,68 430,68 Z" />
+          <path d="M322,396 C276,442 252,542 224,634 C202,700 158,754 116,788 C102,800 112,822 130,816 C168,804 218,766 248,722 C276,680 308,582 342,506 Z" />
+          <path d="M538,396 C584,442 608,542 636,634 C658,700 702,754 744,788 C758,800 748,822 730,816 C692,804 642,766 612,722 C584,680 552,582 518,506 Z" />
+          <path d="M336,426 C374,446 406,456 430,448 C454,456 486,446 524,426 C534,500 522,592 506,668 C536,738 560,848 564,978 L576,1390 L284,1390 L296,978 C300,848 324,738 354,668 C338,592 326,500 336,426 Z" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Z=30..36: FOREGROUND IN FRONT OF SUBJECT -->
+    <div id="demo-b1-eye-pill" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b1-eye-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z" stroke="#38BDF8" stroke-width="2" />
+          <circle cx="12" cy="12" r="3" fill="#F8FAFC" />
+        </svg>
+      </div>
+      <div>
+        <div id="demo-b1-eye-label" data-layout-allow-safe-zone>really edit</div>
+        <div id="demo-b1-eye-sub" data-layout-allow-safe-zone>z-depth active</div>
+      </div>
+    </div>
+
+    <div id="demo-b1-toggle" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b1-toggle-left" data-layout-allow-safe-zone>can't</div>
+      <div id="demo-b1-toggle-active" data-var-text="headlineWord" data-layout-allow-safe-zone>edit</div>
+    </div>
+
+    <div id="demo-b2-ribbon-front" class="demo-full" data-layout-ignore>
+      <svg viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="ribbonFrontGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="22" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <linearGradient id="ribbonFrontGrad" x1="60" y1="1040" x2="1000" y2="1180" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.96" />
+            <stop offset="48%" stop-color="#93C5FD" stop-opacity="0.98" />
+            <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.96" />
+          </linearGradient>
+        </defs>
+        <!-- Seamless continuation from (952, 1044) across front waist -->
+        <path id="demo-b2-front-aura" d="M952,1044 C775,1140 280,1158 95,1238 C42,1261 55,1322 165,1356 C360,1414 735,1408 970,1342" stroke="#1D4ED8" stroke-width="84" stroke-linecap="round" opacity="0.54" filter="url(#ribbonFrontGlow)" />
+        <path id="demo-b2-front-body" d="M952,1044 C775,1140 280,1158 95,1238 C42,1261 55,1322 165,1356 C360,1414 735,1408 970,1342" stroke="url(#ribbonFrontGrad)" stroke-width="46" stroke-linecap="round" filter="url(#ribbonFrontGlow)" />
+        <path id="demo-b2-front-edge-top" d="M952,1027 C775,1123 280,1141 95,1221 C42,1244 55,1305 165,1339 C360,1397 735,1391 970,1325" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round" opacity="0.92" />
+        <path id="demo-b2-front-edge-bot" d="M952,1061 C775,1157 280,1175 95,1255 C42,1278 55,1339 165,1373 C360,1431 735,1425 970,1359" stroke="#BAE6FD" stroke-width="4" stroke-linecap="round" opacity="0.78" />
+      </svg>
+    </div>
+
+    <div id="demo-b2-title" data-layout-ignore>
+      <span id="demo-b2-kicker">sent it this</span>
+      <span id="demo-b2-hero">clip</span>
+    </div>
+
+    <div id="demo-b2-google" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b2-google-logo" data-layout-allow-safe-zone>
+        <span style="color: #4285f4">G</span><span style="color: #ea4335">o</span><span style="color: #fbbc05">o</span><span style="color: #4285f4">g</span><span style="color: #34a853">l</span><span style="color: #ea4335">e</span>
+      </div>
+      <div id="demo-b2-google-bar" data-layout-allow-safe-zone>
+        <div id="demo-b2-google-left">
+          <span id="demo-b2-google-plus" data-layout-allow-safe-zone>+</span>
+          <span>
+            <span id="demo-b2-google-query" data-var-text="searchQuery" data-layout-allow-safe-zone>sent it this clip</span>
+            <span id="demo-b2-google-caret"></span>
+          </span>
+        </div>
+        <div id="demo-b2-google-icons">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="#334155" stroke-width="2.2" /><path d="M16 16L20.5 20.5" stroke="#334155" stroke-width="2.2" stroke-linecap="round" /></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#334155" stroke-width="2.2" /><path d="M5.5 11.5C5.5 15.1 8.4 18 12 18C15.6 18 18.5 15.1 18.5 11.5" stroke="#334155" stroke-width="2.2" stroke-linecap="round" /><line x1="12" y1="18" x2="12" y2="21.5" stroke="#334155" stroke-width="2.2" stroke-linecap="round" /></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="6" width="17" height="13" rx="3.5" stroke="#334155" stroke-width="2.2" /><circle cx="12" cy="12.5" r="3.2" stroke="#334155" stroke-width="2.2" /></svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="demo-b3-check-1" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div class="demo-check-badge"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L9.8 17.2L19 7.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      <div class="demo-check-title" data-layout-allow-safe-zone>verified</div>
+    </div>
+
+    <div id="demo-b3-check-2" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div class="demo-check-badge"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L9.8 17.2L19 7.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      <div>
+        <div class="demo-check-title" data-layout-allow-safe-zone>this</div>
+        <div class="demo-check-sub" data-layout-allow-safe-zone>auto-tracked · 30fps</div>
+      </div>
+    </div>
+
+    <div id="demo-b4-chat" data-layout-allow-overlap data-layout-allow-safe-zone>
+      <div id="demo-b4-chat-head">
+        <div id="demo-b4-chat-brand" data-layout-allow-safe-zone>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="#38BDF8" /></svg>
+          <span data-layout-allow-safe-zone>Editorial AI</span>
+        </div>
+        <div id="demo-b4-chat-pill" data-layout-allow-safe-zone>9:16 · 30fps</div>
+      </div>
+      <div id="demo-b4-chat-user-row">
+        <div id="demo-b4-chat-user-bubble" data-layout-allow-safe-zone>Edit my raw clip with my skill.</div>
+      </div>
+      <div id="demo-b4-chat-reply">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3L14 10L21 12L14 14L12 21L10 14L3 12L10 10L12 3Z" fill="#60A5FA" /></svg>
+        <span data-layout-allow-safe-zone>Here is your reel</span>
+      </div>
+      <div id="demo-b4-chat-cta" data-layout-allow-safe-zone>reel.mp4 &middot; 3D Light Ribbon + Glass UI</div>
+    </div>
+
+    <div id="demo-vignette" class="demo-full" data-layout-ignore></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const prepStroke = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el || typeof el.getTotalLength !== "function") return 1200;
+      const len = Math.ceil(el.getTotalLength()) + 8;
+      el.setAttribute("stroke-dasharray", String(len));
+      return len;
+    };
+
+    const backAuraLen = prepStroke("#demo-b2-back-aura");
+    const backBodyLen = prepStroke("#demo-b2-back-body");
+    const backCoreLen = prepStroke("#demo-b2-back-core");
+    const backLowLen = prepStroke("#demo-b2-back-low");
+    const frontAuraLen = prepStroke("#demo-b2-front-aura");
+    const frontBodyLen = prepStroke("#demo-b2-front-body");
+    const frontTopLen = prepStroke("#demo-b2-front-edge-top");
+    const frontBotLen = prepStroke("#demo-b2-front-edge-bot");
+    const shoulderArcLen = prepStroke("#demo-b3-shoulder-arc");
+    const shoulderCoreLen = prepStroke("#demo-b3-shoulder-core");
+    const chartGlowLen = prepStroke("#demo-b3-line-glow");
+    const chartCoreLen = prepStroke("#demo-b3-line-core");
+    const progHaloLen = prepStroke("#demo-b4-arc-halo");
+    const progStrokeLen = prepStroke("#demo-b4-arc-stroke");
+    const progCoreLen = prepStroke("#demo-b4-arc-core");
+
+    tl.fromTo("#demo-subject-wrap", { scale: 1.0, y: 0 }, { scale: 1.03, y: -12, duration: 4.9, ease: "sine.inOut", transformOrigin: "50% 35%" }, 0);
+
+    // BEAT 1 (0.00s -> 1.30s) | Checkpoint t=0.60s
+    tl.fromTo("#demo-roto-pulse", { opacity: 0, scale: 1.0 }, { opacity: 0.92, scale: 1.01, duration: 0.1, ease: "power2.in", transformOrigin: "50% 35%" }, 0.03)
+      .to("#demo-roto-pulse", { opacity: 0, scale: 1.0, duration: 0.14, ease: "power2.out" }, 0.13);
+    tl.fromTo("#demo-b1-title", { opacity: 0, scale: 0.84, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: "back.out(1.5)" }, 0.16);
+    tl.fromTo("#demo-b1-eye-pill", { opacity: 0, x: 34, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.24, ease: "expo.out" }, 0.24);
+    tl.fromTo("#demo-b1-toggle", { opacity: 0, y: 42, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "expo.out" }, 0.26);
+    tl.fromTo("#demo-b1-toggle-active", { scale: 1 }, { scale: 1.025, duration: 0.34, ease: "sine.inOut" }, 0.66)
+      .to("#demo-b1-toggle-active", { scale: 1, duration: 0.26, ease: "sine.inOut" }, 1.0);
+    tl.to("#demo-b1-title", { opacity: 0, y: -22, scale: 0.95, duration: 0.16, ease: "power2.in" }, 1.14);
+    tl.to("#demo-b1-eye-pill", { opacity: 0, x: 24, duration: 0.15, ease: "power2.in" }, 1.14);
+    tl.to("#demo-b1-toggle", { opacity: 0, y: 32, scale: 0.94, duration: 0.16, ease: "power2.in" }, 1.14);
+
+    // BEAT 2 (1.30s -> 2.50s) | Checkpoint t=1.80s
+    tl.fromTo("#demo-b2-ribbon-back", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 1.28);
+    tl.fromTo("#demo-b2-ribbon-front", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 1.32);
+    tl.fromTo("#demo-b2-back-aura", { strokeDashoffset: backAuraLen }, { strokeDashoffset: 0, duration: 0.36, ease: "power3.out" }, 1.28);
+    tl.fromTo("#demo-b2-back-body", { strokeDashoffset: backBodyLen }, { strokeDashoffset: 0, duration: 0.36, ease: "power3.out" }, 1.28);
+    tl.fromTo("#demo-b2-back-core", { strokeDashoffset: backCoreLen }, { strokeDashoffset: 0, duration: 0.36, ease: "power3.out" }, 1.28);
+    tl.fromTo("#demo-b2-back-low", { strokeDashoffset: backLowLen }, { strokeDashoffset: 0, duration: 0.32, ease: "power3.out" }, 1.38);
+    tl.fromTo("#demo-b2-front-aura", { strokeDashoffset: frontAuraLen }, { strokeDashoffset: 0, duration: 0.4, ease: "power3.out" }, 1.34);
+    tl.fromTo("#demo-b2-front-body", { strokeDashoffset: frontBodyLen }, { strokeDashoffset: 0, duration: 0.4, ease: "power3.out" }, 1.34);
+    tl.fromTo("#demo-b2-front-edge-top", { strokeDashoffset: frontTopLen }, { strokeDashoffset: 0, duration: 0.4, ease: "power3.out" }, 1.34);
+    tl.fromTo("#demo-b2-front-edge-bot", { strokeDashoffset: frontBotLen }, { strokeDashoffset: 0, duration: 0.4, ease: "power3.out" }, 1.34);
+    tl.fromTo("#demo-b2-title", { opacity: 0, scale: 0.86, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "back.out(1.4)" }, 1.36);
+    tl.fromTo("#demo-b2-google", { opacity: 0, y: 46, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "expo.out" }, 1.42);
+    tl.to(["#demo-b2-ribbon-back", "#demo-b2-ribbon-front"], { opacity: 0, duration: 0.16, ease: "power2.in" }, 2.34);
+    tl.to("#demo-b2-title", { opacity: 0, y: -18, scale: 0.94, duration: 0.16, ease: "power2.in" }, 2.34);
+    tl.to("#demo-b2-google", { opacity: 0, y: 36, scale: 0.92, duration: 0.16, ease: "power2.in" }, 2.34);
+
+    // BEAT 3 (2.50s -> 3.80s) | Checkpoint t=3.20s
+    tl.fromTo("#demo-b3-title", { opacity: 0, scale: 0.86, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: "back.out(1.4)" }, 2.52);
+    tl.fromTo("#demo-b3-chart-wrap", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 2.54);
+    tl.fromTo("#demo-b3-shoulder-arc", { strokeDashoffset: shoulderArcLen }, { strokeDashoffset: 0, duration: 0.42, ease: "power3.out" }, 2.56);
+    tl.fromTo("#demo-b3-shoulder-core", { strokeDashoffset: shoulderCoreLen }, { strokeDashoffset: 0, duration: 0.42, ease: "power3.out" }, 2.56);
+    tl.fromTo("#demo-b3-line-glow", { strokeDashoffset: chartGlowLen }, { strokeDashoffset: 0, duration: 0.46, ease: "power2.out" }, 2.58);
+    tl.fromTo("#demo-b3-line-core", { strokeDashoffset: chartCoreLen }, { strokeDashoffset: 0, duration: 0.46, ease: "power2.out" }, 2.58);
+    tl.fromTo("#demo-b3-area", { opacity: 0 }, { opacity: 1, duration: 0.34, ease: "power1.out" }, 2.7);
+    [["#demo-b3-node-1", 24, 10], ["#demo-b3-node-2", 22, 9], ["#demo-b3-node-3", 24, 10], ["#demo-b3-node-4", 26, 11], ["#demo-b3-node-5", 28, 12]].forEach(([id, hr, cr], idx) => {
+      const t0 = 2.68 + idx * 0.055;
+      tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power2.out" }, t0);
+      tl.fromTo(id + " .b3-halo", { attr: { r: 2 } }, { attr: { r: hr }, duration: 0.22, ease: "back.out(2.0)" }, t0);
+      tl.fromTo(id + " .b3-core", { attr: { r: 1 } }, { attr: { r: cr }, duration: 0.22, ease: "back.out(2.2)" }, t0);
+    });
+    tl.fromTo("#demo-b3-check-1", { opacity: 0, scale: 0.76, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: "back.out(1.7)" }, 2.74);
+    tl.fromTo("#demo-b3-check-2", { opacity: 0, scale: 0.78, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: "back.out(1.6)" }, 2.86);
+    tl.to(["#demo-b3-title", "#demo-b3-chart-wrap"], { opacity: 0, duration: 0.16, ease: "power2.in" }, 3.64);
+    tl.to("#demo-b3-check-1", { opacity: 0, y: -16, scale: 0.9, duration: 0.15, ease: "power2.in" }, 3.64);
+    tl.to("#demo-b3-check-2", { opacity: 0, y: 20, scale: 0.9, duration: 0.16, ease: "power2.in" }, 3.64);
+    // BEAT 4 (3.80s -> 5.00s) | Checkpoint t=4.50s
+    tl.fromTo("#demo-b4-title", { opacity: 0, scale: 0.88, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: "expo.out" }, 3.82);
+    tl.fromTo("#demo-b4-arc-wrap", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 3.84);
+    tl.fromTo("#demo-b4-arc-halo", { strokeDashoffset: progHaloLen }, { strokeDashoffset: 0, duration: 0.46, ease: "power3.out" }, 3.86);
+    tl.fromTo("#demo-b4-arc-stroke", { strokeDashoffset: progStrokeLen }, { strokeDashoffset: 0, duration: 0.46, ease: "power3.out" }, 3.86);
+    tl.fromTo("#demo-b4-arc-core", { strokeDashoffset: progCoreLen }, { strokeDashoffset: 0, duration: 0.46, ease: "power3.out" }, 3.86);
+    tl.fromTo("#demo-b4-arc-orb", { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "power2.out" }, 4.18);
+    tl.fromTo("#demo-b4-orb-halo", { attr: { r: 6 } }, { attr: { r: 46 }, duration: 0.24, ease: "back.out(2.0)" }, 4.18)
+      .to("#demo-b4-orb-halo", { attr: { r: 54 }, duration: 0.26, ease: "sine.inOut" }, 4.46)
+      .to("#demo-b4-orb-halo", { attr: { r: 46 }, duration: 0.22, ease: "sine.inOut" }, 4.74);
+    tl.fromTo("#demo-b4-orb-mid", { attr: { r: 3 } }, { attr: { r: 24 }, duration: 0.24, ease: "back.out(2.0)" }, 4.18);
+    tl.fromTo("#demo-b4-orb-core", { attr: { r: 2 } }, { attr: { r: 15 }, duration: 0.24, ease: "back.out(2.0)" }, 4.18);
+    tl.fromTo("#demo-b4-chat", { opacity: 0, y: 62, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "expo.out" }, 3.92);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["demo"] = tl;
+  </script>
+</template>

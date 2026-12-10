@@ -1,0 +1,1229 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      color: #F8FAFC;
+    }
+
+    #demo-bg-base {
+      position: absolute;
+      inset: 0;
+      background: var(--bgDark, #0B0A0F);
+      z-index: 0;
+    }
+
+    .beat-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    #demo-beat-2,
+    #demo-beat-3,
+    #demo-beat-4,
+    #demo-b1-white-strobe,
+    #demo-fx-crimson-flash,
+    #demo-fx-crt-flash {
+      opacity: 0;
+    }
+
+    /* =========================================================================
+       BEAT 1 (0.00s - 1.30s): ESCENA CARMESÍ RAYOS X + TEXTO CURVO ORBITAL
+       ========================================================================= */
+    #demo-beat-1 {
+      z-index: 10;
+    }
+
+    #demo-b1-curtains {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(220, 38, 38, 0.36) 0%, rgba(120, 8, 18, 0.28) 46%, rgba(11, 10, 15, 0.96) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #140104 0px,
+          #5C050D 36px,
+          #940B16 62px,
+          #3A0308 102px,
+          #0F0103 140px
+        );
+      z-index: 1;
+    }
+
+    #demo-b1-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, transparent 26%, rgba(11, 10, 15, 0.9) 92%);
+      z-index: 2;
+    }
+
+    #demo-b1-halo {
+      position: absolute;
+      left: 190px;
+      top: 410px;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.56) 0%, rgba(234, 88, 12, 0.24) 38%, transparent 72%);
+      filter: blur(30px);
+      z-index: 4;
+    }
+
+    #demo-b1-xray-wrap,
+    #demo-b1-white-strobe {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #demo-b1-xray-wrap {
+      z-index: 12;
+    }
+
+    #demo-b1-white-strobe {
+      z-index: 16;
+    }
+
+    #demo-b1-orbital-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       BEAT 2 (1.30s - 2.50s): BLOOM DORADO & BLANCO TRAS SILUETA ('EMPEZAR DE CERO')
+       ========================================================================= */
+    #demo-beat-2 {
+      z-index: 20;
+    }
+
+    #demo-b2-studio-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 88% 54% at 54% 48%, rgba(234, 88, 12, 0.82) 0%, rgba(185, 28, 28, 0.54) 34%, rgba(18, 9, 13, 0.96) 76%, #0B0A0F 100%);
+      z-index: 1;
+    }
+
+    #demo-b2-softbox {
+      position: absolute;
+      left: -175px;
+      top: 390px;
+      width: 410px;
+      height: 455px;
+      border-radius: 50%;
+      background:
+        repeating-linear-gradient(0deg, rgba(11, 10, 15, 0.56) 0px, rgba(11, 10, 15, 0.56) 5px, transparent 5px, transparent 30px),
+        repeating-linear-gradient(90deg, rgba(11, 10, 15, 0.56) 0px, rgba(11, 10, 15, 0.56) 5px, transparent 5px, transparent 30px),
+        radial-gradient(circle at 60% 50%, #FFFFFF 0%, #E2E8F0 48%, rgba(248, 250, 252, 0.08) 78%, transparent 100%);
+      box-shadow: 0 0 110px rgba(248, 250, 252, 0.34);
+      opacity: 0.68;
+      z-index: 4;
+    }
+
+    #demo-b2-ringlight {
+      position: absolute;
+      right: 46px;
+      top: 430px;
+      width: 192px;
+      height: 192px;
+      border-radius: 50%;
+      border: 18px solid #FFF7ED;
+      box-shadow:
+        0 0 38px rgba(255, 247, 237, 0.95),
+        0 0 96px rgba(250, 204, 21, 0.68),
+        inset 0 0 28px rgba(255, 247, 237, 0.86);
+      z-index: 4;
+    }
+
+    #demo-b2-monitor {
+      position: absolute;
+      right: 36px;
+      top: 760px;
+      width: 340px;
+      height: 235px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #161622 0%, #09090F 100%);
+      border: 3px solid rgba(250, 204, 21, 0.32);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.88);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 10px;
+      z-index: 6;
+    }
+
+    .mon-bar {
+      height: 10px;
+      border-radius: 6px;
+    }
+
+    #demo-b2-desk {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 610px;
+      background: linear-gradient(180deg, #211410 0%, #100C11 35%, #07060A 100%);
+      border-top: 3px solid rgba(250, 204, 21, 0.24);
+      z-index: 8;
+    }
+
+    /* Z:12 Línea Dorada DETRÁS de la coronilla de la silueta (100% legible) */
+    #demo-b2-word-back {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 560px;
+      text-align: center;
+      font-family: 'Archivo Black', 'Montserrat', sans-serif;
+      font-size: 138px;
+      font-style: italic;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--accentGold, #FACC15);
+      text-shadow:
+        0 0 28px rgba(250, 204, 21, 0.92),
+        0 0 76px rgba(234, 88, 12, 0.78),
+        0 14px 34px rgba(0, 0, 0, 0.92);
+      z-index: 12;
+    }
+
+    /* Z:20 Silueta rotoscopiada del creador con rim-light cálido */
+    #demo-b2-silhouette-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Z:28 Línea Blanca Colosal con Bloom Óptico intenso */
+    #demo-b2-word-front {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 970px;
+      text-align: center;
+      font-family: 'Archivo Black', 'Montserrat', sans-serif;
+      font-size: 164px;
+      font-style: italic;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: #F8FAFC;
+      text-shadow:
+        0 0 26px rgba(248, 250, 252, 0.98),
+        0 0 68px rgba(250, 204, 21, 0.58),
+        0 16px 40px rgba(0, 0, 0, 0.96);
+      z-index: 28;
+    }
+
+    /* =========================================================================
+       BEAT 3 (2.50s - 3.70s): PLACA OSCURA 'LUTS' NEÓN + TOGGLE SWITCH ACTIVO
+       ========================================================================= */
+    #demo-beat-3 {
+      z-index: 30;
+    }
+
+    #demo-b3-letterbox {
+      position: absolute;
+      inset: 0;
+      background: #0B0A0F;
+      z-index: 1;
+    }
+
+    #demo-b3-cinema-plate {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 300px;
+      height: 1320px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #342B30 0%, #1C1820 52%, #0F0D14 100%);
+      z-index: 2;
+    }
+
+    #demo-b3-lut-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 96% 68% at 50% 42%, rgba(220, 38, 38, 0.66) 0%, rgba(234, 88, 12, 0.44) 44%, rgba(11, 10, 15, 0.92) 100%),
+        linear-gradient(180deg, #742517 0%, #3E1216 54%, #12070B 100%);
+      z-index: 3;
+    }
+
+    #demo-b3-horizon-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      opacity: 0.62;
+    }
+
+    #demo-b3-title-halo {
+      position: absolute;
+      left: 110px;
+      top: 645px;
+      width: 860px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(220, 38, 38, 0.92) 0%, rgba(220, 38, 38, 0.36) 52%, transparent 78%);
+      filter: blur(42px);
+      z-index: 10;
+    }
+
+    #demo-b3-title {
+      position: absolute;
+      left: 80px;
+      right: 80px;
+      top: 700px;
+      text-align: center;
+      font-family: 'Archivo Black', 'Montserrat', sans-serif;
+      font-size: 224px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accentGold, #FACC15);
+      text-shadow:
+        0 0 24px rgba(220, 38, 38, 0.98),
+        0 0 66px rgba(220, 38, 38, 0.9),
+        0 0 124px rgba(239, 68, 68, 0.74);
+      z-index: 16;
+    }
+
+    #demo-b3-switch-anchor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 1065px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 22;
+    }
+
+    #demo-b3-shockwave {
+      position: absolute;
+      left: 380px;
+      top: 965px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      border: 4px solid rgba(74, 222, 128, 0.86);
+      box-shadow: 0 0 42px rgba(74, 222, 128, 0.75);
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    #demo-b3-switch-track {
+      position: relative;
+      width: 244px;
+      height: 124px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.1) 100%);
+      border: 5px solid rgba(248, 250, 252, 0.86);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+    }
+
+    #demo-b3-switch-active-fill {
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.48) 0%, rgba(248, 250, 252, 0.3) 100%);
+      border: 5px solid #86EFAC;
+      box-shadow:
+        0 0 38px rgba(74, 222, 128, 0.92),
+        0 0 92px rgba(248, 250, 252, 0.65),
+        inset 0 0 24px rgba(74, 222, 128, 0.65);
+      pointer-events: none;
+    }
+
+    #demo-b3-switch-knob {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E2E8F0 78%, #CBD5E1 100%);
+      box-shadow:
+        0 6px 22px rgba(0, 0, 0, 0.45),
+        0 0 28px rgba(255, 255, 255, 0.92);
+      z-index: 2;
+    }
+
+    /* =========================================================================
+       BEAT 4 (3.70s - 5.00s): TARJETAS UI OSCURAS 2.5D + DoF + TÍTULO FRONTAL
+       ========================================================================= */
+    #demo-beat-4 {
+      z-index: 40;
+    }
+
+    #demo-b4-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 65% 65% at 14% 56%, rgba(250, 204, 21, 0.24) 0%, transparent 64%),
+        radial-gradient(ellipse 60% 55% at 88% 24%, rgba(59, 130, 246, 0.22) 0%, transparent 62%),
+        linear-gradient(160deg, #0E0D15 0%, #0B0A0F 65%, #07060A 100%);
+      z-index: 1;
+    }
+
+    #demo-b4-perspective-stage {
+      position: absolute;
+      inset: 0;
+      perspective: 1450px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    #demo-b4-plane {
+      width: 840px;
+      background: linear-gradient(165deg, #161622 0%, #0E0E16 55%, #0A0A10 100%);
+      border-radius: 30px;
+      border-top: 2px solid rgba(255, 255, 255, 0.22);
+      border-right: 2px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 3px solid rgba(255, 255, 255, 0.16);
+      border-left: 14px solid #D97706;
+      box-shadow:
+        -24px 36px 90px rgba(0, 0, 0, 0.92),
+        -8px 0 38px rgba(250, 204, 21, 0.3),
+        inset 2px 0 18px rgba(250, 204, 21, 0.38);
+      padding: 36px 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #demo-b4-glare {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        118deg,
+        transparent 18%,
+        rgba(248, 250, 252, 0.08) 44%,
+        rgba(248, 250, 252, 0.18) 50%,
+        rgba(248, 250, 252, 0.04) 56%,
+        transparent 76%
+      );
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .ui-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      filter: blur(3.2px);
+      opacity: 0.6;
+    }
+
+    .ui-header-title {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: #E2E8F0;
+      letter-spacing: 0.02em;
+    }
+
+    .ui-header-tag {
+      font-family: 'Space Mono', 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #FACC15;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      border-radius: 999px;
+      padding: 6px 18px;
+    }
+
+    .ui-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ui-card {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      background: linear-gradient(135deg, #1B1B27 0%, #12121B 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 18px 22px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .ui-card-dof-far {
+      filter: blur(4.8px);
+      opacity: 0.52;
+    }
+
+    .ui-card-dof-mid {
+      filter: blur(1.8px);
+      opacity: 0.82;
+    }
+
+    .ui-card-dof-sharp {
+      filter: blur(0px);
+      opacity: 1;
+      border-color: rgba(59, 130, 246, 0.65);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.7),
+        0 0 28px rgba(59, 130, 246, 0.28);
+    }
+
+    .ui-thumb {
+      width: 242px;
+      height: 136px;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    .ui-thumb-red {
+      background: radial-gradient(circle at 42% 45%, #DC2626 0%, #450A0A 55%, #0B0A0F 100%);
+    }
+
+    .ui-thumb-gold {
+      background: radial-gradient(circle at 50% 45%, #EA580C 0%, #7C2D12 48%, #0B0A0F 100%);
+    }
+
+    .ui-thumb-blue {
+      background: radial-gradient(circle at 55% 45%, #2563EB 0%, #1E3A8A 50%, #0B0A0F 100%);
+    }
+
+    .ui-thumb-emerald {
+      background: radial-gradient(circle at 50% 50%, #059669 0%, #064E3B 50%, #0B0A0F 100%);
+    }
+
+    .ui-thumb-strip {
+      height: 8px;
+      width: 62%;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.28);
+    }
+
+    .ui-thumb-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      font-family: 'Space Mono', 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #F8FAFC;
+      background: rgba(11, 10, 15, 0.86);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .ui-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ui-card-code {
+      font-family: 'Space Mono', 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 700;
+      color: #FACC15;
+      letter-spacing: 0.08em;
+    }
+
+    .ui-card-name {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: #F8FAFC;
+      line-height: 1.18;
+    }
+
+    .ui-card-sub {
+      font-family: 'Inter', 'Montserrat', sans-serif;
+      font-size: 21px;
+      font-weight: 500;
+      color: #94A3B8;
+    }
+
+    #demo-b4-front-scrim {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      top: 760px;
+      height: 410px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse, rgba(11, 10, 15, 0.88) 0%, rgba(11, 10, 15, 0.56) 54%, transparent 82%);
+      z-index: 24;
+      pointer-events: none;
+    }
+
+    #demo-b4-front-title-wrap {
+      position: absolute;
+      left: 90px;
+      right: 90px;
+      top: 830px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      z-index: 32;
+    }
+
+    #demo-b4-title-kicker {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-size: 74px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: -0.02em;
+      color: #F8FAFC;
+      text-shadow:
+        0 0 22px rgba(248, 250, 252, 0.74),
+        0 10px 26px rgba(0, 0, 0, 0.95);
+    }
+
+    #demo-b4-title-main {
+      font-family: 'Archivo Black', 'Montserrat', sans-serif;
+      font-size: 112px;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: #F8FAFC;
+      text-shadow:
+        0 0 28px rgba(248, 250, 252, 0.94),
+        0 0 68px rgba(59, 130, 246, 0.54),
+        0 16px 38px rgba(0, 0, 0, 0.98);
+    }
+
+    #demo-fx-crimson-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #FACC15 0%, #DC2626 48%, #0B0A0F 100%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    #demo-fx-crt-flash {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(248, 250, 252, 0.85) 0px,
+        rgba(248, 250, 252, 0.85) 3px,
+        rgba(11, 10, 15, 0.9) 3px,
+        rgba(11, 10, 15, 0.9) 7px
+      );
+      pointer-events: none;
+      z-index: 92;
+    }
+  </style>
+
+  <div id="root" data-composition-id="demo" data-width="1080" data-height="1920">
+    <div id="demo-bg-base" data-layout-ignore></div>
+
+    <!-- BEAT 1 (0.00s - 1.30s): RAYOS X CARMESÍ + TEXTO CURVO ORBITAL -->
+    <div id="demo-beat-1" class="beat-layer">
+      <div id="demo-b1-curtains" data-layout-ignore></div>
+      <div id="demo-b1-vignette" data-layout-ignore></div>
+      <div id="demo-b1-halo" data-layout-ignore></div>
+
+      <div id="demo-b1-xray-wrap" data-layout-ignore>
+        <svg viewBox="0 0 1080 1920" width="1080" height="1920">
+          <defs>
+            <radialGradient id="brainCore" cx="48%" cy="46%" r="55%">
+              <stop offset="0%" stop-color="#FEF9C3" />
+              <stop offset="28%" stop-color="#FB923C" />
+              <stop offset="66%" stop-color="#DC2626" />
+              <stop offset="100%" stop-color="#7F1D1D" stop-opacity="0.2" />
+            </radialGradient>
+            <linearGradient id="boneRed" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FCA5A5" />
+              <stop offset="45%" stop-color="#EF4444" />
+              <stop offset="100%" stop-color="#991B1B" />
+            </linearGradient>
+            <filter id="xrayGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="18" result="g1" />
+              <feGaussianBlur stdDeviation="6" result="g2" />
+              <feMerge>
+                <feMergeNode in="g1" />
+                <feMergeNode in="g2" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="boneSoftGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="6" result="b1" />
+              <feMerge>
+                <feMergeNode in="b1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Silueta Creador con Cabello Estilizado, Perfil Facial Definido y Mano al Mentón -->
+          <path
+            d="M 255,1920
+               L 285,1535
+               C 242,1418 220,1265 248,1135
+               C 268,1035 335,965 408,928
+               L 416,842
+               C 365,808 332,742 332,665
+               C 332,608 352,556 378,522
+               C 402,492 436,472 478,464
+               C 518,456 565,454 612,472
+               C 655,488 686,515 702,550
+               C 688,554 678,568 682,592
+               C 688,622 694,650 718,684
+               C 726,696 716,712 702,718
+               C 708,732 706,746 696,756
+               C 702,774 694,792 678,808
+               C 660,826 632,838 602,846
+               L 604,922
+               C 662,950 706,1004 740,1072
+               L 774,974
+               C 764,952 746,924 736,896
+               C 732,882 746,874 758,886
+               L 786,918
+               L 794,884
+               C 800,868 818,870 822,888
+               L 838,948
+               L 924,1165
+               C 942,1212 918,1274 866,1300
+               L 772,1345
+               L 748,1595
+               L 764,1920 Z"
+            fill="#050508"
+            stroke="#2D070B"
+            stroke-width="4"
+          />
+
+          <!-- Cráneo Rayos X -->
+          <g filter="url(#boneSoftGlow)" opacity="0.88">
+            <path
+              d="M 405,686
+                 C 386,618 418,520 518,510
+                 C 614,502 672,566 668,652
+                 C 666,698 686,724 672,752
+                 C 658,782 640,822 598,828
+                 C 558,834 530,808 516,778
+                 C 472,782 424,744 405,686 Z"
+              fill="rgba(220, 38, 38, 0.12)"
+              stroke="url(#boneRed)"
+              stroke-width="4.5"
+            />
+            <ellipse cx="624" cy="668" rx="28" ry="22" fill="#0B0A0F" stroke="#EF4444" stroke-width="3.5" />
+            <path d="M 652,744 L 618,748 M 648,768 L 604,772 M 634,794 L 580,794" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round" />
+          </g>
+
+          <!-- Cerebro Incandescente con Surcos Detallados -->
+          <g id="demo-b1-brain" filter="url(#xrayGlow)">
+            <path
+              d="M 426,656
+                 C 412,602 442,532 516,524
+                 C 592,516 648,562 644,624
+                 C 642,666 604,692 558,690
+                 C 544,714 500,724 466,704
+                 C 440,690 432,674 426,656 Z"
+              fill="url(#brainCore)"
+              stroke="#FEF08A"
+              stroke-width="3.5"
+            />
+            <path
+              d="M 454,634 C 468,592 514,578 556,600 C 584,616 614,606 628,588
+                 M 470,572 C 508,548 564,552 598,582
+                 M 462,666 C 498,646 544,654 590,640
+                 M 502,616 C 522,638 564,632 594,614
+                 M 494,686 C 524,700 554,686 572,666
+                 M 444,608 C 464,586 488,582 510,594
+                 M 564,562 C 584,574 604,588 618,608"
+              fill="none"
+              stroke="#FEF9C3"
+              stroke-width="4"
+              stroke-linecap="round"
+              opacity="0.92"
+            />
+          </g>
+
+          <!-- Columna, Costillas y Mano Anatómica Rayos X -->
+          <g filter="url(#boneSoftGlow)" stroke="url(#boneRed)" fill="none" stroke-linecap="round">
+            <path d="M 482,782 L 468,822 L 460,870 L 452,922 L 440,984 L 432,1054 L 430,1134 L 438,1218 L 450,1305 L 464,1395 L 474,1488" stroke="#EF4444" stroke-width="11" stroke-dasharray="18 14" />
+            <path d="M 500,790 L 486,830 L 478,878 L 470,930 L 460,990 L 452,1060 L 450,1140 L 458,1222 L 470,1308 L 482,1398" stroke="#FCA5A5" stroke-width="4" stroke-dasharray="14 18" opacity="0.8" />
+            <path d="M 458,958 C 522,940 606,954 666,996" stroke-width="7" />
+            <path d="M 450,1016 C 534,992 642,1016 694,1082" stroke-width="6.5" opacity="0.9" />
+            <path d="M 444,1076 C 538,1054 650,1084 702,1152" stroke-width="6.5" opacity="0.86" />
+            <path d="M 442,1138 C 540,1120 648,1150 694,1218" stroke-width="6" opacity="0.82" />
+            <path d="M 448,1202 C 538,1186 636,1216 678,1280" stroke-width="5.5" opacity="0.74" />
+            <path d="M 456,1266 C 532,1252 618,1278 654,1336" stroke-width="5" opacity="0.65" />
+            <path d="M 616,1014 L 706,1218 L 822,1172 L 784,968" stroke-width="9" opacity="0.86" />
+            <path d="M 782,960 L 748,894 M 796,956 L 774,894 M 812,960 L 802,898 M 770,972 L 732,934" stroke="#FCA5A5" stroke-width="5" />
+          </g>
+        </svg>
+      </div>
+
+      <div id="demo-b1-white-strobe" data-layout-ignore>
+        <svg viewBox="0 0 1080 1920" width="1080" height="1920">
+          <path
+            d="M 255,1920 L 285,1535 C 242,1418 220,1265 248,1135 C 268,1035 335,965 408,928 L 416,842 C 365,808 332,742 332,665 C 332,608 352,556 378,522 C 402,492 436,472 478,464 C 518,456 565,454 612,472 C 655,488 686,515 702,550 C 688,554 678,568 682,592 C 688,622 694,650 718,684 C 726,696 716,712 702,718 C 708,732 706,746 696,756 C 702,774 694,792 678,808 C 660,826 632,838 602,846 L 604,922 C 662,950 706,1004 740,1072 L 774,974 C 764,952 746,924 736,896 C 732,882 746,874 758,886 L 786,918 L 794,884 C 800,868 818,870 822,888 L 838,948 L 924,1165 C 942,1212 918,1274 866,1300 L 772,1345 L 748,1595 L 764,1920 Z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      </div>
+
+      <svg id="demo-b1-orbital-svg" viewBox="0 0 1080 1920" width="1080" height="1920" data-layout-ignore>
+        <defs>
+          <path id="orbitTopArc" d="M 130,650 Q 515,305 890,535" fill="none" />
+          <path id="orbitMidArc" d="M 110,1150 Q 565,1350 965,1040" fill="none" />
+          <path id="orbitBotArc" d="M 155,1282 Q 580,1462 955,1172" fill="none" />
+          <linearGradient id="redTextGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FF5E66" />
+            <stop offset="55%" stop-color="#EF4444" />
+            <stop offset="100%" stop-color="#B91C1C" />
+          </linearGradient>
+          <filter id="whiteTextGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="8" result="wtg" />
+            <feMerge>
+              <feMergeNode in="wtg" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="redTextGlow" x="-45%" y="-45%" width="190%" height="190%">
+            <feGaussianBlur stdDeviation="20" result="rtg1" />
+            <feGaussianBlur stdDeviation="6" result="rtg2" />
+            <feMerge>
+              <feMergeNode in="rtg1" />
+              <feMergeNode in="rtg2" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g id="demo-b1-arc-top" filter="url(#whiteTextGlow)">
+          <text fill="#F8FAFC" font-family="'Archivo Black', 'Montserrat', sans-serif" font-size="68" letter-spacing="-1">
+            <textPath href="#orbitTopArc" startOffset="48%" text-anchor="middle">¿ES POSIBLE</textPath>
+          </text>
+        </g>
+
+        <g id="demo-b1-arc-mid" filter="url(#redTextGlow)">
+          <text fill="url(#redTextGrad)" font-family="'Archivo Black', 'Montserrat', sans-serif" font-size="92" letter-spacing="-2">
+            <textPath href="#orbitMidArc" startOffset="50%" text-anchor="middle">HACER VÍDEOS</textPath>
+          </text>
+        </g>
+
+        <g id="demo-b1-arc-bot" filter="url(#whiteTextGlow)">
+          <text fill="#F8FAFC" font-family="'Archivo Black', 'Montserrat', sans-serif" font-size="74" letter-spacing="-1">
+            <textPath href="#orbitBotArc" startOffset="52%" text-anchor="middle">COMO ESTOS?</textPath>
+          </text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- BEAT 2 (1.30s - 2.50s): BLOOM DORADO Y BLANCO TRAS SILUETA ('EMPEZAR DE CERO') -->
+    <div id="demo-beat-2" class="beat-layer">
+      <div id="demo-b2-studio-bg" data-layout-ignore></div>
+      <div id="demo-b2-softbox" data-layout-ignore></div>
+      <div id="demo-b2-ringlight" data-layout-ignore></div>
+
+      <div id="demo-b2-monitor" data-layout-ignore>
+        <div class="mon-bar" style="width: 82%; background: rgba(59, 130, 246, 0.45);"></div>
+        <div class="mon-bar" style="width: 64%; background: rgba(250, 204, 21, 0.42);"></div>
+        <div class="mon-bar" style="width: 92%; background: rgba(220, 38, 38, 0.45);"></div>
+      </div>
+      <div id="demo-b2-desk" data-layout-ignore></div>
+
+      <div id="demo-b2-word-back" data-layout-allow-overlap data-layout-allow-safe-zone>EMPEZAR</div>
+
+      <!-- Silueta Rotoscopiada con Cabello Esculpido y Rim-Light Ámbar -->
+      <div id="demo-b2-silhouette-wrap" data-layout-ignore>
+        <svg viewBox="0 0 1080 1920" width="1080" height="1920">
+          <defs>
+            <linearGradient id="rimAmber" x1="0%" y1="0%" x2="100%" y2="85%">
+              <stop offset="0%" stop-color="#FEF08A" />
+              <stop offset="46%" stop-color="#FB923C" />
+              <stop offset="100%" stop-color="#DC2626" stop-opacity="0.35" />
+            </linearGradient>
+            <filter id="rimGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="8" result="rg" />
+              <feMerge>
+                <feMergeNode in="rg" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path
+            d="M 220,1920
+               L 252,1460
+               C 262,1265 300,1118 370,1032
+               C 394,1004 422,982 444,964
+               L 442,912
+               C 398,882 376,830 378,770
+               C 380,722 400,686 428,668
+               C 454,650 492,642 534,648
+               C 574,654 606,672 622,704
+               C 612,712 608,726 614,746
+               C 620,774 636,796 644,818
+               C 648,828 636,840 626,844
+               C 628,870 618,894 598,908
+               C 582,918 564,922 552,926
+               L 558,976
+               C 634,1012 702,1095 738,1205
+               L 805,1460
+               L 830,1920 Z"
+            fill="#07060A"
+          />
+          <path
+            d="M 382,764 C 386,716 406,684 432,666 C 458,648 494,642 534,648 C 574,654 606,672 622,704"
+            fill="none"
+            stroke="url(#rimAmber)"
+            stroke-width="6.5"
+            stroke-linecap="round"
+            filter="url(#rimGlow)"
+          />
+          <path
+            d="M 558,976 C 634,1012 702,1095 738,1205"
+            fill="none"
+            stroke="url(#rimAmber)"
+            stroke-width="5.5"
+            stroke-linecap="round"
+            opacity="0.82"
+          />
+        </svg>
+      </div>
+
+      <div id="demo-b2-word-front" data-var-text="heroTitle" data-layout-allow-overlap data-layout-allow-safe-zone>DE CERO</div>
+    </div>
+
+    <!-- BEAT 3 (2.50s - 3.70s): PLACA OSCURA 'LUTS' + TOGGLE SWITCH LUMINOSO -->
+    <div id="demo-beat-3" class="beat-layer">
+      <div id="demo-b3-letterbox" data-layout-ignore></div>
+
+      <div id="demo-b3-cinema-plate" data-layout-ignore>
+        <div id="demo-b3-lut-wash" data-layout-ignore></div>
+        <svg id="demo-b3-horizon-svg" viewBox="0 0 1080 1320" width="1080" height="1320" data-layout-ignore>
+          <defs>
+            <radialGradient id="sunsetHorizon" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FACC15" stop-opacity="0.34" />
+              <stop offset="55%" stop-color="#EA580C" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#0B0A0F" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect x="0" y="420" width="1080" height="520" fill="url(#sunsetHorizon)" />
+          <line x1="0" y1="680" x2="1080" y2="680" stroke="rgba(250,204,21,0.16)" stroke-width="2" />
+          <polygon points="485,680 595,680 1080,1320 0,1320" fill="rgba(11,10,15,0.48)" />
+          <line x1="540" y1="680" x2="170" y2="1320" stroke="rgba(255,255,255,0.22)" stroke-width="5" />
+          <!-- Silueta distante atmosférica en la carretera (homenaje visual a ref_05) -->
+          <g fill="rgba(11,10,15,0.68)">
+            <circle cx="540" cy="642" r="22" />
+            <path d="M 514,670 C 518,658 562,658 566,670 L 578,790 L 552,790 L 542,732 L 530,790 L 502,790 Z" />
+          </g>
+        </svg>
+      </div>
+
+      <div id="demo-b3-title-halo" data-layout-ignore></div>
+      <div id="demo-b3-title" data-var-text="lutsLabel" data-layout-allow-overlap data-layout-allow-safe-zone>LUTS</div>
+      <div id="demo-b3-shockwave" data-layout-ignore></div>
+
+      <div id="demo-b3-switch-anchor" data-layout-ignore>
+        <div id="demo-b3-switch-track">
+          <div id="demo-b3-switch-active-fill"></div>
+          <div id="demo-b3-switch-knob"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEAT 4 (3.70s - 5.00s): TARJETAS UI OSCURAS 2.5D + DoF + TÍTULO FRONTAL -->
+    <div id="demo-beat-4" class="beat-layer">
+      <div id="demo-b4-bg" data-layout-ignore></div>
+
+      <div id="demo-b4-perspective-stage" data-layout-ignore>
+        <div id="demo-b4-plane">
+          <div id="demo-b4-glare"></div>
+          <div class="ui-header">
+            <span class="ui-header-title">EDICIÓN DARK NEÓN · 0 A PRO</span>
+            <span class="ui-header-tag">MÓDULO 04</span>
+          </div>
+          <div class="ui-card-list">
+            <div class="ui-card ui-card-dof-far">
+              <div class="ui-thumb ui-thumb-red"><div class="ui-thumb-strip"></div><span class="ui-thumb-badge">08:42</span></div>
+              <div class="ui-card-meta">
+                <span class="ui-card-code">CLASE 01</span>
+                <span class="ui-card-name">Rayos X &amp; Rotoscopia Rápida</span>
+                <span class="ui-card-sub">Máscaras limpias + pulsos strobe</span>
+              </div>
+            </div>
+
+            <div class="ui-card ui-card-dof-mid">
+              <div class="ui-thumb ui-thumb-gold"><div class="ui-thumb-strip"></div><span class="ui-thumb-badge">14:15</span></div>
+              <div class="ui-card-meta">
+                <span class="ui-card-code">CLASE 02</span>
+                <span class="ui-card-name">Tipografía Bloom Neón</span>
+                <span class="ui-card-sub">Doble halation dorado y blanco</span>
+              </div>
+            </div>
+
+            <div class="ui-card ui-card-dof-sharp">
+              <div class="ui-thumb ui-thumb-blue"><div class="ui-thumb-strip"></div><span class="ui-thumb-badge">21:46</span></div>
+              <div class="ui-card-meta">
+                <span class="ui-card-code">CLASE 03 · EN FOCO</span>
+                <span class="ui-card-name">Corner Pin &amp; Sándwich Z</span>
+                <span class="ui-card-sub">Tracking planar en laptop + texto atrás</span>
+              </div>
+            </div>
+
+            <div class="ui-card ui-card-dof-sharp">
+              <div class="ui-thumb ui-thumb-emerald"><div class="ui-thumb-strip"></div><span class="ui-thumb-badge">17:48</span></div>
+              <div class="ui-card-meta">
+                <span class="ui-card-code">CLASE 04 · EN FOCO</span>
+                <span class="ui-card-name">Grading &amp; Switch LUTs</span>
+                <span class="ui-card-sub">Transición óptica de color en 6f</span>
+              </div>
+            </div>
+
+            <div class="ui-card ui-card-dof-mid">
+              <div class="ui-thumb ui-thumb-blue"><div class="ui-thumb-strip"></div><span class="ui-thumb-badge">24:01</span></div>
+              <div class="ui-card-meta">
+                <span class="ui-card-code">CLASE 05</span>
+                <span class="ui-card-name">Cámara 2.5D &amp; DoF Selectivo</span>
+                <span class="ui-card-sub">Bisel metálico y desenfoque óptico</span>
+              </div>
+            </div>
+
+            <div class="ui-card ui-card-dof-far">
+              <div class="ui-thumb ui-thumb-red"><div class="ui-thumb-strip"></div><span class="ui-thumb-badge">19:30</span></div>
+              <div class="ui-card-meta">
+                <span class="ui-card-code">CLASE 06</span>
+                <span class="ui-card-name">Diseño Sonoro &amp; Ritmo Final</span>
+                <span class="ui-card-sub">Whooshes, zaps y clics mecánicos</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="demo-b4-front-scrim" data-layout-ignore></div>
+
+      <div id="demo-b4-front-title-wrap" data-layout-allow-overlap data-layout-allow-safe-zone>
+        <div id="demo-b4-title-kicker">CON UN</div>
+        <div id="demo-b4-title-main" data-layout-allow-safe-zone>MÉTODO PRO</div>
+      </div>
+    </div>
+
+    <div id="demo-fx-crimson-flash" data-layout-ignore></div>
+    <div id="demo-fx-crt-flash" data-layout-ignore></div>
+  </div>
+
+  <script>
+    gsap.set(["#demo-beat-2", "#demo-beat-3", "#demo-beat-4"], { opacity: 0 });
+    gsap.set(["#demo-b1-white-strobe", "#demo-fx-crimson-flash", "#demo-fx-crt-flash"], { opacity: 0 });
+    gsap.set("#demo-beat-1", { opacity: 1 });
+
+    const tl = gsap.timeline({ paused: true });
+
+    // BEAT 1 (0.00s -> 1.30s) | Checkpoint asentado en t = 0.60s
+    tl.fromTo(
+      "#demo-b1-xray-wrap",
+      { scale: 0.9, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.24, ease: "power4.out" },
+      0.0
+    )
+      .set("#demo-b1-white-strobe", { opacity: 0.92 }, 0.08)
+      .set("#demo-b1-white-strobe", { opacity: 0 }, 0.12)
+      .set("#demo-b1-white-strobe", { opacity: 0.85 }, 0.17)
+      .set("#demo-b1-white-strobe", { opacity: 0 }, 0.20)
+      .fromTo(
+        "#demo-b1-arc-top",
+        { rotation: -12, scale: 1.14, opacity: 0, svgOrigin: "540 960" },
+        { rotation: 0, scale: 1, opacity: 1, duration: 0.26, ease: "back.out(1.4)" },
+        0.16
+      )
+      .fromTo(
+        "#demo-b1-arc-mid",
+        { rotation: 10, scale: 1.18, opacity: 0, svgOrigin: "540 960" },
+        { rotation: 0, scale: 1, opacity: 1, duration: 0.28, ease: "back.out(1.5)" },
+        0.22
+      )
+      .fromTo(
+        "#demo-b1-arc-bot",
+        { rotation: -8, scale: 1.12, opacity: 0, svgOrigin: "540 960" },
+        { rotation: 0, scale: 1, opacity: 1, duration: 0.26, ease: "back.out(1.4)" },
+        0.28
+      )
+      .fromTo(
+        "#demo-b1-halo",
+        { scale: 0.94, opacity: 0.72 },
+        { scale: 1.08, opacity: 1, duration: 0.75, ease: "sine.inOut" },
+        0.42
+      )
+      .to(
+        "#demo-b1-xray-wrap",
+        { y: -12, scale: 1.03, duration: 0.84, ease: "sine.inOut" },
+        0.36
+      )
+      .fromTo(
+        "#demo-fx-crimson-flash",
+        { opacity: 0 },
+        { opacity: 0.88, duration: 0.06, ease: "power2.in" },
+        1.22
+      )
+      .set("#demo-beat-1", { opacity: 0 }, 1.29)
+      .to(
+        "#demo-fx-crimson-flash",
+        { opacity: 0, duration: 0.12, ease: "power3.out" },
+        1.29
+      );
+
+    // BEAT 2 (1.30s -> 2.50s) | Checkpoint asentado en t = 1.80s
+    tl.fromTo("#demo-beat-2", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.29)
+      .fromTo(
+        "#demo-b2-silhouette-wrap",
+        { scale: 0.94, y: 40, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.24, ease: "power4.out" },
+        1.30
+      )
+      .fromTo(
+        "#demo-b2-word-back",
+        { x: 240, rotation: -3, opacity: 0 },
+        { x: 0, rotation: -2, opacity: 1, duration: 0.26, ease: "power4.out" },
+        1.32
+      )
+      .fromTo(
+        "#demo-b2-word-front",
+        { scale: 1.24, y: 44, rotation: -2, opacity: 0 },
+        { scale: 1, y: 0, rotation: -2, opacity: 1, duration: 0.26, ease: "power4.out" },
+        1.40
+      )
+      .to(
+        "#demo-b2-silhouette-wrap",
+        { scale: 1.035, y: -8, duration: 0.84, ease: "sine.inOut" },
+        1.60
+      )
+      .to(
+        "#demo-b2-word-back",
+        { x: -16, duration: 0.84, ease: "sine.inOut" },
+        1.60
+      )
+      .set("#demo-fx-crt-flash", { opacity: 0.72 }, 2.45)
+      .set("#demo-beat-2", { opacity: 0 }, 2.49)
+      .set("#demo-fx-crt-flash", { opacity: 0 }, 2.52);
+
+    // BEAT 3 (2.50s -> 3.70s) | Checkpoint asentado en t = 3.20s
+    tl.fromTo("#demo-beat-3", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 2.49)
+      .set("#demo-b3-lut-wash", { opacity: 0.08 }, 2.49)
+      .set("#demo-b3-switch-active-fill", { opacity: 0 }, 2.49)
+      .set("#demo-b3-switch-knob", { x: 0 }, 2.49)
+      .set("#demo-b3-shockwave", { scale: 0.55, opacity: 0 }, 2.49)
+      .fromTo(
+        "#demo-b3-title",
+        { scale: 0.86, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.24, ease: "power4.out" },
+        2.50
+      )
+      .fromTo(
+        "#demo-b3-title-halo",
+        { scale: 0.72, opacity: 0.35 },
+        { scale: 0.92, opacity: 0.65, duration: 0.24, ease: "power3.out" },
+        2.50
+      )
+      .fromTo(
+        "#demo-b3-switch-anchor",
+        { y: 36, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.24, ease: "power3.out" },
+        2.54
+      )
+      .fromTo(
+        "#demo-b3-switch-knob",
+        { x: 0 },
+        { x: 114, duration: 0.20, ease: "back.out(1.6)" },
+        2.82
+      )
+      .fromTo(
+        "#demo-b3-switch-active-fill",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.18, ease: "power3.out" },
+        2.82
+      )
+      .fromTo(
+        "#demo-b3-lut-wash",
+        { opacity: 0.08 },
+        { opacity: 0.96, duration: 0.22, ease: "power3.out" },
+        2.82
+      )
+      .to(
+        "#demo-b3-title-halo",
+        { scale: 1.18, opacity: 1, duration: 0.24, ease: "power3.out" },
+        2.82
+      )
+      .fromTo(
+        "#demo-b3-shockwave",
+        { scale: 0.62, opacity: 0.9 },
+        { scale: 1.95, opacity: 0, duration: 0.42, ease: "power3.out" },
+        2.84
+      )
+      .to(
+        "#demo-b3-title",
+        { scale: 1.03, duration: 0.60, ease: "sine.inOut" },
+        3.04
+      )
+      .set("#demo-beat-3", { opacity: 0 }, 3.69);
+
+    // BEAT 4 (3.70s -> 5.00s) | Checkpoint asentado en t = 4.50s
+    tl.fromTo("#demo-beat-4", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 3.69)
+      .fromTo(
+        "#demo-b4-plane",
+        { rotationY: -34, rotationX: 20, rotationZ: -11, y: 110, scale: 0.9, opacity: 0 },
+        { rotationY: -20, rotationX: 13, rotationZ: -7, y: -10, scale: 1, opacity: 1, duration: 0.42, ease: "power4.out" },
+        3.70
+      )
+      .fromTo(
+        "#demo-b4-front-scrim",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.28, ease: "power2.out" },
+        3.86
+      )
+      .fromTo(
+        "#demo-b4-title-kicker",
+        { x: -120, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.26, ease: "power4.out" },
+        3.88
+      )
+      .fromTo(
+        "#demo-b4-title-main",
+        { x: -180, scale: 1.08, opacity: 0 },
+        { x: 0, scale: 1, opacity: 1, duration: 0.28, ease: "power4.out" },
+        3.94
+      )
+      .to(
+        "#demo-b4-plane",
+        { rotationY: -14, rotationX: 10, rotationZ: -5.5, y: -42, duration: 0.86, ease: "sine.inOut" },
+        4.14
+      )
+      .to(
+        "#demo-b4-front-title-wrap",
+        { scale: 1.025, duration: 0.86, ease: "sine.inOut" },
+        4.14
+      );
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["demo"] = tl;
+  </script>
+</template>

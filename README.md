@@ -1,16 +1,20 @@
 # 🛠️ Steven's AI Skills Hub (`stvn_created_skills`)
 
-Repositorio maestro y respaldo en la nube de skills personalizadas para **Google Antigravity** (y agentes compatibles con `SKILL.md`), ordenadas **por tipo y con una carpeta autocontenida por skill** para mantener separadas las skills de **código/arquitectura**, **diseño UI/UX**, **herramientas/CLI**, **producción audiovisual en código (HyperFrames)**, **edición de video local/SFX/3D** y **edición fotográfica en Affinity**.
+> **🤖 INSTRUCCIÓN PARA AGENTES DE IA (Antigravity, Claude Code, Codex, Cursor):**
+> Si el usuario te compartió este repositorio para instalar o configurar skills, **NO instales todo sin preguntar**. Lee y sigue el asistente interactivo en **[`AGENTS.md`](./AGENTS.md)** para preguntarle primero qué perfil/paquetes quiere (Diseño, Video completo, CRM/Cloud, Fotografía, Herramientas o Todo) y qué packs externos desea sumar (**HyperFrames**, **Remotion**, **Taste Skill**, **Emil Kowalski**, **Unslop**, **Real SFX / earshot**).
+
+Repositorio maestro y respaldo en la nube de skills personalizadas para **Google Antigravity** (y agentes compatibles con `SKILL.md`), ordenadas **por tipo y con una carpeta autocontenida por skill** para mantener separadas las skills de **código/arquitectura**, **diseño UI/UX**, **herramientas/CLI**, **producción audiovisual en código (HyperFrames)**, **edición de video local/SFX/3D**, **estilos visuales de motion graphics (`/motion-gra-*`)** y **edición fotográfica en Affinity**.
 
 ---
 
-## 📁 Organización por Tipo (73 Skills)
+## 📁 Organización por Tipo (82 Skills)
 
 ```text
 stvn_created_skills/
+├── AGENTS.md                          # 🤖 Wizard interactivo para agentes IA (pregunta uso + externos)
 ├── README.md                          # Portal principal, instalación y catálogo por tipo
-├── install.sh                         # Instalador macOS / Linux (--all, --type, --skill, --link)
-├── install.ps1                        # Instalador Windows PowerShell
+├── install.sh                         # Instalador macOS / Linux (--interactive, --pack, --all, --type, --skill, --link)
+├── install.ps1                        # Instalador Windows PowerShell (-Interactive, -Pack, -All, -Category, -Skill)
 ├── docs/                              # Manuales maestros del ecosistema
 │   ├── ECOSYSTEM_STEVEN_CRM_GUIDE.md  # Mapa completo del ecosistema steven-* (v5.6) + playbooks
 │   └── Creative_Agency_OS_Master_Guide.md
@@ -21,6 +25,7 @@ stvn_created_skills/
 ├── tools/                             # [TOOLS] 2 skills: CleanYourTV Multi-TV Manager y Agensi.io MCP Runbook
 ├── creative-agency-video/             # [VIDEO EN CÓDIGO] 30 skills: Creative Agency OS, Brandkit y HyperFrames (actualizado)
 ├── video-editing/                     # [EDICIÓN DE VIDEO] 8 skills: FFmpeg, Shorts, Ghost Editor, B-Roll, SAM 2, SFX y Three.js r186
+├── motion-graphics-styles/            # [ESTILOS MOTION] 9 skills /motion-gra-*: dirección de arte 9:16 y 16:9 con galerías y demos
 └── affinity-photo/                    # [FOTOGRAFÍA & AFFINITY] 14 skills: RAW 16-bit, Retoque, Iluminación, Color, Película y Crítica MCP
 ```
 
@@ -28,46 +33,60 @@ stvn_created_skills/
 
 ## 📦 Instalación Rápida
 
-### Opción 1: Instalar todas las skills (macOS / Linux)
+### Opción 1 (Recomendada): Wizard Interactivo — con Agente IA o Terminal
+
+* **Con un agente IA:** pásale este repositorio (o `AGENTS.md`) y dile *"instálame las skills que necesito"*. El agente te preguntará qué uso le darás (Diseño, Video completo, CRM/Cloud, Fotografía, Herramientas o Todo) y si quieres sumar packs externos (**HyperFrames**, **Remotion**, **Taste Skill**, **Emil Kowalski**, **Unslop**, **Audio Stack Pro**).
+* **Directo desde terminal (macOS / Linux):**
+  ```bash
+  git clone https://github.com/stevensb2003-afk/stvn_created_skills.git ~/.gemini/config/stvn_created_skills
+  cd ~/.gemini/config/stvn_created_skills
+  ./install.sh --interactive
+  ```
+* **Directo desde terminal (Windows PowerShell):**
+  ```powershell
+  git clone https://github.com/stevensb2003-afk/stvn_created_skills.git "$env:USERPROFILE\.gemini\config\stvn_created_skills"
+  cd "$env:USERPROFILE\.gemini\config\stvn_created_skills"
+  .\install.ps1 -Interactive
+  ```
+
+### Opción 2: Instalar por Paquete de Uso (`--pack`), Categoría o Todo
 
 ```bash
-git clone https://github.com/stevensb2003-afk/stvn_created_skills.git ~/.gemini/config/stvn_created_skills
-cd ~/.gemini/config/stvn_created_skills
+# Instalar todo el repositorio (82 skills):
 ./install.sh --all
-```
+# (O con symlinks para actualizar vía git pull: ./install.sh --all --link)
 
-*(Si prefieres que `git pull` actualice tus skills automáticamente sin volver a copiar, usa `./install.sh --all --link` para crear symlinks en `~/.gemini/config/skills/`).*
+# Instalar por paquete completo de uso:
+./install.sh --pack video     # creative-agency-video + video-editing + motion-graphics-styles (47 skills)
+./install.sh --pack design    # ui-ux-and-design (8 skills)
+./install.sh --pack crm       # crm-and-saas + cloud-deploy-and-security (11 skills)
+./install.sh --pack photo     # affinity-photo (14 skills)
+./install.sh --pack tools     # tools (2 skills)
 
-### Opción 2: Instalar por tipo o una skill específica
-
-```bash
-# Listar todos los tipos y skills disponibles
+# Listar categorías y skills disponibles:
 ./install.sh --list
 
-# Instalar por tipo:
+# Instalar por categoría individual:
 ./install.sh --type crm-and-saas
 ./install.sh --type cloud-deploy-and-security
 ./install.sh --type ui-ux-and-design
 ./install.sh --type tools
 ./install.sh --type creative-agency-video
 ./install.sh --type video-editing
+./install.sh --type motion-graphics-styles
 ./install.sh --type affinity-photo
 
-# Instalar una única skill específica
-./install.sh --skill steven-waba-dualhook-connection
-
-# Instalar dentro de un proyecto específico (.agents/skills/)
+# Instalar una única skill específica o dentro de un proyecto:
+./install.sh --skill motion-gra-3d-light-ribbon-glass-roto
 ./install.sh --type ui-ux-and-design --target /ruta/a/tu-proyecto/.agents/skills
 ```
 
-### Opción 3: Windows (PowerShell)
+### Opción 3: Windows PowerShell (Directo)
 
 ```powershell
-git clone https://github.com/stevensb2003-afk/stvn_created_skills.git "$env:USERPROFILE\.gemini\config\stvn_created_skills"
-cd "$env:USERPROFILE\.gemini\config\stvn_created_skills"
 .\install.ps1 -All
-# O por tipo / skill:
-.\install.ps1 -Category ui-ux-and-design
+.\install.ps1 -Pack video
+.\install.ps1 -Category motion-graphics-styles
 .\install.ps1 -Skill steven-oauth-verifier
 ```
 
@@ -144,7 +163,13 @@ Suite local de postproducción y edición audiovisual: ingeniería de sonido **O
 
 ---
 
-### 7. [`affinity-photo/`](./affinity-photo/README.md) — Edición Fotográfica, Color e Iluminación en Affinity MCP (14 Skills)
+### 7. [`motion-graphics-styles/`](./motion-graphics-styles/README.md) — Estilos Visuales de Motion Graphics (`/motion-gra-*`) (9 Skills)
+
+Biblioteca de **9 sistemas completos de dirección de arte y motion graphics** listos para producción en HyperFrames + HeyGen (con equivalencias en DaVinci Resolve Fusion y After Effects): `motion-gra-3d-light-ribbon-glass-roto`, `motion-gra-b2b-stage-metrics-radar`, `motion-gra-corporate-event-rotoscope`, `motion-gra-direct-response-phone-ad`, `motion-gra-editorial-print-newspaper`, `motion-gra-infinite-canvas-camera`, `motion-gra-saas-ui-morph-dashboard`, `motion-gra-viral-talking-head-fx-pack` y `motion-gra-xray-glow-25d-creator`. Cada una incluye `SKILL.md`, desglose forense, galería visual (`assets/*.jpg`) y demo reproducible en HyperFrames. Consulta el catálogo en [`motion-graphics-styles/README.md`](./motion-graphics-styles/README.md).
+
+---
+
+### 8. [`affinity-photo/`](./affinity-photo/README.md) — Edición Fotográfica, Color e Iluminación en Affinity MCP (14 Skills)
 
 Suite especializada integrada con **Affinity by Canva 3.3.x vía MCP** (`execute_script` + `render_spread`) para revelar RAW 16-bit, retocar de forma no destructiva, auditar exposición/histograma y calidad de luz, construir looks cinematográficos/chiaroscuro, emular stocks de película, armonizar paletas y hacer cribado o crítica compositiva. Consulta el catálogo completo en [`affinity-photo/README.md`](./affinity-photo/README.md).
 
