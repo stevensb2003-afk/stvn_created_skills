@@ -1,0 +1,682 @@
+{
+  "schema_version": 1,
+  "description": "Catálogo estructurado de telemetría, bloatware OEM, heurísticas y lista negra de paquetes críticos (NEVER_TOUCH) para stevtool-android-debugger.",
+  "never_touch": {
+    "exact": [
+      "android",
+      "com.android.systemui",
+      "com.android.settings",
+      "com.android.phone",
+      "com.android.server.telecom",
+      "com.android.shell",
+      "com.android.vending",
+      "com.android.packageinstaller",
+      "com.google.android.packageinstaller",
+      "com.android.permissioncontroller",
+      "com.google.android.permissioncontroller",
+      "com.android.keychain",
+      "com.android.bluetooth",
+      "com.android.nfc",
+      "com.android.inputdevices",
+      "com.android.webview",
+      "com.google.android.webview",
+      "com.google.android.gms",
+      "com.google.android.gsf",
+      "com.google.android.ext.services",
+      "com.google.android.ext.shared",
+      "com.google.android.networkstack",
+      "com.android.networkstack",
+      "com.android.stk",
+      "com.android.stk2",
+      "com.miui.securitycenter",
+      "com.miui.home",
+      "com.xiaomi.finddevice",
+      "com.miui.core",
+      "com.miui.rom",
+      "com.miui.system",
+      "com.xiaomi.account",
+      "com.sec.android.app.launcher",
+      "com.samsung.android.knox.containercore",
+      "com.samsung.android.biometrics.app.setting",
+      "com.google.android.apps.nexuslauncher",
+      "com.motorola.actions",
+      "com.motorola.launcher3",
+      "com.android.launcher3",
+      "com.oplus.launcher",
+      "com.oppo.launcher",
+      "com.hihonor.android.launcher",
+      "com.huawei.android.launcher",
+      "com.nothing.launcher"
+    ],
+    "prefixes": [
+      "com.android.providers.",
+      "com.android.internal.",
+      "com.android.captiveportallogin",
+      "com.android.wifi",
+      "com.google.android.wifi",
+      "com.samsung.android.knox",
+      "com.sec.enterprise.knox",
+      "com.knox.",
+      "com.qualcomm.qti.telephony",
+      "com.mediatek.telephony"
+    ],
+    "substrings": [
+      "systemui",
+      "keyguard",
+      "biometrics",
+      "fingerprint",
+      "faceunlock",
+      "facelock",
+      "securitycenter",
+      "finddevice",
+      "packageinstaller",
+      "permissioncontroller",
+      "telephony",
+      "imsservice",
+      "simtoolkit",
+      ".stk",
+      "continuity",
+      "foldable",
+      "foldstate",
+      "foldcontrol",
+      "flexmode",
+      "stylus",
+      "spen",
+      "aircommand",
+      "camera"
+    ],
+    "notes": "Además de esta lista estática, android_debugger.py detecta dinámicamente el launcher activo (DEFAULT HOME) y bloquea su eliminación."
+  },
+  "universal": {
+    "telemetry": [
+      {
+        "pkg": "com.google.android.feedback",
+        "label": "Google Market Feedback Agent",
+        "risk": "muy_bajo",
+        "description": "Agente de envío de reportes de fallos de Google. Solo desactiva el formulario de feedback."
+      },
+      {
+        "pkg": "com.google.mainline.telemetry",
+        "label": "Google Mainline Telemetry",
+        "risk": "muy_bajo",
+        "description": "Componente modular de telemetría de Google."
+      },
+      {
+        "pkg": "com.google.android.gms.location.history",
+        "label": "Google Location History",
+        "risk": "bajo",
+        "description": "Rastreo de historial de ubicaciones en segundo plano. No afecta GPS ni navegación en Google Maps."
+      },
+      {
+        "pkg": "com.google.android.adservices.api",
+        "label": "Android AdServices (Privacy Sandbox)",
+        "risk": "bajo",
+        "description": "Servicios de medición y segmentación publicitaria del sistema."
+      },
+      {
+        "pkg": "com.facebook.system",
+        "label": "Meta App Installer",
+        "risk": "muy_bajo",
+        "description": "Instalador silencioso de servicios de Meta. Facebook/Instagram/WhatsApp siguen funcionando normal."
+      },
+      {
+        "pkg": "com.facebook.appmanager",
+        "label": "Meta App Manager",
+        "risk": "muy_bajo",
+        "description": "Gestor de actualizaciones en segundo plano de Meta fuera de Play Store."
+      },
+      {
+        "pkg": "com.facebook.services",
+        "label": "Meta Services",
+        "risk": "muy_bajo",
+        "description": "Servicios de telemetría y push en segundo plano de Meta."
+      },
+      {
+        "pkg": "com.aura.oobe.samsung",
+        "label": "AppCloud / ironSource Aura (Samsung)",
+        "risk": "muy_bajo",
+        "description": "Instalador de apps y juegos patrocinados tras actualizaciones. Muy recomendado quitar."
+      },
+      {
+        "pkg": "com.aura.oobe.samsung.gl",
+        "label": "AppCloud Global (Samsung)",
+        "risk": "muy_bajo",
+        "description": "Variante global del instalador patrocinado AppCloud."
+      },
+      {
+        "pkg": "com.dti.motorola",
+        "label": "Digital Turbine Ignite (Motorola)",
+        "risk": "muy_bajo",
+        "description": "Instalador silencioso de apps patrocinadas (Mobile Services)."
+      },
+      {
+        "pkg": "com.dti.samsung",
+        "label": "Digital Turbine Ignite (Samsung)",
+        "risk": "muy_bajo",
+        "description": "Instalador silencioso de apps patrocinadas."
+      },
+      {
+        "pkg": "com.dti.folderlauncher",
+        "label": "Digital Turbine Folder Launcher",
+        "risk": "muy_bajo",
+        "description": "Carpetas promocionales de juegos/apps patrocinadas."
+      },
+      {
+        "pkg": "com.ironsrc.aura.tmo",
+        "label": "ironSource Aura (T-Mobile)",
+        "risk": "muy_bajo",
+        "description": "Instalador promocional de apps de operadora."
+      },
+      {
+        "pkg": "com.ironsource.appcloud.oobe",
+        "label": "ironSource AppCloud OOBE",
+        "risk": "muy_bajo",
+        "description": "Instalador de apps sugeridas durante configuración y OTAs."
+      }
+    ],
+    "optional_bloat": [
+      {
+        "pkg": "com.google.android.apps.wellbeing",
+        "label": "Bienestar Digital",
+        "risk": "bajo",
+        "description": "Monitorea uso de pantalla continuamente en segundo plano. Quitar solo si no usas temporizadores ni modo descanso."
+      },
+      {
+        "pkg": "com.google.android.apps.tachyon",
+        "label": "Google Meet (preinstalado)",
+        "risk": "muy_bajo",
+        "description": "App de videollamadas preinstalada si no la utilizas."
+      },
+      {
+        "pkg": "com.google.android.videos",
+        "label": "Google TV / Play Movies",
+        "risk": "muy_bajo",
+        "description": "App de alquiler/streaming de Google."
+      },
+      {
+        "pkg": "com.google.android.apps.youtube.music",
+        "label": "YouTube Music",
+        "risk": "muy_bajo",
+        "description": "Solo si usas Spotify, Apple Music u otro reproductor."
+      },
+      {
+        "pkg": "com.microsoft.appmanager",
+        "label": "Enlace a Windows (Your Phone)",
+        "risk": "bajo",
+        "description": "Sincronización con Windows; innecesario si trabajas en macOS."
+      }
+    ]
+  },
+  "oems": {
+    "samsung": {
+      "aliases": ["samsung"],
+      "display_name": "Samsung (One UI)",
+      "warnings": [
+        "No tocar paquetes Knox (com.samsung.android.knox.*), biometría ni el launcher One UI si no hay otro launcher activo.",
+        "En dispositivos plegables (Z Fold / Z Flip) no tocar paquetes con 'fold', 'flex' o 'continuity'. En serie Ultra/Note no tocar 'spen' o 'aircommand'."
+      ],
+      "telemetry": [
+        {
+          "pkg": "com.samsung.android.rubin.app",
+          "label": "Samsung Customization Service",
+          "risk": "muy_bajo",
+          "description": "Perfilado de comportamiento y personalización de marketing en segundo plano."
+        },
+        {
+          "pkg": "com.sec.android.diagmonagent",
+          "label": "Samsung DiagMonAgent",
+          "risk": "muy_bajo",
+          "description": "Agente de recolección y envío de logs de diagnóstico a Samsung."
+        },
+        {
+          "pkg": "com.samsung.android.dqagent",
+          "label": "Device Quality Agent",
+          "risk": "muy_bajo",
+          "description": "Telemetría de calidad de red y hardware en segundo plano."
+        },
+        {
+          "pkg": "com.samsung.android.da.daagent",
+          "label": "Samsung Device Analytics Agent",
+          "risk": "muy_bajo",
+          "description": "Agente de analíticas del dispositivo."
+        },
+        {
+          "pkg": "com.samsung.android.sdm.config",
+          "label": "Samsung SDM Config",
+          "risk": "bajo",
+          "description": "Servicios de configuración de marketing/operadora."
+        },
+        {
+          "pkg": "com.samsung.android.game.gos",
+          "label": "Game Optimizing Service (GOS)",
+          "risk": "medio",
+          "description": "Limitador térmico/rendimiento en juegos. Quitar solo si buscas máximo rendimiento sostenido y aceptas mayor temperatura."
+        }
+      ],
+      "optional_bloat": [
+        {
+          "pkg": "com.samsung.android.app.spage",
+          "label": "Samsung Free / Samsung News",
+          "risk": "muy_bajo",
+          "description": "Panel de noticias a la izquierda de la pantalla de inicio."
+        },
+        {
+          "pkg": "com.samsung.android.bixby.agent",
+          "label": "Bixby Voice",
+          "risk": "muy_bajo",
+          "description": "Asistente de voz Bixby."
+        },
+        {
+          "pkg": "com.samsung.android.bixby.wakeup",
+          "label": "Bixby Wakeup",
+          "risk": "muy_bajo",
+          "description": "Escucha continua en segundo plano para activar Bixby por voz."
+        },
+        {
+          "pkg": "com.samsung.android.app.routines",
+          "label": "Modos y Rutinas",
+          "risk": "bajo",
+          "description": "Quitar solo si NO utilizas automatizaciones de Modos y Rutinas."
+        },
+        {
+          "pkg": "com.samsung.android.arzone",
+          "label": "AR Zone",
+          "risk": "muy_bajo",
+          "description": "Suite de filtros y realidad aumentada."
+        },
+        {
+          "pkg": "com.samsung.android.aremoji",
+          "label": "AR Emoji",
+          "risk": "muy_bajo",
+          "description": "Stickers y avatares AR."
+        },
+        {
+          "pkg": "com.samsung.android.app.tips",
+          "label": "Samsung Tips",
+          "risk": "muy_bajo",
+          "description": "Consejos y notificaciones promocionales de One UI."
+        },
+        {
+          "pkg": "com.samsung.android.kidsinstaller",
+          "label": "Samsung Kids Installer",
+          "risk": "muy_bajo",
+          "description": "Instalador del modo niños."
+        },
+        {
+          "pkg": "com.samsung.android.game.gamehome",
+          "label": "Gaming Hub",
+          "risk": "muy_bajo",
+          "description": "Lanzador de juegos con anuncios/recomendaciones."
+        },
+        {
+          "pkg": "com.samsung.android.mdx",
+          "label": "Link to Windows Service",
+          "risk": "bajo",
+          "description": "Integración con PC Windows (innecesaria si usas Mac)."
+        }
+      ]
+    },
+    "xiaomi": {
+      "aliases": ["xiaomi", "redmi", "poco"],
+      "display_name": "Xiaomi / Redmi / POCO (HyperOS / MIUI)",
+      "warnings": [
+        "NUNCA deshabilitar com.miui.securitycenter (bootloop garantizado), com.miui.home (a menos que haya otro launcher activo) ni com.xiaomi.finddevice (bootloop en cuenta Mi).",
+        "En Opciones de desarrollador recuerda activar también 'Depuración USB (Ajustes de seguridad)' para que funcionen cambios de settings y appops."
+      ],
+      "telemetry": [
+        {
+          "pkg": "com.miui.msa.global",
+          "label": "MIUI System Ads (MSA)",
+          "risk": "muy_bajo",
+          "description": "Motor principal de anuncios dentro de las apps del sistema de Xiaomi. Prioridad #1 en Xiaomi."
+        },
+        {
+          "pkg": "com.miui.analytics",
+          "label": "MIUI Analytics",
+          "risk": "muy_bajo",
+          "description": "Servicio de recolección de analíticas y telemetría continua de Xiaomi."
+        },
+        {
+          "pkg": "com.miui.daemon",
+          "label": "MIUI Daemon",
+          "risk": "muy_bajo",
+          "description": "Demonio de monitoreo de uso en segundo plano."
+        },
+        {
+          "pkg": "com.miui.miservice",
+          "label": "Servicios y Comentarios",
+          "risk": "muy_bajo",
+          "description": "Envío de diagnósticos y feedback."
+        },
+        {
+          "pkg": "com.miui.bugreport",
+          "label": "Mi Bug Report",
+          "risk": "muy_bajo",
+          "description": "Recolección de logs y reportes de fallo."
+        },
+        {
+          "pkg": "com.xiaomi.joyose",
+          "label": "Xiaomi Joyose",
+          "risk": "bajo",
+          "description": "Telemetría y throttling térmico de juegos. En algunos juegos puede afectar perfiles de FPS; fácil de revertir."
+        },
+        {
+          "pkg": "com.miui.hybrid",
+          "label": "Quick Apps Service Framework",
+          "risk": "muy_bajo",
+          "description": "Motor de apps instantáneas promocionales con notificaciones frecuentes."
+        },
+        {
+          "pkg": "com.miui.hybrid.accessory",
+          "label": "Quick Apps Accessory",
+          "risk": "muy_bajo",
+          "description": "Complemento de Quick Apps."
+        }
+      ],
+      "optional_bloat": [
+        {
+          "pkg": "com.miui.player",
+          "label": "Mi Music",
+          "risk": "muy_bajo",
+          "description": "Reproductor con anuncios y notificaciones."
+        },
+        {
+          "pkg": "com.miui.videoplayer",
+          "label": "Mi Video",
+          "risk": "muy_bajo",
+          "description": "Reproductor de video con notificaciones promocionales."
+        },
+        {
+          "pkg": "com.xiaomi.mipicks",
+          "label": "GetApps",
+          "risk": "muy_bajo",
+          "description": "Tienda alternativa de Xiaomi con alertas constantes."
+        },
+        {
+          "pkg": "com.mi.globalbrowser",
+          "label": "Mi Browser",
+          "risk": "muy_bajo",
+          "description": "Navegador preinstalado con feed de noticias y anuncios."
+        },
+        {
+          "pkg": "com.miui.yellowpage",
+          "label": "Páginas Amarillas MIUI",
+          "risk": "muy_bajo",
+          "description": "Directorio comercial integrado."
+        },
+        {
+          "pkg": "com.xiaomi.glgm",
+          "label": "Xiaomi Games",
+          "risk": "muy_bajo",
+          "description": "Centro de juegos patrocinados."
+        },
+        {
+          "pkg": "com.miui.android.fashiongallery",
+          "label": "Carrusel de Fondos (Wallpaper Carousel)",
+          "risk": "muy_bajo",
+          "description": "Cambia fondos en pantalla de bloqueo mostrando enlaces patrocinados y consume batería/datos."
+        }
+      ]
+    },
+    "motorola": {
+      "aliases": ["motorola", "lenovo"],
+      "display_name": "Motorola (MyUX / Hello UI)",
+      "warnings": [
+        "NUNCA tocar com.motorola.actions (gestos Moto como agitar para linterna y girar muñeca para cámara)."
+      ],
+      "telemetry": [
+        {
+          "pkg": "com.motorola.ccc.devicemanagement",
+          "label": "Moto Device Management",
+          "risk": "muy_bajo",
+          "description": "Servicio de encuestas, telemetría y gestión remota promocional de Motorola."
+        },
+        {
+          "pkg": "com.motorola.ccc.notification",
+          "label": "Motorola Notifications",
+          "risk": "muy_bajo",
+          "description": "Notificaciones promocionales y consejos de Motorola."
+        },
+        {
+          "pkg": "com.motorola.genie",
+          "label": "Ayuda de Dispositivo Moto",
+          "risk": "muy_bajo",
+          "description": "Diagnóstico y telemetría en segundo plano."
+        },
+        {
+          "pkg": "com.motorola.bug2go",
+          "label": "Motorola Bug2Go",
+          "risk": "muy_bajo",
+          "description": "Recolección de reportes de errores."
+        },
+        {
+          "pkg": "com.motorola.motosignature.app",
+          "label": "Moto Signature",
+          "risk": "bajo",
+          "description": "Servicio auxiliar de marketing/promociones."
+        }
+      ],
+      "optional_bloat": [
+        {
+          "pkg": "com.motorola.livewallpaper3",
+          "label": "Moto Interactive Wallpapers",
+          "risk": "muy_bajo",
+          "description": "Fondos animados preinstalados."
+        },
+        {
+          "pkg": "com.motorola.gamemode",
+          "label": "Moto Gametime",
+          "risk": "muy_bajo",
+          "description": "Overlay para juegos."
+        },
+        {
+          "pkg": "com.motorola.spaces",
+          "label": "Family Space",
+          "risk": "muy_bajo",
+          "description": "Entorno infantil/familiar preinstalado."
+        },
+        {
+          "pkg": "com.taboola.mip",
+          "label": "Live Lock Screen (Taboola)",
+          "risk": "muy_bajo",
+          "description": "Publicidad/noticias en pantalla de bloqueo."
+        }
+      ]
+    },
+    "google": {
+      "aliases": ["google", "pixel"],
+      "display_name": "Google Pixel / Android Puro (AOSP)",
+      "warnings": [
+        "En Pixel conviene conservar com.google.android.apps.turbo (Device Health Services) si utilizas Batería Adaptable."
+      ],
+      "telemetry": [
+        {
+          "pkg": "com.google.android.as.oss",
+          "label": "Private Compute Services",
+          "risk": "bajo",
+          "description": "Puente de red para funciones de Android System Intelligence; quitar solo si no usas Live Caption/Now Playing."
+        },
+        {
+          "pkg": "com.google.android.apps.scone",
+          "label": "Adaptive Connectivity Services",
+          "risk": "bajo",
+          "description": "Servicio de cambio dinámico 5G/4G; conservar si no causa problemas de señal."
+        }
+      ],
+      "optional_bloat": [
+        {
+          "pkg": "com.google.android.apps.tips",
+          "label": "Pixel Tips",
+          "risk": "muy_bajo",
+          "description": "Guías y consejos de uso del Pixel."
+        },
+        {
+          "pkg": "com.google.android.apps.turbo",
+          "label": "Device Health Services",
+          "risk": "bajo",
+          "description": "Estimación de batería restante y Batería Adaptable. Solo quitar si prefieres desactivar Batería Adaptable."
+        },
+        {
+          "pkg": "com.google.android.apps.pixel.agent",
+          "label": "Pixel Screenshots / Agent",
+          "risk": "bajo",
+          "description": "Solo si no utilizas funciones locales de indexación de capturas."
+        }
+      ]
+    },
+    "oneplus_oppo_realme": {
+      "aliases": ["oneplus", "oppo", "realme"],
+      "display_name": "OnePlus / OPPO / Realme (OxygenOS / ColorOS / Realme UI)",
+      "warnings": [
+        "No tocar com.oplus.launcher ni com.oppo.launcher si no hay otro launcher predeterminado."
+      ],
+      "telemetry": [
+        {
+          "pkg": "com.oplus.logkit",
+          "label": "Oplus LogKit",
+          "risk": "muy_bajo",
+          "description": "Recolección de logs de diagnóstico."
+        },
+        {
+          "pkg": "com.oneplus.opbugreportlite",
+          "label": "OnePlus Bug Report Lite",
+          "risk": "muy_bajo",
+          "description": "Reportes de fallo y telemetría."
+        },
+        {
+          "pkg": "com.heytap.mcs",
+          "label": "HeyTap Push / MCS",
+          "risk": "muy_bajo",
+          "description": "Servicio de mensajería y notificaciones promocionales de HeyTap."
+        },
+        {
+          "pkg": "com.oplus.statistics.rom",
+          "label": "Oplus ROM Statistics",
+          "risk": "muy_bajo",
+          "description": "Estadísticas de uso y telemetría del sistema."
+        },
+        {
+          "pkg": "com.coloros.athena",
+          "label": "ColorOS Athena",
+          "risk": "medio",
+          "description": "Gestor agresivo de procesos/telemetría; evaluar con cuidado antes de quitar."
+        }
+      ],
+      "optional_bloat": [
+        {
+          "pkg": "com.heytap.browser",
+          "label": "HeyTap Browser",
+          "risk": "muy_bajo",
+          "description": "Navegador preinstalado con feed."
+        },
+        {
+          "pkg": "com.oplus.games",
+          "label": "Oplus Games",
+          "risk": "muy_bajo",
+          "description": "Espacio de juegos preinstalado."
+        },
+        {
+          "pkg": "com.heytap.pictorial",
+          "label": "Lockscreen Magazine",
+          "risk": "muy_bajo",
+          "description": "Carrusel promocional en pantalla de bloqueo."
+        },
+        {
+          "pkg": "com.heytap.market",
+          "label": "App Market",
+          "risk": "muy_bajo",
+          "description": "Tienda alternativa preinstalada."
+        }
+      ]
+    },
+    "honor_huawei": {
+      "aliases": ["honor", "huawei"],
+      "display_name": "Honor / Huawei (MagicOS / EMUI)",
+      "warnings": [
+        "No tocar com.hihonor.android.launcher, com.huawei.android.launcher ni HMS Core si dependes de servicios de Huawei/Honor."
+      ],
+      "telemetry": [
+        {
+          "pkg": "com.hihonor.hiview",
+          "label": "Honor HiView",
+          "risk": "muy_bajo",
+          "description": "Telemetría y envío de diagnósticos del sistema."
+        },
+        {
+          "pkg": "com.huawei.hiview",
+          "label": "Huawei HiView",
+          "risk": "muy_bajo",
+          "description": "Telemetría y envío de diagnósticos."
+        },
+        {
+          "pkg": "com.huawei.hiviewtunnel",
+          "label": "Huawei HiView Tunnel",
+          "risk": "muy_bajo",
+          "description": "Canal de envío de logs."
+        },
+        {
+          "pkg": "com.hihonor.bd",
+          "label": "Honor Big Data",
+          "risk": "muy_bajo",
+          "description": "Recolección de métricas de uso."
+        },
+        {
+          "pkg": "com.huawei.bd",
+          "label": "Huawei Big Data",
+          "risk": "muy_bajo",
+          "description": "Recolección de métricas de uso."
+        }
+      ],
+      "optional_bloat": [
+        {
+          "pkg": "com.hihonor.gameassistant",
+          "label": "Honor Game Manager",
+          "risk": "muy_bajo",
+          "description": "Centro de juegos."
+        },
+        {
+          "pkg": "com.hihonor.tips",
+          "label": "Honor Tips",
+          "risk": "muy_bajo",
+          "description": "Consejos del sistema."
+        },
+        {
+          "pkg": "com.hihonor.magazine",
+          "label": "Honor Magazine Unlock",
+          "risk": "muy_bajo",
+          "description": "Carrusel de pantalla de bloqueo."
+        }
+      ]
+    }
+  },
+  "heuristic_keywords": [
+    "telemetry",
+    "analytics",
+    "diagmon",
+    "logkit",
+    "bugreport",
+    "adservices",
+    "appcloud",
+    "ironsrc",
+    "ironsource",
+    "digitalturbine",
+    "taboola",
+    "glance",
+    "msa",
+    "rubin",
+    "facebook.system",
+    "facebook.appmanager",
+    "facebook.services",
+    "carrier",
+    "claro",
+    "kolbi",
+    "movistar",
+    "telcel",
+    "tigo",
+    "liberty",
+    "att.",
+    "tmobile",
+    "verizon",
+    "vzw"
+  ]
+}

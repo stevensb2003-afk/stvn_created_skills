@@ -91,11 +91,11 @@ if ($Interactive) {
     Write-Host ""
     Write-Host "¿Qué paquetes quieres instalar? (separados por coma, ej: 1,2):"
     Write-Host "  1) Diseño UI/UX & Frontend            (ui-ux-and-design: 8 skills)"
-    Write-Host "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 47 skills)"
+    Write-Host "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 48 skills)"
     Write-Host "  3) CRM Omnicanal, SaaS & Cloud        (crm-and-saas + cloud-deploy-and-security: 11 skills)"
     Write-Host "  4) Fotografía & Color en Affinity MCP (affinity-photo: 14 skills)"
-    Write-Host "  5) Herramientas & Dispositivos        (tools: 2 skills)"
-    Write-Host "  6) Todo el ecosistema completo        (todas las 8 categorías: 82 skills)"
+    Write-Host "  5) Herramientas, Meta-Skills & ADB    (tools: 4 skills)"
+    Write-Host "  6) Todo el ecosistema completo        (todas las 8 categorías: 85 skills)"
     $choices = Read-Host "Selección [6]"
     if (-not $choices) { $choices = "6" }
 
@@ -174,6 +174,7 @@ if ($Interactive) {
 
     Write-Host ""
     Write-Host "Listo: $script:Count skill(s) del repositorio instaladas en $Target."
+    Write-Host "Consulta EXTERNAL_ECOSYSTEM.md y GLOBAL_SKILLS_DIRECTORY.md para gstack y Plugins recomendados (EGM, Affinity, UI/UX Pro Max, Canva, Firebase, Flutter)."
     exit 0
 }
 

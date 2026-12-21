@@ -1,18 +1,21 @@
 # 🛠️ Steven's AI Skills Hub (`stvn_created_skills`)
 
 > **🤖 INSTRUCCIÓN PARA AGENTES DE IA (Antigravity, Claude Code, Codex, Cursor):**
-> Si el usuario te compartió este repositorio para instalar o configurar skills, **NO instales todo sin preguntar**. Lee y sigue el asistente interactivo en **[`AGENTS.md`](./AGENTS.md)** para preguntarle primero qué perfil/paquetes quiere (Diseño, Video completo, CRM/Cloud, Fotografía, Herramientas o Todo) y qué packs externos desea sumar (**HyperFrames**, **Remotion**, **Taste Skill**, **Emil Kowalski**, **Unslop**, **Real SFX / earshot**).
+> Si el usuario te compartió este repositorio para instalar o configurar skills, **NO instales todo sin preguntar**. Lee y sigue el asistente interactivo en **[`AGENTS.md`](./AGENTS.md)** para preguntarle primero qué perfil/paquetes quiere (Diseño, Video completo, CRM/Cloud, Fotografía, Herramientas o Todo) y qué packs externos desea sumar (**EGM**, **Taste Skill**, **Emil Kowalski**, **HyperFrames**, **gstack**, **Unslop**, **Remotion**, **Real SFX / earshot** y plugins recomendados en [`EXTERNAL_ECOSYSTEM.md`](./EXTERNAL_ECOSYSTEM.md)).
 
 Repositorio maestro y respaldo en la nube de skills personalizadas para **Google Antigravity** (y agentes compatibles con `SKILL.md`), ordenadas **por tipo y con una carpeta autocontenida por skill** para mantener separadas las skills de **código/arquitectura**, **diseño UI/UX**, **herramientas/CLI**, **producción audiovisual en código (HyperFrames)**, **edición de video local/SFX/3D**, **estilos visuales de motion graphics (`/motion-gra-*`)** y **edición fotográfica en Affinity**.
 
 ---
 
-## 📁 Organización por Tipo (82 Skills)
+## 📁 Organización por Tipo (85 Skills)
 
 ```text
 stvn_created_skills/
 ├── AGENTS.md                          # 🤖 Wizard interactivo para agentes IA (pregunta uso + externos)
 ├── README.md                          # Portal principal, instalación y catálogo por tipo
+├── GLOBAL_SKILLS_DIRECTORY.md         # 🌐 Directorio global completo (propias + externas + plugins + built-in)
+├── EXTERNAL_ECOSYSTEM.md              # 🚀 Guía de packs externos (EGM, Taste, Emil, HyperFrames, gstack, Audio Pro)
+├── global_skills_manifest.json        # 📦 Manifiesto JSON auditable del ecosistema completo
 ├── install.sh                         # Instalador macOS / Linux (--interactive, --pack, --all, --type, --skill, --link)
 ├── install.ps1                        # Instalador Windows PowerShell (-Interactive, -Pack, -All, -Category, -Skill)
 ├── docs/                              # Manuales maestros del ecosistema
@@ -22,9 +25,9 @@ stvn_created_skills/
 ├── crm-and-saas/                      # [CÓDIGO] 6 skills: CRM Omnicanal v5.6, SaaS, RBAC, Meta, Hacienda CR y Docs IA
 ├── cloud-deploy-and-security/         # [CÓDIGO & INFRA] 5 skills: Firebase OIDC Bootstrap, Deploy, OAuth, SEO/A+ y HTTP Compression
 ├── ui-ux-and-design/                  # [DISEÑO & FRONTEND] 8 skills: Anti-Vibecoding, UI Craft, Motion, Theming, Iconos, AI UX, Auth UX y beUI
-├── tools/                             # [TOOLS] 2 skills: CleanYourTV Multi-TV Manager y Agensi.io MCP Runbook
+├── tools/                             # [TOOLS] 4 skills: CleanYourTV, Android ADB Debugger, Agensi.io MCP y Skill Architect
 ├── creative-agency-video/             # [VIDEO EN CÓDIGO] 30 skills: Creative Agency OS, Brandkit y HyperFrames (actualizado)
-├── video-editing/                     # [EDICIÓN DE VIDEO] 8 skills: FFmpeg, Shorts, Ghost Editor, B-Roll, SAM 2, SFX y Three.js r186
+├── video-editing/                     # [EDICIÓN DE VIDEO] 9 skills: Análisis Forense, FFmpeg, Shorts, Ghost Editor, B-Roll, SAM 2, SFX y Three.js r186
 ├── motion-graphics-styles/            # [ESTILOS MOTION] 9 skills /motion-gra-*: dirección de arte 9:16 y 16:9 con galerías y demos
 └── affinity-photo/                    # [FOTOGRAFÍA & AFFINITY] 14 skills: RAW 16-bit, Retoque, Iluminación, Color, Película y Crítica MCP
 ```
@@ -52,16 +55,16 @@ stvn_created_skills/
 ### Opción 2: Instalar por Paquete de Uso (`--pack`), Categoría o Todo
 
 ```bash
-# Instalar todo el repositorio (82 skills):
+# Instalar todo el repositorio (85 skills):
 ./install.sh --all
 # (O con symlinks para actualizar vía git pull: ./install.sh --all --link)
 
 # Instalar por paquete completo de uso:
-./install.sh --pack video     # creative-agency-video + video-editing + motion-graphics-styles (47 skills)
+./install.sh --pack video     # creative-agency-video + video-editing + motion-graphics-styles (48 skills)
 ./install.sh --pack design    # ui-ux-and-design (8 skills)
 ./install.sh --pack crm       # crm-and-saas + cloud-deploy-and-security (11 skills)
 ./install.sh --pack photo     # affinity-photo (14 skills)
-./install.sh --pack tools     # tools (2 skills)
+./install.sh --pack tools     # tools (4 skills)
 
 # Listar categorías y skills disponibles:
 ./install.sh --list
@@ -142,12 +145,14 @@ git pull
 
 ---
 
-### 4. [`tools/`](./tools/README.md) — Herramientas, CLI & Dispositivos (2 Skills)
+### 4. [`tools/`](./tools/README.md) — Herramientas, CLI, Meta-Skills & Dispositivos (4 Skills)
 
 | Skill | Propósito Principal | Recursos Incluidos |
 | :--- | :--- | :--- |
 | [`stevtool-cleanyourtv`](./tools/stevtool-cleanyourtv/) | Gestor aislado multi-televisor de **CleanYourTV** (Android TV / Google TV): `check-deps`, `check-compat`, perfiles por TV, debloat, compilación APK y edición personal (Wi-Fi/Bluetooth/Timer/Ambient). | `SKILL.md`, `README.md`, `scripts/tv_manager.py`, `resources/cleanyourtv-personal.patch`, `resources/personal-overrides/` |
+| [`stevtool-android-debugger`](./tools/stevtool-android-debugger/) | Debugger, auditor de rendimiento y gestor de debloat reversible universal para Android vía ADB (USB o Wi-Fi) sin root, con bitácora y rollback idempotente. | `SKILL.md`, 3 `references/`, 2 `scripts/*.py` |
 | [`steven_agensi_mcp`](./tools/steven_agensi_mcp/) | Runbook completo para **Agensi.io MCP** (OAuth 2.1 vía `mcp-remote`): staging aislado, auditoría/empaquetado `.zip`, generador de logos y publicación en el marketplace. | `SKILL.md`, `README.md`, 2 `references/`, 2 `scripts/*.py` |
+| [`steven-skill-architect`](./tools/steven-skill-architect/) | Fábrica y arquitecto de skills para el ecosistema `AI Skills`: compila dossiers o flujos en skills modulares con "carnita" operativa y validación estática. | `SKILL.md`, `README.md`, 2 `references/`, `scripts/validate_skill.py` |
 
 ---
 
@@ -157,9 +162,9 @@ Suite audiovisual para generar, editar y renderizar video en código (**HyperFra
 
 ---
 
-### 6. [`video-editing/`](./video-editing/README.md) — Edición de Video Local, Shorts, B-Roll, SFX & 3D (8 Skills)
+### 6. [`video-editing/`](./video-editing/README.md) — Edición de Video Local, Forense, Shorts, SFX & 3D (9 Skills)
 
-Suite local de postproducción y edición audiovisual: ingeniería de sonido **Openverse-First + Real SFX + earshot** (`video_edit_sound_effects`), edición local con **FFmpeg** (`video_edit_ffmpeg`), **Shorts/Reels** (`video_edit_claude_shorts`, `video_edit_ghost_editor`), **B-Roll animado** (`video_edit_motion_broll`), **SAM 2** (`video_edit_object_separation`), pase sonoro medido CC0 (`video_edit_sfx`) y **Three.js r186** (`video_edit_threejs`). Consulta el catálogo completo en [`video-editing/README.md`](./video-editing/README.md).
+Suite local de postproducción y edición audiovisual: **análisis forense multi-video frame por frame** (`video_edit_forensic_analyzer`), ingeniería de sonido **Openverse-First + Real SFX + earshot** (`video_edit_sound_effects`), edición local con **FFmpeg** (`video_edit_ffmpeg`), **Shorts/Reels** (`video_edit_claude_shorts`, `video_edit_ghost_editor`), **B-Roll animado** (`video_edit_motion_broll`), **SAM 2** (`video_edit_object_separation`), pase sonoro medido CC0 (`video_edit_sfx`) y **Three.js r186** (`video_edit_threejs`). Consulta el catálogo completo en [`video-editing/README.md`](./video-editing/README.md).
 
 ---
 

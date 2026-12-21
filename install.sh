@@ -158,11 +158,11 @@ run_interactive() {
   echo ""
   echo "¿Qué paquetes quieres instalar? (puedes elegir varios separados por coma, ej: 1,2):"
   echo "  1) Diseño UI/UX & Frontend            (ui-ux-and-design: 8 skills)"
-  echo "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 47 skills)"
+  echo "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 48 skills)"
   echo "  3) CRM Omnicanal, SaaS & Cloud        (crm-and-saas + cloud-deploy-and-security: 11 skills)"
   echo "  4) Fotografía & Color en Affinity MCP (affinity-photo: 14 skills)"
-  echo "  5) Herramientas & Dispositivos        (tools: 2 skills)"
-  echo "  6) Todo el ecosistema completo        (todas las 8 categorías: 82 skills)"
+  echo "  5) Herramientas, Meta-Skills & ADB    (tools: 4 skills)"
+  echo "  6) Todo el ecosistema completo        (todas las 8 categorías: 85 skills)"
   echo ""
   read -r -p "Selección [6]: " choices
   choices="${choices:-6}"
@@ -170,6 +170,7 @@ run_interactive() {
   local selected_cats=()
   local want_design=0
   local want_video=0
+  local want_all=0
 
   add_cat() {
     local c="$1"
@@ -193,6 +194,7 @@ run_interactive() {
         for c in "${CATEGORIES[@]}"; do add_cat "$c"; done
         want_design=1
         want_video=1
+        want_all=1
         ;;
       *) echo "Aviso: opción desconocida '${part}', omitida." ;;
     esac
@@ -243,8 +245,25 @@ run_interactive() {
     fi
   fi
 
+  if [[ "$want_all" -eq 1 ]] || ask_yn "¿Deseas revisar/instalar también gstack (garrytan/gstack — 55 skills de QA/Browser/Plan)?" "N"; then
+    if [[ "$want_all" -eq 1 ]] && ask_yn "¿Instalar gstack (garrytan/gstack — 55 skills de QA, Browser, Plan, Review, iOS)?" "N"; then
+      if git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git "${TARGET_DIR}/gstack"; then
+        (cd "${TARGET_DIR}/gstack" && ./setup) || echo "Aviso: falló ./setup de gstack."
+      else
+        echo "Aviso: falló clonación de garrytan/gstack."
+      fi
+    elif [[ "$want_all" -eq 0 ]]; then
+      if git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git "${TARGET_DIR}/gstack"; then
+        (cd "${TARGET_DIR}/gstack" && ./setup) || echo "Aviso: falló ./setup de gstack."
+      else
+        echo "Aviso: falló clonación de garrytan/gstack."
+      fi
+    fi
+  fi
+
   echo ""
   echo "Listo: ${COUNT} skill(s) del repositorio instaladas en ${TARGET_DIR}."
+  echo "Consulta EXTERNAL_ECOSYSTEM.md y GLOBAL_SKILLS_DIRECTORY.md para instalar Plugins recomendados (EGM, Affinity, UI/UX Pro Max, Canva, Firebase, Flutter)."
 }
 
 COUNT=0
