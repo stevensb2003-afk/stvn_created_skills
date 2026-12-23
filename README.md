@@ -7,7 +7,7 @@ Repositorio maestro y respaldo en la nube de skills personalizadas para **Google
 
 ---
 
-## 📁 Organización por Tipo (85 Skills)
+## 📁 Organización por Tipo (90 Skills)
 
 ```text
 stvn_created_skills/
@@ -23,12 +23,12 @@ stvn_created_skills/
 │   └── Creative_Agency_OS_Master_Guide.md
 │
 ├── crm-and-saas/                      # [CÓDIGO] 6 skills: CRM Omnicanal v5.6, SaaS, RBAC, Meta, Hacienda CR y Docs IA
-├── cloud-deploy-and-security/         # [CÓDIGO & INFRA] 5 skills: Firebase OIDC Bootstrap, Deploy, OAuth, SEO/A+ y HTTP Compression
-├── ui-ux-and-design/                  # [DISEÑO & FRONTEND] 8 skills: Anti-Vibecoding, UI Craft, Motion, Theming, Iconos, AI UX, Auth UX y beUI
+├── cloud-deploy-and-security/         # [CÓDIGO & INFRA] 6 skills: Firebase OIDC Bootstrap, Deploy, OAuth, SEO/A+, HTTP Compression y Launch Compliance Audit
+├── ui-ux-and-design/                  # [DISEÑO & FRONTEND] 9 skills: Anti-Vibecoding, UI Craft/Polish, Motion/36 FX/Loaders, Psychology/Paywall UX, Theming, Iconos, AI/Auth UX y beUI
 ├── tools/                             # [TOOLS] 4 skills: CleanYourTV, Android ADB Debugger, Agensi.io MCP y Skill Architect
 ├── creative-agency-video/             # [VIDEO EN CÓDIGO] 30 skills: Creative Agency OS, Brandkit y HyperFrames (actualizado)
-├── video-editing/                     # [EDICIÓN DE VIDEO] 9 skills: Análisis Forense, FFmpeg, Shorts, Ghost Editor, B-Roll, SAM 2, SFX y Three.js r186
-├── motion-graphics-styles/            # [ESTILOS MOTION] 9 skills /motion-gra-*: dirección de arte 9:16 y 16:9 con galerías y demos
+├── video-editing/                     # [EDICIÓN DE VIDEO] 10 skills: Análisis Forense, Transiciones 1:2 & Ritmo, FFmpeg, Shorts, Ghost Editor, B-Roll, SAM 2, SFX y Three.js r186
+├── motion-graphics-styles/            # [ESTILOS MOTION] 11 skills /motion-gra-*: dirección de arte 9:16 y 16:9 con galerías y demos
 └── affinity-photo/                    # [FOTOGRAFÍA & AFFINITY] 14 skills: RAW 16-bit, Retoque, Iluminación, Color, Película y Crítica MCP
 ```
 
@@ -55,14 +55,14 @@ stvn_created_skills/
 ### Opción 2: Instalar por Paquete de Uso (`--pack`), Categoría o Todo
 
 ```bash
-# Instalar todo el repositorio (85 skills):
+# Instalar todo el repositorio (90 skills):
 ./install.sh --all
 # (O con symlinks para actualizar vía git pull: ./install.sh --all --link)
 
 # Instalar por paquete completo de uso:
-./install.sh --pack video     # creative-agency-video + video-editing + motion-graphics-styles (48 skills)
-./install.sh --pack design    # ui-ux-and-design (8 skills)
-./install.sh --pack crm       # crm-and-saas + cloud-deploy-and-security (11 skills)
+./install.sh --pack video     # creative-agency-video + video-editing + motion-graphics-styles (51 skills)
+./install.sh --pack design    # ui-ux-and-design (9 skills)
+./install.sh --pack crm       # crm-and-saas + cloud-deploy-and-security (12 skills)
 ./install.sh --pack photo     # affinity-photo (14 skills)
 ./install.sh --pack tools     # tools (4 skills)
 
@@ -118,7 +118,7 @@ git pull
 
 ---
 
-### 2. [`cloud-deploy-and-security/`](./cloud-deploy-and-security/README.md) — Código & Infra: Firebase, Deploy, OAuth, SEO & Performance (5 Skills)
+### 2. [`cloud-deploy-and-security/`](./cloud-deploy-and-security/README.md) — Código & Infra: Firebase, Deploy, OAuth, SEO, Performance & Compliance (6 Skills)
 
 | Skill | Propósito Principal | Recursos Incluidos |
 | :--- | :--- | :--- |
@@ -127,16 +127,18 @@ git pull
 | [`steven-oauth-verifier`](./cloud-deploy-and-security/steven-oauth-verifier/) | Dominio personalizado, Google Search Console, Google OAuth Consent, anti-fugas `firebaseapp.com` y cumplimiento CR (Ley 8968/7472). | `SKILL.md`, `README.md` |
 | [`steven-seo-seguridad-web`](./cloud-deploy-and-security/steven-seo-seguridad-web/) | Clasificador Fase 0, SEO On-Page, GEO/LLMO (`/llms.txt`), cabeceras HTTP Grado `A+`, accesibilidad, PWA y GA4/Meta Pixel. | `SKILL.md`, `README.md` |
 | [`steven-web-performance-http-compression`](./cloud-deploy-and-security/steven-web-performance-http-compression/) | Ingeniería de compresión HTTP (`br` / `gzip` / `zstd`), Nginx/Express/Fastify/Vite/Cloud Run, SSE y prevención `ERR_CONTENT_DECODING_FAILED`. | `SKILL.md`, `README.md`, `references/` |
+| [`steven-launch-compliance-and-trust-audit`](./cloud-deploy-and-security/steven-launch-compliance-and-trust-audit/) | Auditoría pre-lanzamiento de 20 controles de exposición (Privacy/ToS/Refund/Cookies, consentimientos, SDKs de terceros, cero dark patterns, accesibilidad, licencias y borrado de datos) con escáner estático. | `SKILL.md`, `README.md`, `references/`, `scripts/audit_launch_exposure.py` |
 
 ---
 
-### 3. [`ui-ux-and-design/`](./ui-ux-and-design/README.md) — Diseño & Frontend: Anti-Slop, Motion, Theming, Iconos, UX & beUI (8 Skills)
+### 3. [`ui-ux-and-design/`](./ui-ux-and-design/README.md) — Diseño & Frontend: Anti-Slop, Motion, Psicología/Paywalls, Theming, Iconos, UX & beUI (9 Skills)
 
 | Skill | Propósito Principal | Recursos Incluidos |
 | :--- | :--- | :--- |
 | [`anti-vibecoding-design-guardrails`](./ui-ux-and-design/anti-vibecoding-design-guardrails/) | Guardrails estrictos anti-vibecoding: 20 anti-patrones prohibidos, presets tipográficos por dominio, regex lint y copywriting limpio. | `SKILL.md`, `README.md` |
-| [`steven-ui-craft-anti-slop`](./ui-ux-and-design/steven-ui-craft-anti-slop/) | Auditoría y reconstrucción visual anti-AI slop: color perceptual `OKLCH`, microtipografía, radios concéntricos, sombras ambientales y 22 superficies. | `SKILL.md`, `README.md`, `references/` |
-| [`steven-ui-motion-and-interaction-engineering`](./ui-ux-and-design/steven-ui-motion-and-interaction-engineering/) | Ingeniería cuantitativa de movimiento UI: curvas, springs, principios Disney, leyes UX y microinteracciones optimistas de `0ms`. | `SKILL.md`, `README.md`, `references/` |
+| [`steven-ui-craft-anti-slop`](./ui-ux-and-design/steven-ui-craft-anti-slop/) | Auditoría y reconstrucción visual anti-AI slop: 25 reglas anti-slop, 17 detalles de pulido pre-publicación (`100svh`, `slashed-zero`, `isolation: isolate`, `hanging-punctuation`, scrims suavizados, sombras teñidas), color `OKLCH` y 22 superficies. | `SKILL.md`, `README.md`, 2 `references/` |
+| [`steven-ui-motion-and-interaction-engineering`](./ui-ux-and-design/steven-ui-motion-and-interaction-engineering/) | Ingeniería cuantitativa de movimiento UI: curvas, springs, 36 microinteracciones nombradas de estudio, 20 CSS loaders GPU-safe, leyes UX y microinteracciones optimistas de `0ms`. | `SKILL.md`, `README.md`, 3 `references/` |
+| [`steven-product-psychology-and-paywall-ux`](./ui-ux-and-design/steven-product-psychology-and-paywall-ux/) | Psicología conductual aplicada a producto (20 principios verificados), escalera de paywalls `0/10 → 10/10` (outcome hero, price anchoring, prueba social `+270%`, recordatorio pre-cobro `+23%`, Fitts CTA) y compuerta ética anti-dark-patterns. | `SKILL.md`, `README.md`, 2 `references/` |
 | [`steven-whitelabel-theming-banners`](./ui-ux-and-design/steven-whitelabel-theming-banners/) | Estudio de paletas WCAG en vivo (`--primary`/`--secondary`/`--tertiary`), `<AppIcon />` Phosphor, Banner Global tipo Jira y Copiloto IA gratis. | `SKILL.md`, `README.md`, 2 `references/` |
 | [`steven-pictogrammers-icon-lib`](./ui-ux-and-design/steven-pictogrammers-icon-lib/) | Bóveda local compartida y extractor selectivo sin peso npm para `@mdi/svg`, `@mdi/light-svg` y `@pictogrammers/memory-svg`. | `SKILL.md`, `README.md`, 2 `references/`, `scripts/mdi.mjs` |
 | [`steven-agentic-ai-interface-ux`](./ui-ux-and-design/steven-agentic-ai-interface-ux/) | Arquitectura full-stack UX e ingeniería de agentes IA rápidos: fast-paths Pre-LLM 0ms, ThinkingLevel adaptativo, streaming NDJSON + `rAF` 60fps, Click-Pap, citas *origin-aware* y HITL. | `SKILL.md`, `README.md`, 3 `references/` |
@@ -162,15 +164,15 @@ Suite audiovisual para generar, editar y renderizar video en código (**HyperFra
 
 ---
 
-### 6. [`video-editing/`](./video-editing/README.md) — Edición de Video Local, Forense, Shorts, SFX & 3D (9 Skills)
+### 6. [`video-editing/`](./video-editing/README.md) — Edición de Video Local, Forense, Transiciones 1:2, Shorts, SFX & 3D (10 Skills)
 
-Suite local de postproducción y edición audiovisual: **análisis forense multi-video frame por frame** (`video_edit_forensic_analyzer`), ingeniería de sonido **Openverse-First + Real SFX + earshot** (`video_edit_sound_effects`), edición local con **FFmpeg** (`video_edit_ffmpeg`), **Shorts/Reels** (`video_edit_claude_shorts`, `video_edit_ghost_editor`), **B-Roll animado** (`video_edit_motion_broll`), **SAM 2** (`video_edit_object_separation`), pase sonoro medido CC0 (`video_edit_sfx`) y **Three.js r186** (`video_edit_threejs`). Consulta el catálogo completo en [`video-editing/README.md`](./video-editing/README.md).
+Suite local de postproducción y edición audiovisual: **análisis forense multi-video frame por frame** (`video_edit_forensic_analyzer`), **transiciones maestras, ratio `1:2` en match cuts y ritmo continuo** (`video_edit_transitions_and_pacing`), ingeniería de sonido **Openverse-First + Real SFX + earshot** (`video_edit_sound_effects`), edición local con **FFmpeg** (`video_edit_ffmpeg`), **Shorts/Reels** (`video_edit_claude_shorts`, `video_edit_ghost_editor`), **B-Roll animado** (`video_edit_motion_broll`), **SAM 2** (`video_edit_object_separation`), pase sonoro medido CC0 (`video_edit_sfx`) y **Three.js r186** (`video_edit_threejs`). Consulta el catálogo completo en [`video-editing/README.md`](./video-editing/README.md).
 
 ---
 
-### 7. [`motion-graphics-styles/`](./motion-graphics-styles/README.md) — Estilos Visuales de Motion Graphics (`/motion-gra-*`) (9 Skills)
+### 7. [`motion-graphics-styles/`](./motion-graphics-styles/README.md) — Estilos Visuales de Motion Graphics (`/motion-gra-*`) (11 Skills)
 
-Biblioteca de **9 sistemas completos de dirección de arte y motion graphics** listos para producción en HyperFrames + HeyGen (con equivalencias en DaVinci Resolve Fusion y After Effects): `motion-gra-3d-light-ribbon-glass-roto`, `motion-gra-b2b-stage-metrics-radar`, `motion-gra-corporate-event-rotoscope`, `motion-gra-direct-response-phone-ad`, `motion-gra-editorial-print-newspaper`, `motion-gra-infinite-canvas-camera`, `motion-gra-saas-ui-morph-dashboard`, `motion-gra-viral-talking-head-fx-pack` y `motion-gra-xray-glow-25d-creator`. Cada una incluye `SKILL.md`, desglose forense, galería visual (`assets/*.jpg`) y demo reproducible en HyperFrames. Consulta el catálogo en [`motion-graphics-styles/README.md`](./motion-graphics-styles/README.md).
+Biblioteca de **11 sistemas completos de dirección de arte y motion graphics** listos para producción en HyperFrames + HeyGen (con equivalencias en DaVinci Resolve Fusion y After Effects): `motion-gra-3d-light-ribbon-glass-roto`, `motion-gra-b2b-stage-metrics-radar`, `motion-gra-cobalt-25d-node-explainer`, `motion-gra-corporate-event-rotoscope`, `motion-gra-direct-response-phone-ad`, `motion-gra-editorial-map-creator-story`, `motion-gra-editorial-print-newspaper`, `motion-gra-infinite-canvas-camera`, `motion-gra-saas-ui-morph-dashboard`, `motion-gra-viral-talking-head-fx-pack` (con expansión v2 de 20+1 FX) y `motion-gra-xray-glow-25d-creator`. Cada una incluye `SKILL.md`, desglose forense, galería visual (`assets/*.jpg`) y demo reproducible en HyperFrames. Consulta el catálogo en [`motion-graphics-styles/README.md`](./motion-graphics-styles/README.md).
 
 ---
 

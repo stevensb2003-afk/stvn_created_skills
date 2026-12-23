@@ -2,13 +2,15 @@
 name: motion-gra-viral-talking-head-fx-pack
 description: >-
   Aplica el estilo visual final del "Pack Viral Talking-Head: Paper Cutout Stop-Motion,
-  Revista, Polaroid Escape & VFX" para videos verticales (9:16) de alto ritmo y retención
-  en HyperFrames + HeyGen. Actívalo con "/motion-gra-viral-talking-head-fx-pack" cuando el
-  usuario pida efectos virales de talking-head con rotoscopia en sándwich de profundidad Z:
-  2.5D Icon Orbit, Polaroid Frame Escape, Growth Curve detrás del hablante, Paper Cutout
-  Stop-Motion (8-10 fps con borde sticker blanco), Magazine Cover editorial, Chroma Skyline
-  Swap, Snap Zoom con blur radial, Dolly Zoom inverso, Zoom Portal, Headline Storm,
-  Checklist Pop, Liquid Glass, Frame Break 3D y subtítulos pop palabra por palabra.
+  Revista, Polaroid Escape, Claude 20 FX & VFX" para videos verticales (9:16) y cuadrados (1:1)
+  de alto ritmo y retención en HyperFrames + HeyGen (con equivalencias en DaVinci Fusion y AE).
+  Actívalo con "/motion-gra-viral-talking-head-fx-pack" cuando el usuario pida efectos virales
+  de talking-head con rotoscopia Z-Sandwich: 2.5D Icon Orbit, Polaroid Frame Escape, Growth Curve,
+  Paper Cutout Stop-Motion (8-10 fps), Magazine Cover, Chroma Skyline Swap, Snap/Dolly Zoom,
+  Liquid Glass, Frame Break 3D, Live Cursor bounding box, Clone Row, Day Dial, Predict Keys iOS,
+  Code Body, Post Wall heatmap, Letter Dive, Comment Drop, Layer Explode, Sketch Words,
+  Blade Slice, Head Stack, Rack Focus, Banknote, Voice Note pill, Impact Frame anime, Press Front,
+  Paper Tear y Blow Away.
 ---
 
 # Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape & VFX
@@ -33,6 +35,18 @@ Sistema modular de efectos visuales para videos **talking-head verticales (`1080
 | ![Paper Cutout Stop-Motion](./assets/ref_04_paper-cutout-stopmotion.jpg)<br>`./assets/ref_04_paper-cutout-stopmotion.jpg` | **Paper Cutout Stop-Motion** | Fondo rojo bermellón plano `#E03E1A`, recortes geométricos Bauhaus con sombra (estrella negra, círculo azul `#2563EB`, tiras oblicuas) y sujeto con contorno blanco sticker de `14px` animado a `8–10 fps`. |
 | ![Magazine Cover Roto](./assets/ref_05_magazine-cover-roto.jpg)<br>`./assets/ref_05_magazine-cover-roto.jpg` | **Magazine Cover Z-Sandwich** | Papel editorial crema `#EDE8DF`, cabecera gigante `#E55B3C` ocluida parcialmente por la coronilla del hablante, titulares laterales, código de barras y sello circular inclinado tras flash de cámara de 2 frames. |
 | ![Chroma Skyline Swap](./assets/ref_06_green-screen-skyline.jpg)<br>`./assets/ref_06_green-screen-skyline.jpg` | **Chroma Skyline Swap** | Barrido rápido de 4 frames desde chroma verde `#1CA848` hacia cielo degradado nocturno (`#1426A8 → #C94B38`) y silueta vectorial urbana con ventanas naranjas centelleantes detrás del hablante. |
+
+### Expansión v2 — Pack de 20+1 Efectos Virales de Talking-Head (Estilo Claude / Code-First)
+
+![Style Board — Expansión Claude 20 FX](./assets/claude-20fx-board.jpg)
+
+Además de los 6 beats insignia arriba, este pack integra el catálogo completo de **20+1 micro-efectos de alta cadencia** (`1.0–1.5 s` por efecto, ideal para reels educativos, demos IA y listas rápidas). Especificación completa frame por frame, código HyperFrames HTML/SVG/GSAP y equivalencias Fusion/AE en **[`./references/claude-20-fx-catalog.md`](./references/claude-20-fx-catalog.md)**:
+
+| Ref / Grupo | Efectos Incluidos (con Receta Completa en `references/claude-20-fx-catalog.md`) |
+| :--- | :--- |
+| ![Live Cursor](./assets/ref_07_claude-live-cursor.jpg)<br>**Interacción & UI (6)** | `01 Live Cursor` (caja de selección Figma `W×H` + 8 handles + cursor con etiqueta moviendo al hablante) · `04 Predict Keys` (teclado iOS escribiendo con 3 sugerencias en vivo) · `+ Comment Drop` (tarjetas de comentarios entrando sobre la cabeza) · `12 Head Stack` (píldoras apilándose sobre la cabeza) · `15 Voice Note` ([ver ref](./assets/ref_09_claude-voice-note.jpg) — píldora de audio con waveform viva) · `06 Code Body` (código fuente scrolleando tras la silueta rotoscopeada) |
+| ![Post Wall](./assets/ref_08_claude-post-wall.jpg)<br>**Rotoscopia Z & Cámara (9)** | `02 Clone Row` (6 clones rotoscopeados hablando en fila trasera) · `03 Day Dial` (dial radial girando desde la cabeza como eje) · `05 Orbit Ring` (anillo 3D de texto pasando detrás y delante de la cabeza) · `07 Post Wall` (mosaico estilo GitHub heatmap `DAY 564 · 1,711 POSTS` detrás del hablante) · `08 Letter Dive` (cámara entrando por hueco de letra gigante) · `09 Layer Explode` (hojas Z explotadas en 3D + onda de audio) · `11 Blade Slice` (línea blanca fina que corta al sujeto en dos mitades vivas) · `13 Rack Focus` (clean plate se desenfoca mientras el sujeto sigue nítido) · `17 Dolly Zoom` |
+| ![The Daily Reel](./assets/ref_10_claude-daily-reel.jpg)<br>**Editorial, Gráfica & VFX (6)** | `10 Sketch Words` (palabras dibujadas a lápiz con `stroke-dashoffset`) · `14 Banknote` (retrato grabado tipo billete en vivo + cifra protagonista) · `16 Impact Frame` (fotograma anime B&N de alto contraste con líneas de velocidad) · `18 Press Front` (primera plana de periódico halftone *The Daily Reel*) · `19 Paper Tear` (rasgado físico de papel) · `20 Blow Away` (desintegración en partículas del sujeto) |
 
 ### Paleta Cromática Base
 

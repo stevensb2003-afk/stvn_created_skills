@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"mapParchment","type":"color","label":"Tono Mapa Pergamino","default":"#8F6E43"},
+    {"id":"accentGold","type":"color","label":"Amarillo Display Luminoso","default":"#FACC15"},
+    {"id":"routeCrimson","type":"color","label":"Color Ruta Mapa","default":"#E11D48"},
+    {"id":"finderBlue","type":"color","label":"Carpeta macOS","default":"#38BDF8"},
+    {"id":"folderName","type":"string","label":"Nombre Carpeta","default":"Trips"},
+    {"id":"pillarWord","type":"string","label":"Palabra Protagonista","default":"LIGHT"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Editorial Map Creator Story — HyperFrames Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body, #root {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #14100b;
+        font-family: "Inter";
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

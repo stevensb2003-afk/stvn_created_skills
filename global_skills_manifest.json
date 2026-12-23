@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T14:20:54-06:00",
+  "generated_at": "2026-12-23T14:50:07-06:00",
   "summary": {
-    "repo_skills_count": 85,
+    "repo_skills_count": 90,
     "repo_categories_count": 8,
-    "antigravity_global_top_count": 175,
+    "antigravity_global_top_count": 180,
     "gstack_subskills_count": 55,
     "agents_skills_count": 43,
     "claude_skills_count": 43,
@@ -136,6 +136,23 @@
           "scripts/ (1)"
         ],
         "sha256": "01d52e1830d31a75",
+        "validation": {
+          "status": "PASS",
+          "fails": [],
+          "warns": []
+        }
+      },
+      {
+        "id": "steven-launch-compliance-and-trust-audit",
+        "category": "cloud-deploy-and-security",
+        "path": "skills/cloud-deploy-and-security/steven-launch-compliance-and-trust-audit",
+        "frontmatter_name": "steven-launch-compliance-and-trust-audit",
+        "description": "Auditoría pre-lanzamiento de 20 controles de exposición legal, privacidad, consentimiento, SDKs de terceros, eliminación de dark patterns, veracidad comercial, accesibilidad (alt, contraste, teclado), licencias de sto...",
+        "resources": [
+          "references/ (1)",
+          "scripts/ (1)"
+        ],
+        "sha256": "e61d60fefa12a0f9",
         "validation": {
           "status": "PASS",
           "fails": [],
@@ -280,15 +297,31 @@
         }
       },
       {
+        "id": "steven-product-psychology-and-paywall-ux",
+        "category": "ui-ux-and-design",
+        "path": "skills/ui-ux-and-design/steven-product-psychology-and-paywall-ux",
+        "frontmatter_name": "steven-product-psychology-and-paywall-ux",
+        "description": "Arquitectura de psicología conductual aplicada a producto (20 principios verificados), diseño de paywalls y páginas de pricing de 0/10 a 10/10 (mensajería orientada a resultados, price anchoring y tabla comparativa, p...",
+        "resources": [
+          "references/ (2)"
+        ],
+        "sha256": "a28098b495c624f3",
+        "validation": {
+          "status": "PASS",
+          "fails": [],
+          "warns": []
+        }
+      },
+      {
         "id": "steven-ui-craft-anti-slop",
         "category": "ui-ux-and-design",
         "path": "skills/ui-ux-and-design/steven-ui-craft-anti-slop",
         "frontmatter_name": "steven-ui-craft-anti-slop",
-        "description": "Auditoría y reconstrucción visual para eliminar clichés de \"AI slop\", calibrar microtipografía, color perceptual OKLCH, radios concéntricos, sombras ambientales, superficies no planas y tarjetas técnicas Neo-Brutalist...",
+        "description": "Auditoría y reconstrucción visual para eliminar clichés de \"AI slop\" (30 reglas anti-slop + 17 reglas de pulido pre-publicación), calibrar microtipografía (hanging-punctuation, slashed-zero, sin pesos <400 en texto pe...",
         "resources": [
-          "references/ (1)"
+          "references/ (2)"
         ],
-        "sha256": "816e94f453c42f5f",
+        "sha256": "98c39156bc150e0f",
         "validation": {
           "status": "PASS",
           "fails": [],
@@ -300,11 +333,11 @@
         "category": "ui-ux-and-design",
         "path": "skills/ui-ux-and-design/steven-ui-motion-and-interaction-engineering",
         "frontmatter_name": "steven-ui-motion-and-interaction-engineering",
-        "description": "Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney en interfaces, leyes psicológicas de UX y microinteracciones optimistas de 0ms. Actívalo cuando el usuario escriba \"/ste...",
+        "description": "Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney, leyes psicológicas de UX, microinteracciones optimistas de 0ms, catálogo de 36 microinteracciones nombradas de alto cra...",
         "resources": [
-          "references/ (1)"
+          "references/ (3)"
         ],
-        "sha256": "561bfc0db24291b0",
+        "sha256": "a7de3532db48c01d",
         "validation": {
           "status": "PASS",
           "fails": [],
@@ -1049,6 +1082,24 @@
           "fails": [],
           "warns": []
         }
+      },
+      {
+        "id": "video_edit_transitions_and_pacing",
+        "category": "video-editing",
+        "path": "skills/video-editing/video_edit_transitions_and_pacing",
+        "frontmatter_name": "video_edit_transitions_and_pacing",
+        "description": "Playbook universal multi-motor (HyperFrames GSAP, DaVinci Resolve Fusion, After Effects, Premiere Pro y FFmpeg) para dominar las 5 Transiciones Maestras (Barrido/Wipe, Masking/Portal, Shape Morphing, Glitch gratis con...",
+        "resources": [
+          "references/ (2)",
+          "scripts/ (1)",
+          "assets/ (5)"
+        ],
+        "sha256": "b860c4a3a2839ae4",
+        "validation": {
+          "status": "PASS",
+          "fails": [],
+          "warns": []
+        }
       }
     ],
     "motion-graphics-styles": [
@@ -1089,6 +1140,24 @@
         }
       },
       {
+        "id": "motion-gra-cobalt-25d-node-explainer",
+        "category": "motion-graphics-styles",
+        "path": "skills/motion-graphics-styles/motion-gra-cobalt-25d-node-explainer",
+        "frontmatter_name": "motion-gra-cobalt-25d-node-explainer",
+        "description": "Aplica el estilo visual \"Explicador 2.5D Azul Cobalto Atmosférico: Árbol de Nodos Luminosos, Tipografía Tras Cabeza, HUD de Escala Continua y Pantallas Flotantes 2.5D\" para videos 16:9 (1920x1080) y 9:16 (1080x1920) @...",
+        "resources": [
+          "references/ (1)",
+          "assets/ (8)",
+          "examples/ (3)"
+        ],
+        "sha256": "ac2f17a889c7515b",
+        "validation": {
+          "status": "PASS",
+          "fails": [],
+          "warns": []
+        }
+      },
+      {
         "id": "motion-gra-corporate-event-rotoscope",
         "category": "motion-graphics-styles",
         "path": "skills/motion-graphics-styles/motion-gra-corporate-event-rotoscope",
@@ -1118,6 +1187,24 @@
           "examples/ (3)"
         ],
         "sha256": "f7a1d618184e9c62",
+        "validation": {
+          "status": "PASS",
+          "fails": [],
+          "warns": []
+        }
+      },
+      {
+        "id": "motion-gra-editorial-map-creator-story",
+        "category": "motion-graphics-styles",
+        "path": "skills/motion-graphics-styles/motion-gra-editorial-map-creator-story",
+        "frontmatter_name": "motion-gra-editorial-map-creator-story",
+        "description": "Aplica el estilo visual \"Storytelling Editorial: Mapa Vintage, Tipografía Dual Serif-Ámbar Luminosa y Carpeta macOS Finder\" para reels verticales (9:16, 1080x1920 @ 30fps) de creadores, re-introducciones, documentales...",
+        "resources": [
+          "references/ (1)",
+          "assets/ (8)",
+          "examples/ (3)"
+        ],
+        "sha256": "40e66373d79393ca",
         "validation": {
           "status": "PASS",
           "fails": [],
@@ -1183,13 +1270,13 @@
         "category": "motion-graphics-styles",
         "path": "skills/motion-graphics-styles/motion-gra-viral-talking-head-fx-pack",
         "frontmatter_name": "motion-gra-viral-talking-head-fx-pack",
-        "description": "Aplica el estilo visual final del \"Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape & VFX\" para videos verticales (9:16) de alto ritmo y retención en HyperFrames + HeyGen. Actívalo con \"/mot...",
+        "description": "Aplica el estilo visual final del \"Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape, Claude 20 FX & VFX\" para videos verticales (9:16) y cuadrados (1:1) de alto ritmo y retención en HyperFra...",
         "resources": [
-          "references/ (1)",
-          "assets/ (8)",
+          "references/ (2)",
+          "assets/ (13)",
           "examples/ (3)"
         ],
-        "sha256": "aa9a26da5366982a",
+        "sha256": "a1584f5c534faf93",
         "validation": {
           "status": "PASS",
           "fails": [],
@@ -1551,6 +1638,23 @@
         "warns": []
       }
     },
+    "steven-launch-compliance-and-trust-audit": {
+      "id": "steven-launch-compliance-and-trust-audit",
+      "category": "cloud-deploy-and-security",
+      "path": "skills/cloud-deploy-and-security/steven-launch-compliance-and-trust-audit",
+      "frontmatter_name": "steven-launch-compliance-and-trust-audit",
+      "description": "Auditoría pre-lanzamiento de 20 controles de exposición legal, privacidad, consentimiento, SDKs de terceros, eliminación de dark patterns, veracidad comercial, accesibilidad (alt, contraste, teclado), licencias de sto...",
+      "resources": [
+        "references/ (1)",
+        "scripts/ (1)"
+      ],
+      "sha256": "e61d60fefa12a0f9",
+      "validation": {
+        "status": "PASS",
+        "fails": [],
+        "warns": []
+      }
+    },
     "steven-oauth-verifier": {
       "id": "steven-oauth-verifier",
       "category": "cloud-deploy-and-security",
@@ -1686,16 +1790,32 @@
         "warns": []
       }
     },
+    "steven-product-psychology-and-paywall-ux": {
+      "id": "steven-product-psychology-and-paywall-ux",
+      "category": "ui-ux-and-design",
+      "path": "skills/ui-ux-and-design/steven-product-psychology-and-paywall-ux",
+      "frontmatter_name": "steven-product-psychology-and-paywall-ux",
+      "description": "Arquitectura de psicología conductual aplicada a producto (20 principios verificados), diseño de paywalls y páginas de pricing de 0/10 a 10/10 (mensajería orientada a resultados, price anchoring y tabla comparativa, p...",
+      "resources": [
+        "references/ (2)"
+      ],
+      "sha256": "a28098b495c624f3",
+      "validation": {
+        "status": "PASS",
+        "fails": [],
+        "warns": []
+      }
+    },
     "steven-ui-craft-anti-slop": {
       "id": "steven-ui-craft-anti-slop",
       "category": "ui-ux-and-design",
       "path": "skills/ui-ux-and-design/steven-ui-craft-anti-slop",
       "frontmatter_name": "steven-ui-craft-anti-slop",
-      "description": "Auditoría y reconstrucción visual para eliminar clichés de \"AI slop\", calibrar microtipografía, color perceptual OKLCH, radios concéntricos, sombras ambientales, superficies no planas y tarjetas técnicas Neo-Brutalist...",
+      "description": "Auditoría y reconstrucción visual para eliminar clichés de \"AI slop\" (30 reglas anti-slop + 17 reglas de pulido pre-publicación), calibrar microtipografía (hanging-punctuation, slashed-zero, sin pesos <400 en texto pe...",
       "resources": [
-        "references/ (1)"
+        "references/ (2)"
       ],
-      "sha256": "816e94f453c42f5f",
+      "sha256": "98c39156bc150e0f",
       "validation": {
         "status": "PASS",
         "fails": [],
@@ -1707,11 +1827,11 @@
       "category": "ui-ux-and-design",
       "path": "skills/ui-ux-and-design/steven-ui-motion-and-interaction-engineering",
       "frontmatter_name": "steven-ui-motion-and-interaction-engineering",
-      "description": "Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney en interfaces, leyes psicológicas de UX y microinteracciones optimistas de 0ms. Actívalo cuando el usuario escriba \"/ste...",
+      "description": "Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney, leyes psicológicas de UX, microinteracciones optimistas de 0ms, catálogo de 36 microinteracciones nombradas de alto cra...",
       "resources": [
-        "references/ (1)"
+        "references/ (3)"
       ],
-      "sha256": "561bfc0db24291b0",
+      "sha256": "a7de3532db48c01d",
       "validation": {
         "status": "PASS",
         "fails": [],
@@ -2451,6 +2571,24 @@
         "warns": []
       }
     },
+    "video_edit_transitions_and_pacing": {
+      "id": "video_edit_transitions_and_pacing",
+      "category": "video-editing",
+      "path": "skills/video-editing/video_edit_transitions_and_pacing",
+      "frontmatter_name": "video_edit_transitions_and_pacing",
+      "description": "Playbook universal multi-motor (HyperFrames GSAP, DaVinci Resolve Fusion, After Effects, Premiere Pro y FFmpeg) para dominar las 5 Transiciones Maestras (Barrido/Wipe, Masking/Portal, Shape Morphing, Glitch gratis con...",
+      "resources": [
+        "references/ (2)",
+        "scripts/ (1)",
+        "assets/ (5)"
+      ],
+      "sha256": "b860c4a3a2839ae4",
+      "validation": {
+        "status": "PASS",
+        "fails": [],
+        "warns": []
+      }
+    },
     "motion-gra-3d-light-ribbon-glass-roto": {
       "id": "motion-gra-3d-light-ribbon-glass-roto",
       "category": "motion-graphics-styles",
@@ -2487,6 +2625,24 @@
         "warns": []
       }
     },
+    "motion-gra-cobalt-25d-node-explainer": {
+      "id": "motion-gra-cobalt-25d-node-explainer",
+      "category": "motion-graphics-styles",
+      "path": "skills/motion-graphics-styles/motion-gra-cobalt-25d-node-explainer",
+      "frontmatter_name": "motion-gra-cobalt-25d-node-explainer",
+      "description": "Aplica el estilo visual \"Explicador 2.5D Azul Cobalto Atmosférico: Árbol de Nodos Luminosos, Tipografía Tras Cabeza, HUD de Escala Continua y Pantallas Flotantes 2.5D\" para videos 16:9 (1920x1080) y 9:16 (1080x1920) @...",
+      "resources": [
+        "references/ (1)",
+        "assets/ (8)",
+        "examples/ (3)"
+      ],
+      "sha256": "ac2f17a889c7515b",
+      "validation": {
+        "status": "PASS",
+        "fails": [],
+        "warns": []
+      }
+    },
     "motion-gra-corporate-event-rotoscope": {
       "id": "motion-gra-corporate-event-rotoscope",
       "category": "motion-graphics-styles",
@@ -2517,6 +2673,24 @@
         "examples/ (3)"
       ],
       "sha256": "f7a1d618184e9c62",
+      "validation": {
+        "status": "PASS",
+        "fails": [],
+        "warns": []
+      }
+    },
+    "motion-gra-editorial-map-creator-story": {
+      "id": "motion-gra-editorial-map-creator-story",
+      "category": "motion-graphics-styles",
+      "path": "skills/motion-graphics-styles/motion-gra-editorial-map-creator-story",
+      "frontmatter_name": "motion-gra-editorial-map-creator-story",
+      "description": "Aplica el estilo visual \"Storytelling Editorial: Mapa Vintage, Tipografía Dual Serif-Ámbar Luminosa y Carpeta macOS Finder\" para reels verticales (9:16, 1080x1920 @ 30fps) de creadores, re-introducciones, documentales...",
+      "resources": [
+        "references/ (1)",
+        "assets/ (8)",
+        "examples/ (3)"
+      ],
+      "sha256": "40e66373d79393ca",
       "validation": {
         "status": "PASS",
         "fails": [],
@@ -2582,13 +2756,13 @@
       "category": "motion-graphics-styles",
       "path": "skills/motion-graphics-styles/motion-gra-viral-talking-head-fx-pack",
       "frontmatter_name": "motion-gra-viral-talking-head-fx-pack",
-      "description": "Aplica el estilo visual final del \"Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape & VFX\" para videos verticales (9:16) de alto ritmo y retención en HyperFrames + HeyGen. Actívalo con \"/mot...",
+      "description": "Aplica el estilo visual final del \"Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape, Claude 20 FX & VFX\" para videos verticales (9:16) y cuadrados (1:1) de alto ritmo y retención en HyperFra...",
       "resources": [
-        "references/ (1)",
-        "assets/ (8)",
+        "references/ (2)",
+        "assets/ (13)",
         "examples/ (3)"
       ],
-      "sha256": "aa9a26da5366982a",
+      "sha256": "a1584f5c534faf93",
       "validation": {
         "status": "PASS",
         "fails": [],
@@ -3075,7 +3249,7 @@
         {
           "id": "blender-pbr-materials",
           "description": "Wire a PBR material from texture maps or a measured preset in Blender. Use for Principled BSDF, metal and roughness values, ORM packing, color spaces, normal conventions, transparency and displacement.",
-          "sha256": "9ddc3701d41b5106"
+          "sha256": "78d800c8a4bb9392"
         },
         {
           "id": "blender-pipeline-automation",
@@ -4417,6 +4591,13 @@
         "sha256": "dc003f2ecec670db",
         "description": "Estilo visual y sistema de motion graphics para videos verticales 9:16 de Talking-Head B2B en paleta negro-ámbar dorado (\"Talking-Head B2B Dark-Ámbar: Escenario 2.5D, Tarjeta SaaS de Ingresos y Radar de Leads\"). Produ..."
       },
+      "motion-gra-cobalt-25d-node-explainer": {
+        "id": "motion-gra-cobalt-25d-node-explainer",
+        "symlink": false,
+        "symlink_target": null,
+        "sha256": "ac2f17a889c7515b",
+        "description": "Aplica el estilo visual \"Explicador 2.5D Azul Cobalto Atmosférico: Árbol de Nodos Luminosos, Tipografía Tras Cabeza, HUD de Escala Continua y Pantallas Flotantes 2.5D\" para videos 16:9 (1920x1080) y 9:16 (1080x1920) @..."
+      },
       "motion-gra-corporate-event-rotoscope": {
         "id": "motion-gra-corporate-event-rotoscope",
         "symlink": false,
@@ -4430,6 +4611,13 @@
         "symlink_target": null,
         "sha256": "f7a1d618184e9c62",
         "description": "Reproduce el estilo visual de \"Anuncio Direct-Response sobre B-Roll: Titulares 3D, Cronómetro HUD y Flujos de iPhone 2.5D\" (direct-response vertical video ad, 9:16 1080x1920 @ 30fps) sobre metraje real de obra o servi..."
+      },
+      "motion-gra-editorial-map-creator-story": {
+        "id": "motion-gra-editorial-map-creator-story",
+        "symlink": false,
+        "symlink_target": null,
+        "sha256": "40e66373d79393ca",
+        "description": "Aplica el estilo visual \"Storytelling Editorial: Mapa Vintage, Tipografía Dual Serif-Ámbar Luminosa y Carpeta macOS Finder\" para reels verticales (9:16, 1080x1920 @ 30fps) de creadores, re-introducciones, documentales..."
       },
       "motion-gra-editorial-print-newspaper": {
         "id": "motion-gra-editorial-print-newspaper",
@@ -4456,8 +4644,8 @@
         "id": "motion-gra-viral-talking-head-fx-pack",
         "symlink": false,
         "symlink_target": null,
-        "sha256": "aa9a26da5366982a",
-        "description": "Aplica el estilo visual final del \"Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape & VFX\" para videos verticales (9:16) de alto ritmo y retención en HyperFrames + HeyGen. Actívalo con \"/mot..."
+        "sha256": "a1584f5c534faf93",
+        "description": "Aplica el estilo visual final del \"Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape, Claude 20 FX & VFX\" para videos verticales (9:16) y cuadrados (1:1) de alto ritmo y retención en HyperFra..."
       },
       "motion-gra-xray-glow-25d-creator": {
         "id": "motion-gra-xray-glow-25d-creator",
@@ -4767,6 +4955,13 @@
         "sha256": "4f093db514aae2e4",
         "description": "Arquitecto e Integrador Maestro de Facturación Electrónica del Ministerio de Hacienda de Costa Rica (v4.4 / TRIBU-CR / MH-DGT-RES-0027-2024). Úsalo siempre que el usuario pida integrar Hacienda CR, emitir Factura Elec..."
       },
+      "steven-launch-compliance-and-trust-audit": {
+        "id": "steven-launch-compliance-and-trust-audit",
+        "symlink": false,
+        "symlink_target": null,
+        "sha256": "e61d60fefa12a0f9",
+        "description": "Auditoría pre-lanzamiento de 20 controles de exposición legal, privacidad, consentimiento, SDKs de terceros, eliminación de dark patterns, veracidad comercial, accesibilidad (alt, contraste, teclado), licencias de sto..."
+      },
       "steven-meta-omnichannel-identity": {
         "id": "steven-meta-omnichannel-identity",
         "symlink": false,
@@ -4794,6 +4989,13 @@
         "symlink_target": null,
         "sha256": "3dedbee051b4a06d",
         "description": "Gestor local multiplataforma y extractor selectivo sin dependencias npm para la galería oficial de Pictogrammers (MDI estándar '@mdi/svg', MDI Light '@mdi/light-svg' y Memory Icons '@pictogrammers/memory-svg'). Instal..."
+      },
+      "steven-product-psychology-and-paywall-ux": {
+        "id": "steven-product-psychology-and-paywall-ux",
+        "symlink": false,
+        "symlink_target": null,
+        "sha256": "a28098b495c624f3",
+        "description": "Arquitectura de psicología conductual aplicada a producto (20 principios verificados), diseño de paywalls y páginas de pricing de 0/10 a 10/10 (mensajería orientada a resultados, price anchoring y tabla comparativa, p..."
       },
       "steven-project-deploy": {
         "id": "steven-project-deploy",
@@ -4827,15 +5029,15 @@
         "id": "steven-ui-craft-anti-slop",
         "symlink": false,
         "symlink_target": null,
-        "sha256": "816e94f453c42f5f",
-        "description": "Auditoría y reconstrucción visual para eliminar clichés de \"AI slop\", calibrar microtipografía, color perceptual OKLCH, radios concéntricos, sombras ambientales, superficies no planas y tarjetas técnicas Neo-Brutalist..."
+        "sha256": "98c39156bc150e0f",
+        "description": "Auditoría y reconstrucción visual para eliminar clichés de \"AI slop\" (30 reglas anti-slop + 17 reglas de pulido pre-publicación), calibrar microtipografía (hanging-punctuation, slashed-zero, sin pesos <400 en texto pe..."
       },
       "steven-ui-motion-and-interaction-engineering": {
         "id": "steven-ui-motion-and-interaction-engineering",
         "symlink": false,
         "symlink_target": null,
-        "sha256": "561bfc0db24291b0",
-        "description": "Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney en interfaces, leyes psicológicas de UX y microinteracciones optimistas de 0ms. Actívalo cuando el usuario escriba \"/ste..."
+        "sha256": "a7de3532db48c01d",
+        "description": "Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney, leyes psicológicas de UX, microinteracciones optimistas de 0ms, catálogo de 36 microinteracciones nombradas de alto cra..."
       },
       "steven-waba-dualhook-connection": {
         "id": "steven-waba-dualhook-connection",
@@ -4997,6 +5199,13 @@
         "symlink_target": null,
         "sha256": "197e098eb3e9f760",
         "description": "Up-to-date Three.js r186 knowledge (WebGL & WebGPU/TSL) for 3D scenes, lighting, camera moves, animation, geometry, materials, shaders, textures, post-processing, asset loading/optimization, interaction, React Three F..."
+      },
+      "video_edit_transitions_and_pacing": {
+        "id": "video_edit_transitions_and_pacing",
+        "symlink": false,
+        "symlink_target": null,
+        "sha256": "b860c4a3a2839ae4",
+        "description": "Playbook universal multi-motor (HyperFrames GSAP, DaVinci Resolve Fusion, After Effects, Premiere Pro y FFmpeg) para dominar las 5 Transiciones Maestras (Barrido/Wipe, Masking/Portal, Shape Morphing, Glitch gratis con..."
       },
       "write-swift": {
         "id": "write-swift",
@@ -6036,19 +6245,37 @@
   "last_diff": {
     "first_run": false,
     "repo": {
-      "added": [],
+      "added": [
+        "motion-gra-cobalt-25d-node-explainer",
+        "motion-gra-editorial-map-creator-story",
+        "steven-launch-compliance-and-trust-audit",
+        "steven-product-psychology-and-paywall-ux",
+        "video_edit_transitions_and_pacing"
+      ],
       "removed": [],
-      "modified": []
+      "modified": [
+        "motion-gra-viral-talking-head-fx-pack",
+        "steven-ui-craft-anti-slop",
+        "steven-ui-motion-and-interaction-engineering"
+      ]
     },
     "global_skills": {
-      "added": [],
+      "added": [
+        "motion-gra-cobalt-25d-node-explainer",
+        "motion-gra-editorial-map-creator-story",
+        "steven-launch-compliance-and-trust-audit",
+        "steven-product-psychology-and-paywall-ux",
+        "video_edit_transitions_and_pacing"
+      ],
       "removed": [],
-      "modified": []
+      "modified": [
+        "motion-gra-viral-talking-head-fx-pack",
+        "steven-ui-craft-anti-slop",
+        "steven-ui-motion-and-interaction-engineering"
+      ]
     },
     "plugins": {
-      "added": [
-        "gmail"
-      ],
+      "added": [],
       "removed": [],
       "modified": []
     },

@@ -1,96 +1,104 @@
 ---
 name: steven-ui-craft-anti-slop
-description: >
-  Auditoría y reconstrucción visual para eliminar clichés de "AI slop", calibrar microtipografía,
-  color perceptual OKLCH, radios concéntricos, sombras ambientales, superficies no planas y tarjetas
-  técnicas Neo-Brutalistas. Actívalo cuando el usuario escriba "/steven-ui-craft-anti-slop", "/unslop",
-  "/pulir-ui", o pida limpiar diseño genérico de IA, mejorar contraste, tipografía, jerarquía visual o elegir texturas de fondo.
+description: >-
+  Auditoría y reconstrucción visual para eliminar clichés de "AI slop" (30 reglas anti-slop +
+  17 reglas de pulido pre-publicación), calibrar microtipografía (hanging-punctuation, slashed-zero,
+  sin pesos <400 en texto pequeño), color perceptual OKLCH, radios concéntricos, sombras ambientales
+  teñidas, gradientes suavizados (scrims), viewport estable 100svh, opacidad de grupo (isolation: isolate),
+  botones de una sola línea, superficies no planas y tarjetas técnicas Neo-Brutalistas. Actívalo cuando
+  el usuario escriba "/steven-ui-craft-anti-slop", "/unslop", "/pulir-ui", o pida limpiar diseño genérico
+  de IA, revisar detalles de polish antes de publicar, mejorar contraste, tipografía, jerarquía o fondos.
+  No usar para arquitectura de paywalls/psicología de conversión (usa steven-product-psychology-and-paywall-ux)
+  ni para cumplimiento legal/privacidad (usa steven-launch-compliance-and-trust-audit).
 ---
 
-# UI Craft & Anti-AI Slop
+# UI Craft, Anti-AI Slop & Pre-Publish Polish
 
-Elimina la estética genérica generada por IA (*badges* vacíos, gradientes púrpura, esferas 3D decorativas, texto deslavado y cajas rígidas) reemplazándola por geometría óptica exacta, color perceptual `OKLCH`, jerarquía intencional y materialidad con propósito.
+Elimina la estética genérica generada por IA (*badges* vacíos, colisión de affordance entre tags y botones, actividad ficticia parpadeante, numeración decorativa, grises mezclados y saltos de `100dvh`) reemplazándola por geometría óptica exacta, color perceptual `OKLCH`, jerarquía intencional y pulido de nivel estudio antes de publicar.
 
-## 1. Las 20 Reglas Anti-AI Slop (`DON'T` / `DO`)
+---
+
+## 1. Las 25 Reglas Anti-AI Slop (`DON'T` / `DO`)
 
 ### Copy, Tipografía y Clichés
 1. **Sin badges de relleno:** `DON'T` apilar pills `"✨ NEW · Now GA →"` sobre cada hero. `DO` entrar directo con el titular principal.
 2. **Sin etiquetas redundantes:** `DON'T` poner un eyebrow `"FAQ"` encima de *"Questions, answered."*. `DO` eliminar etiquetas que duplican al H2.
 3. **Sin cursivas aleatorias:** `DON'T` italiar una palabra suelta del titular por estética (`Small studio. *Wide-open* thinking.`). `DO` reservar cursiva para énfasis semántico real.
-4. **Monospace restringido:** `DON'T` redactar párrafos de producto en `monospace`. `DO` limitarlo a código, comandos CLI, hashes y métricas técnicas.
-5. **Titulares con resultado concreto:** `DON'T` usar eslóganes vacíos (*"Curiosity, meet clarity"*). `DO` enunciar el resultado observable (*"Cited answers from papers"*).
-6. **Contraste editorial legible:** `DON'T` usar gris pálido sobre blanco para párrafos o subtítulos. `DO` garantizar contraste WCAG AA `>= 4.5:1` (`>= 3:1` en display grande).
-7. **Cero huérfanas ni viudas (`text-wrap`):** `DON'T` dejar una palabra suelta en la última línea del H1 (`"...scales with / you"`). `DO` aplicar `text-wrap: balance` en títulos y `text-wrap: pretty` en párrafos.
+4. **Monospace restringido:** `DON'T` redactar párrafos de producto en `monospace`. `DO` limitarlo a código, comandos CLI, hashes y métricas técnicas (siempre con `slashed-zero`).
+5. **Titulares con resultado concreto (cero marketing genérico):** `DON'T` usar eslóganes intercambiables (*"Desbloquea todo tu potencial"*, *"Curiosity, meet clarity"*). `DO` enunciar el resultado observable (*"Cierra los gastos de cada obra"*, *"Cited answers from papers"*).
+6. **Contraste editorial legible + cero pesos finos pequeños:** `DON'T` usar gris pálido ni `font-weight: 100–300` en textos `<= 16px` (los trazos finos desaparecen). `DO` garantizar contraste WCAG AA `>= 4.5:1` (`>= 3:1` en display) y `font-weight >= 400` en cuerpo/microcopia.
+7. **Cero huérfanas ni viudas (`text-wrap`):** `DON'T` dejar una palabra suelta en la última línea del H1. `DO` aplicar `text-wrap: balance` en títulos y `text-wrap: pretty` en párrafos.
 
-### Jerarquía, Layout y Sistema de Diseño
-8. **Coherencia de Design System:** `DON'T` mezclar botones de gradiente púrpura IA (`✨`) con controles neutros. `DO` gobernar superficies y acentos desde tokens semánticos del sistema.
-9. **Producto real > decoración 3D:** `DON'T` insertar orbes, mallas o cristales 3D abstractos en el hero. `DO` mostrar el producto real respondiendo con datos reales.
-10. **Jerarquía asimétrica de features:** `DON'T` repetir grids idénticos de 3 columnas iguales. `DO` escalar la capacidad principal (`2×` ancho o alto) sobre las secundarias.
-11. **Agrupar con aire, no con líneas:** `DON'T` encerrar cada ítem o feature en bordes de caja redundantes. `DO` agrupar por proximidad espacial y `gap` limpio.
-12. **Un solo CTA primario por vista:** `DON'T` pintar todas las tarjetas de pricing con botones sólidos iguales. `DO` resaltar únicamente el plan recomendado y dejar los demás en `outline`.
-13. **Color de acento intencional:** `DON'T` dejar el 100% de la interfaz en blanco/negro neutro sin foco visual. `DO` aplicar el color de acento al CTA principal (`Save changes`).
-14. **Iconografía uniforme:** `DON'T` usar emojis 3D dispares como iconos de UI. `DO` usar iconos vectoriales lineales del mismo set y grosor de trazo (`stroke-width` y `viewBox="0 0 24 24"`). *(Complementar con `steven-pictogrammers-icon-lib` `--style outline` y tokens `--primary`/`--secondary`/`--tertiary` de `steven-whitelabel-theming-banners`)*.
-15. **Cero halos neón:** `DON'T` rodear cards destacadas con glows rosa o violeta difusos. `DO` diferenciar mediante borde limpio o elevación ambiental calibrada y badge sobrio.
+### Affordance, Jerarquía y Señales Delatoras de IA
+8. **Cero colisión de affordance (Redondeado repetido):** `DON'T` estilizar etiquetas estáticas (`"100% vegetal"`) con la misma forma pill, borde y tamaño que botones clicables (`"Añadir"`). `DO` diferenciar claramente controles accionables vs metadatos estáticos. *Prueba rápida:* muestra la pantalla a alguien y pídele señalar qué se puede pulsar.
+9. **Sin franjas ni bordes de color decorativos:** `DON'T` añadir líneas superiores o izquierdas de colores arbitrarios en cada card sin significado. `DO` reservar el color en bordes exclusivamente para estados semánticos reales o categorías de datos.
+10. **Cero glassmorphism ilegible sobre fotos:** `DON'T` apilar paneles traslúcidos (`backdrop-blur`) sobre fotografías variables/claras donde el texto pierde contraste. `DO` usar superficies sólidas calibradas o degradados protectores suavizados (*eased scrims*) detrás del texto.
+11. **Sin numeración decorativa (`01 / 02 / 03`):** `DON'T` numerar características paralelas como si fueran pasos obligatorios. `DO` numerar únicamente secuencias cronológicas reales.
+12. **Sin cifras gigantes sin contexto:** `DON'T` pintar bloques vanidosos (`98%`, `12k+`, `3.5×`, `40+`) con etiquetas ilegibles o sin fuente. `DO` mostrar cifras verificables con su unidad y contexto al mismo nivel de legibilidad.
+13. **Cero actividad ficticia ("Live Theater"):** `DON'T` colocar puntos verdes parpadeantes (`"Live · 0 running jobs"`) que simulan actividad cuando no hay proceso real; hacen que el usuario espere. `DO` animar indicadores únicamente cuando existe trabajo activo real.
+14. **Sin flechas repetidas (`→`) por todas partes:** `DON'T` añadir `→` a cada botón, enlace y tarjeta. `DO` usar flechas solo cuando aclaran dirección o navegación externa/progresiva.
+15. **Sin fundidos repetidos en scroll:** `DON'T` ocultar cada sección tras `fade-in` en scroll obligando al usuario a esperar para leer. `DO` renderizar el contenido principal de inmediato y reservar animación para transiciones con causa.
+16. **Producto real > decoración 3D:** `DON'T` insertar orbes, mallas o cristales 3D abstractos en el hero. `DO` mostrar la interfaz real con datos creíbles (ej. tarjeta `"Gastos de la obra · 428,60 €"`).
+17. **Jerarquía asimétrica y aire sin cajas:** `DON'T` repetir 3 columnas idénticas encerradas en bordes redundantes ni poner íconos genéricos en cajas cuadradas sobre cada card. `DO` escalar la capacidad principal (`2×`), agrupar por espacio y usar íconos uniformes solo donde refuerzan acción (`steven-pictogrammers-icon-lib`).
+18. **Un solo CTA primario + color semántico calibrado al sistema:** `DON'T` pintar todas las tarjetas de pricing con botones sólidos iguales ni inyectar rojos/verdes chillones fuera de paleta. `DO` resaltar 1 CTA primario por vista y adaptar luminosidad/croma de verdes/rojos a la superficie del design system.
+19. **Urgencia en palabras + icono, nunca solo rojo:** `DON'T` depender únicamente del color rojo (`"Due Aug 9"` en rojo) para errores o vencimientos (inaccesible para daltonismo). `DO` expresar urgencia explícita en texto e ícono (`"⚠ Past due"` + CTA `"Pay now"`).
+20. **Cero halos neón:** `DON'T` rodear cards con glows rosa/violeta difusos. `DO` separar por pasos de superficie, hairlines o sombras ambientales teñidas.
 
 ### Precisión Óptica y Estados de Interfaz
-16. **Radios concéntricos matemáticos:** `DO` calcular esquinas anidadas con `inner_radius = max(0px, outer_radius - padding)` para mantener grosor visual constante en las curvas.
-17. **Alineación óptica > geométrica:** `DON'T` centrar un triángulo `▶` por su caja rectangular. `DO` compensar su centro de masa desplazando `+1.5px` a `+2px` hacia la derecha (`translateX(2px)`).
-18. **Cifras tabulares (`tabular-nums`):** `DO` aplicar `font-variant-numeric: tabular-nums` en contadores, tablas financieras, relojes y precios dinámicos.
-19. **Estados estructurales de carga y vacío:** `DON'T` mostrar tablas en blanco durante carga ni vistas vacías rotas. `DO` renderizar *skeleton screens* con altura fija y *empty states* con icono + CTA claro.
-20. **Feedback táctil y confirmación:** `DO` responder al clic con compresión rápida (`scale(0.96)–scale(0.97)`) y transición explícita de estado (`"ADD TO CART"` -> `"ADDED ✓"`).
+21. **Radios concéntricos matemáticos:** `DO` calcular esquinas anidadas con `--inner-r: max(0px, calc(var(--outer-r) - var(--pad)))`.
+22. **Alineación óptica > geométrica:** `DO` compensar triángulos `▶` (`translateX(2px)`), colgar comillas iniciales fuera del margen (`hanging-punctuation`) y sangrar el highlight de filas activas hacia afuera con margen negativo para que el texto de todas las filas comparta un único eje vertical.
+23. **Cifras tabulares y ceros tachados:** `DO` aplicar `font-variant-numeric: tabular-nums` en métricas/precios y `font-variant-numeric: slashed-zero` en códigos de acceso, API keys y bloques de código (`0` vs `O`).
+24. **Estados estructurales de carga y vacío:** `DO` usar *skeleton screens* de altura fija (`CLS < 0.05`) y *empty states* accionables.
+25. **Feedback táctil y confirmación:** `DO` comprimir al clic (`scale(0.96–0.97)`) y confirmar estado (`"ADD TO CART" → "ADDED ✓"`).
 
 ---
 
-## 2. Tokens Exactos de Microtipografía, Color y Ergonomía
+## 2. Los 17 Detalles de Pulido Pre-Publicación (Resumen Cuantitativo)
 
-| Eje | Regla / Fórmula Exacta | Aplicación Obligatoria |
-|---|---|---|
-| **Line Length (Measure)** | `max-width: 60ch`–`65ch` (`45ch–75ch` máx.) | Todo bloque de lectura continua o descripción |
-| **Leading (Interlineado)** | `1.1–1.2` en H1–H3 · `1.5–1.6` en cuerpo | Ajustar por densidad; títulos compactos, cuerpo aireado |
-| **Kerning & Tracking** | Display grande: `-0.02em` a `-0.03em`; **Tracking positivo `+0.05em` a `+0.15em` solo en ALL-CAPS** | Nunca abrir tracking en minúsculas o cursivas |
-| **x-height** | Priorizar sans con `x-height` media/alta (`Inter`, `Plus Jakarta Sans`, `Geist`) en `11–14px` | Mejora legibilidad en badges, tablas y UI móvil |
-| **Color Perceptual (`OKLCH`)** | `oklch(L C H)` mantiene luminosidad `L` constante al rotar `H` (`±20deg`) | Evita que un hover amarillo/cian brille distinto a un azul |
-| **Tinted Neutrals** | Inyectar croma sutil `C = 0.008–0.02` del tono base en grises/fondos | Nunca `#000000` ni `#FFFFFF` puro estéril |
-| **Radios Concéntricos** | `--inner-r: max(0px, calc(var(--outer-r) - var(--pad)))` | Ej. Card `32px`, padding `8px` -> botón/input `24px` |
-| **Touch Target & Safe Area** | Mínimo `44×44px` (`48×48px` CTA móvil) + `env(safe-area-inset-bottom)` | Botones táctiles y barras fijas bajo muesca/barra iOS |
-| **CLS & Afforance** | `CLS < 0.05`; controles interactivos distinguibles sin depender de `:hover` | Reservar alto de imágenes (`aspect-ratio`) y skeletons |
+Recetas CSS/Tailwind copiables y tablas *Antes/Después* completas en **[`./references/pre-launch-ui-polish-checklist.md`](./references/pre-launch-ui-polish-checklist.md)**.
 
----
-
-## 3. Componentes Duros y Patrones de Densidad
-
-- **Combobox (`> 8–10` ítems):** Sustituir `<select>` largos o radios interminables por un combobox con búsqueda instantánea y navegación por teclado (`↑/↓/Enter`).
-- **Progressive Disclosure:** Mantener visibles únicamente los campos primarios; mover opciones avanzadas (*filtros extra, webhooks, tokens*) detrás de un disclosure o acordeón explícito.
-- **Sombras Ambientales Teñidas (Environment-Tinted Shadows):** Derivar el color `rgba`/`oklch` de las sombras multi-capa desde el color del fondo o cielo adyacente (ej. tarjetas sobre fondo azul cielo usan sombra azulada fría suave en capas `4px`, `12px`, `28px`, nunca gris sucio al 25%).
-- **Tarjetas Técnicas Neo-Brutalistas (Comparativas / Código / Benchmarks):** Cuando la pieza sea educativa, de documentación o ingeniería técnica, el contraste deliberado reemplaza al minimalismo suave:
-  - Contorno sólido `2px solid currentColor` y sombra dura con trama *halftone* desplazada (`+6px, +6px`).
-  - Pares de tarjetas comparativas (`MÍNIMO` vs `EXTRAS`, `BEFORE` vs `AFTER`) para mostrar código mínimo viable frente a opciones de producción.
-  - Barras comparativas de ancho proporcional con relleno rayado a `45°` (`repeating-linear-gradient(45deg, ...)`) y badge numérico de relación (`÷ 3`, `−72%`, `3.4×`).
+| # | Regla de Pulido | Valor / Regla Exacta | Problema que Elimina |
+|---:|---|---|---|
+| 1 | **Menos líneas de alineación** | Reducir bordes izquierdos a `1–2` ejes verticales por bloque | Caos visual por bordes escalonados sueltos |
+| 2 | **Meta tags + Preview Image** | `<title>`, `og:title`, `og:description`, `og:image` `1200×630` reales | Compartir `"Create Next App"` en chats/Google |
+| 3 | **Movimiento `>= 24 fps` (meta `60fps`)** | Animar solo `transform`/`opacity`/`clip-path` en GPU | Animaciones cortadas a `10–15 fps` |
+| 4 | **Grises del mismo matiz (hue)** | Toda la escala neutra comparte el mismo ángulo `H` en `OKLCH` (`C = 0.008–0.02`) | Mezcla amateur de gris frío + gris cálido |
+| 5 | **Botones en 1 sola línea** | `whitespace-nowrap` + copy corto (`1–3` palabras) | Botones rotos en 2 líneas en móviles `<= 390px` |
+| 6 | **Gradientes suavizados (Eased Scrims)** | Curva multi-stop (5–7 paradas easing) en vez de `linear-gradient` de 2 paradas | Línea dura artificial donde termina el fade |
+| 7 | **Ceros tachados en código/IDs** | `font-variant-numeric: slashed-zero` (o `font-feature-settings: "zero" 1`) | Confusión entre `0` y `O` en códigos |
+| 8 | **Opacidad en grupo al superponer** | `opacity` en el contenedor padre con `isolation: isolate` | Costuras visibles al atenuar avatares apilados |
+| 9 | **Highlights sobresalientes (Bleed)** | Fila activa con `-mx-3 px-3` (sangrado horizontal) | Texto de la fila activa desplazado hacia adentro |
+| 10 | **Semánticos afinados a la paleta** | Ajustar `L`/`C` de verde/rojo al fondo sin perder significado | Alertas chillonas desconectadas del design system |
+| 11 | **Preservar `:focus-visible`** | Nunca `outline: none` sin reemplazo de contraste `>= 3:1` | Usuarios de teclado pierden su ubicación |
+| 12 | **Cero scroll horizontal** | `overflow-x: clip` + `overflow-wrap: anywhere` en URLs/tablas | La página baila lateralmente en móvil |
+| 13 | **Sin texto pequeño fino** | Peso mínimo `400` en `<= 16px` (`>= 500` sobre fondo oscuro) | Trazos `Thin/Light` que desaparecen al renderizar |
+| 14 | **Urgencia en palabras + ícono** | `"⚠ Past due"` + botón `"Pay now"` (no solo texto rojo) | Inaccesible para usuarios con daltonismo |
+| 15 | **Pantallas completas en `svh`** | `min-height: 100svh` en heroes móviles (no `100dvh`/`100vh`) | Saltos bruscos cuando se oculta la barra URL móvil |
+| 16 | **Sombras teñidas sobre color** | Sombra derivada del hue del fondo (`oklch(0.35 0.14 H / 0.35)`) | Sombras grises sucias sobre tarjetas/fondos de color |
+| 17 | **Comillas colgantes** | `hanging-punctuation: first last` + `text-indent: -0.45em` fallback | Margen izquierdo roto por la comilla `“` en citas |
 
 ---
 
-## 4. Selección Rápida de Superficies (No Planas)
+## 3. Tokens de Microtipografía, Componentes y Superficies
 
-Nunca dejar el fondo en un `#FFFFFF` o `#0F172A` plano sin intención si la sección soporta atmósfera. Consulta **[`./references/surfaces-and-backgrounds-catalog.md`](./references/surfaces-and-backgrounds-catalog.md)** para ver las **22 fórmulas CSS/SVG completas**, pero usa esta guía de enrutamiento inicial:
-
-| Vertical / Producto | Superficies Recomendadas | Regla Crítica de Legibilidad |
-|---|---|---|
-| **DevTools / Observabilidad / CLI** | `Speckled graphite`, `Square-dot grids`, `Blueprint grids`, `ASCII & pixels` | Opacidad de trama `0.03–0.12`, texto sobre contenedor opaco si es denso |
-| **Fintech / Editorial / Docs / Notas** | `Paper`, `Grainy gradients`, `Contour lines`, `Stippled gradients` | Neutros cálidos (`C <= 0.015`), `max-width: 65ch`, contraste `>= 4.5:1` |
-| **Diseño / Video / Audio / Hardware** | `Fluted glass`, `Halftone`, `Lens distortion`, `Iridescent shapes`, `Thermal` | Aislar texto encima en tarjeta con `backdrop-filter` o fondo sólido |
-| **Viajes / Clima / Bienestar / Bio** | `Cloud sky`, `Water ripples`, `Single-hue landscapes`, `Felt`, `Impressionist` | Degradado protector detrás del titular y sombra ambiental del mismo tono |
+- **Measure (ancho de lectura):** `max-width: 60ch–65ch` (`45ch–75ch` máx.).
+- **Leading:** `1.1–1.2` en H1–H3 · `1.5–1.6` en cuerpo.
+- **Tracking:** `-0.02em` a `-0.03em` en display grande · `+0.05em` a `+0.15em` **solo** en ALL-CAPS (nunca abrir tracking en minúsculas).
+- **Touch targets & Safe Areas:** mínimo `44×44px` (`48×48px` CTA móvil) + `env(safe-area-inset-bottom)`.
+- **Densidad inteligente:** `<Combobox>` buscable cuando hay `> 8–10` ítems; *Progressive Disclosure* para controles avanzados; tarjetas técnicas Neo-Brutalistas (`2px solid`, sombra halftone `+6px +6px`, pares `MÍNIMO` vs `EXTRAS`) para documentación/benchmarks.
+- **Superficies No Planas (22 fórmulas CSS/SVG):** consulta **[`./references/surfaces-and-backgrounds-catalog.md`](./references/surfaces-and-backgrounds-catalog.md)** (DevTools: *Speckled graphite / Blueprint*; Fintech/Docs: *Paper / Grainy gradients*; Diseño/Media: *Fluted glass / Halftone*; Viajes/Clima: *Cloud sky / Single-hue*).
 
 ---
 
-## 5. Checklist de Auditoría Pre-Entrega
+## 4. Checklist de Auditoría Pre-Entrega (15 Controles)
 
-1. [ ] ¿Se eliminaron los pills de relleno, eyebrows duplicados, cursivas decorativas y orbes 3D sin función?
-2. [ ] ¿El `monospace` aparece únicamente en código, CLI, hashes o cifras técnicas?
-3. [ ] ¿Los títulos usan `text-wrap: balance`, `leading 1.1–1.2` y no dejan palabras huérfanas?
-4. [ ] ¿Los números dinámicos/precios declaran `font-variant-numeric: tabular-nums`?
-5. [ ] ¿Se respeta `inner_radius = outer_radius - padding` en cards anidadas e inputs?
-6. [ ] ¿Todos los triángulos/iconos asimétricos (`▶`) están centrados ópticamente (`+1.5px–2px`)?
-7. [ ] ¿Los targets móviles miden al menos `44×44px` y respetan `env(safe-area-inset-bottom)`?
-8. [ ] ¿Solo hay un CTA primario sólido por vista o tabla de precios, con contraste WCAG AA `>= 4.5:1`?
-9. [ ] ¿Los grises y sombras incorporan croma del entorno (`C = 0.008–0.02` en `OKLCH`) y nunca glows neón?
-10. [ ] ¿Existen *skeleton screens* de altura fija (`CLS < 0.05`), *empty states* accionables y `<Combobox>` para listas largas?
+1. [ ] **Affordance:** ¿Se distinguen de inmediato los botones clicables de las etiquetas/pills estáticas?
+2. [ ] **Alineación & Comillas:** ¿Cada bloque usa `<= 2` ejes verticales, las filas activas sangran hacia afuera (`-mx-3 px-3`) y las comillas cuelgan del borde?
+3. [ ] **Anti-Slop Copy & Visual:** ¿Cero pills de relleno, cero actividad falsa parpadeante, cero numeración decorativa, cero flechas repetidas y cero marketing genérico?
+4. [ ] **Tipografía Técnica:** ¿`text-wrap: balance` en H1, `font-weight >= 400` en texto pequeño, `tabular-nums` en cifras y `slashed-zero` en códigos?
+5. [ ] **Botones & Overflow Móvil:** ¿Todos los botones caben en 1 línea (`whitespace-nowrap`), nada hace scroll horizontal (`overflow-wrap: anywhere`) y los heroes usan `100svh`?
+6. [ ] **Color & Sombras:** ¿Todos los neutros comparten 1 mismo hue `OKLCH` y las sombras sobre color están teñidas del entorno (nunca gris sucio)?
+7. [ ] **Gradientes & Opacidad:** ¿Los fades sobre imágenes usan scrims multi-stop suavizados y los avatares/capas superpuestas se atenúan como grupo (`isolation: isolate`)?
+8. [ ] **Accesibilidad Real:** ¿Se conserva `:focus-visible`, la urgencia usa palabras + icono (no solo rojo) y el contraste cumple WCAG AA `>= 4.5:1`?
+9. [ ] **Radios & Óptica:** ¿Se cumple `inner_radius = outer_radius - padding` y los íconos asimétricos (`▶`) están centrados ópticamente?
+10. [ ] **Meta Tags & Velocidad:** ¿Existen `<title>`/`og:image` reales (nunca `"Create Next App"`), skeletons de altura fija (`CLS < 0.05`) y animaciones `>= 24–60 fps`?

@@ -157,12 +157,12 @@ run_interactive() {
 
   echo ""
   echo "¿Qué paquetes quieres instalar? (puedes elegir varios separados por coma, ej: 1,2):"
-  echo "  1) Diseño UI/UX & Frontend            (ui-ux-and-design: 8 skills)"
-  echo "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 48 skills)"
-  echo "  3) CRM Omnicanal, SaaS & Cloud        (crm-and-saas + cloud-deploy-and-security: 11 skills)"
+  echo "  1) Diseño UI/UX & Frontend            (ui-ux-and-design: 9 skills)"
+  echo "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 51 skills)"
+  echo "  3) CRM Omnicanal, SaaS & Cloud        (crm-and-saas + cloud-deploy-and-security: 12 skills)"
   echo "  4) Fotografía & Color en Affinity MCP (affinity-photo: 14 skills)"
   echo "  5) Herramientas, Meta-Skills & ADB    (tools: 4 skills)"
-  echo "  6) Todo el ecosistema completo        (todas las 8 categorías: 85 skills)"
+  echo "  6) Todo el ecosistema completo        (todas las 8 categorías: 90 skills)"
   echo ""
   read -r -p "Selección [6]: " choices
   choices="${choices:-6}"

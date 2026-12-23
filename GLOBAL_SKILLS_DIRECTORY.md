@@ -1,7 +1,7 @@
 # 🌐 Directorio Global Completo de Skills y Plugins
 
-> **Generado automáticamente:** `2026-12-23T14:20:54-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
-> Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`85`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`21` plugins / `120` skills / `12` subagentes), skills built-in (`20`) y skills locales privadas (`1`).
+> **Generado automáticamente:** `2026-12-23T14:50:07-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
+> Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`90`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`21` plugins / `120` skills / `12` subagentes), skills built-in (`20`) y skills locales privadas (`1`).
 
 ---
 
@@ -9,8 +9,8 @@
 
 | Capa / Origen | Cantidad | Ruta / Instalación | ¿Se comparte en pack? |
 | :--- | ---: | :--- | :--- |
-| **1. Mis Skills Propias (`AI Skills/skills/`)** | **85** | 8 categorías en `stvn_created_skills` | Sí (núcleo del repo) |
-| **2. Globales en esta compu (`~/.gemini/config/skills/`)** | **175** (+55 `gstack`) | Instancia global Antigravity | Propias + Packs externos |
+| **1. Mis Skills Propias (`AI Skills/skills/`)** | **90** | 8 categorías en `stvn_created_skills` | Sí (núcleo del repo) |
+| **2. Globales en esta compu (`~/.gemini/config/skills/`)** | **180** (+55 `gstack`) | Instancia global Antigravity | Propias + Packs externos |
 | **3. Plugins de Antigravity (`~/.gemini/config/plugins/`)** | **21 plugins** (120 skills, 12 agentes) | Marketplace / GitHub (ej. EGM, Affinity) | Guía + comandos en `EXTERNAL_ECOSYSTEM.md` |
 | **4. Built-in Antigravity** | **20** | `~/.gemini/antigravity/builtin/skills/` | Nativas del IDE (no requiere instalar) |
 | **5. Privadas Locales** | **1** | Solo máquina local | **NO** (datos personales) |
@@ -30,17 +30,18 @@
 | `steven-rbac-invitations-licensing` | `PASS` | references/ (2) | Sistema universal de Roles Dinámicos RBAC (3 planos: Platform Developer, Client Owner/Admin y Custom Roles), Invitaciones corporativas por correo electrónico con subdominio propio/agencia y Panel /developer de Licenci... |
 | `steven-waba-dualhook-connection` | `WARN` | references/ (15), scripts/ (8), resources/ (11) | Arquitectura maestra universal v5.6 (autocontenida y lista para venta/expansión multi-cliente), guía ejecutable paso a paso desde Paso Cero con Wizard Interactivo de 5 Rondas (Ronda 0 + Rondas 1..4) y provisioner CLI... |
 
-### `cloud-deploy-and-security/` — Código & Infra: Firebase, Deploy, OAuth, SEO & Performance (5)
+### `cloud-deploy-and-security/` — Código & Infra: Firebase, Deploy, OAuth, SEO & Performance (6)
 
 | Skill | Estado Audit | Recursos | Propósito |
 | :--- | :---: | :--- | :--- |
 | `steven-firebase-client-bootstrap` | `PASS` | references/ (1), scripts/ (1) | Provisionador automatizado de proyectos Google Cloud + Firebase + Control Plane OIDC + App Hosting para arquitecturas multi-cliente de 1 solo código base (ramas demo y main). Configura el Control Plane (WIF OIDC, CRM_... |
+| `steven-launch-compliance-and-trust-audit` | `PASS` | references/ (1), scripts/ (1) | Auditoría pre-lanzamiento de 20 controles de exposición legal, privacidad, consentimiento, SDKs de terceros, eliminación de dark patterns, veracidad comercial, accesibilidad (alt, contraste, teclado), licencias de sto... |
 | `steven-oauth-verifier` | `PASS` | Solo `SKILL.md` | Protocolo universal de ingeniería para conexión, verificación de dominios, auditoría y blindaje de OAuth 2.0 en aplicaciones web sobre Google Cloud y Firebase (App Hosting o Classic Hosting). Cubre el ciclo de vida co... |
 | `steven-project-deploy` | `PASS` | Solo `SKILL.md` | Protocolo universal de despliegue y control de versiones a producción para aplicaciones web (Next.js, Vite, React, Angular) sobre Firebase (App Hosting o Classic Hosting) con Version Gate reactivo. Detecta automáticam... |
 | `steven-seo-seguridad-web` | `PASS` | Solo `SKILL.md` | Estándar maestro universal y agnóstico para Auditar, Construir desde Cero, Sanitizar y Posicionar cualquier proyecto web moderno (Next.js, React, Vite, Angular, Firebase) en Motores de Búsqueda (Google/Bing), Motores... |
 | `steven-web-performance-http-compression` | `PASS` | references/ (1) | Ingeniería de compresión HTTP y transferencia web (Brotli, Gzip, Zstd): handshake Accept-Encoding / Content-Encoding / Vary, prevención de net::ERR_CONTENT_DECODING_FAILED, trampa MIME de Nginx, pre-compresión estátic... |
 
-### `ui-ux-and-design/` — Diseño UI/UX & Frontend (8)
+### `ui-ux-and-design/` — Diseño UI/UX & Frontend (9)
 
 | Skill | Estado Audit | Recursos | Propósito |
 | :--- | :---: | :--- | :--- |
@@ -49,8 +50,9 @@
 | `steven-agentic-ai-interface-ux` | `PASS` | references/ (3) | Arquitectura full-stack UX y de ingeniería para agentes de chat IA rápidos, confiables y verificables: fast-paths Pre-LLM en 0ms, calibración adaptativa de ThinkingLevel/tokens, estrategia 0-Tool First Turn, normaliza... |
 | `steven-auth-and-password-ux` | `PASS` | references/ (1) | Diseño e ingeniería UX de flujos de autenticación, login y creación de contraseñas sin fricción: jerarquía 1 CTA, eliminación de Confirm Password, estrategia Reward Early / Punish Late, chunking, medidor SVG perimetra... |
 | `steven-pictogrammers-icon-lib` | `PASS` | references/ (2), scripts/ (1) | Gestor local multiplataforma y extractor selectivo sin dependencias npm para la galería oficial de Pictogrammers (MDI estándar '@mdi/svg', MDI Light '@mdi/light-svg' y Memory Icons '@pictogrammers/memory-svg'). Instal... |
-| `steven-ui-craft-anti-slop` | `PASS` | references/ (1) | Auditoría y reconstrucción visual para eliminar clichés de "AI slop", calibrar microtipografía, color perceptual OKLCH, radios concéntricos, sombras ambientales, superficies no planas y tarjetas técnicas Neo-Brutalist... |
-| `steven-ui-motion-and-interaction-engineering` | `PASS` | references/ (1) | Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney en interfaces, leyes psicológicas de UX y microinteracciones optimistas de 0ms. Actívalo cuando el usuario escriba "/ste... |
+| `steven-product-psychology-and-paywall-ux` | `PASS` | references/ (2) | Arquitectura de psicología conductual aplicada a producto (20 principios verificados), diseño de paywalls y páginas de pricing de 0/10 a 10/10 (mensajería orientada a resultados, price anchoring y tabla comparativa, p... |
+| `steven-ui-craft-anti-slop` | `PASS` | references/ (2) | Auditoría y reconstrucción visual para eliminar clichés de "AI slop" (30 reglas anti-slop + 17 reglas de pulido pre-publicación), calibrar microtipografía (hanging-punctuation, slashed-zero, sin pesos <400 en texto pe... |
+| `steven-ui-motion-and-interaction-engineering` | `PASS` | references/ (3) | Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney, leyes psicológicas de UX, microinteracciones optimistas de 0ms, catálogo de 36 microinteracciones nombradas de alto cra... |
 | `steven-whitelabel-theming-banners` | `PASS` | references/ (2) | Sistema universal de Personalización Visual en Vivo desde el Frontend (8 paletas WCAG AA/AAA con colores primary, secondary y tertiary + Zero-FOUC), Librería de Íconos Anti-IA (@phosphor-icons/react Duotone con adapta... |
 
 ### `tools/` — Herramientas, CLI, Dispositivos & Meta-Skills (4)
@@ -97,7 +99,7 @@
 | `style-sampling` | `PASS` | references/ (1) | Make a new episode in a proven video style - Collage Explainer, Finance Explainer, Animated Science Explainer, 3D Brand Explainer, 3D True Crime - on the person's topic. Use for "an episode of", "in the style of", "sa... |
 | `talking-head-recut` | `WARN` | references/ (18), assets/ (7) | Package an existing talking-head / interview / podcast video with timed, designed GRAPHIC OVERLAY cards — kinetic titles, lower-thirds, data callouts, quotes, side panels, picture-in-picture — synced to the transcript... |
 
-### `video-editing/` — Edición de Video Local, Forense, Shorts, SFX & 3D (9)
+### `video-editing/` — Edición de Video Local, Forense, Shorts, SFX & 3D (10)
 
 | Skill | Estado Audit | Recursos | Propósito |
 | :--- | :---: | :--- | :--- |
@@ -110,19 +112,22 @@
 | `video_edit_sfx` | `PASS` | scripts/ (2), sfx/ (110) | Add a measured sound pass to a motion-graphics video made with Claude Code (HyperFrames, Remotion, GSAP, Claude Motion or the motion-broll skill). Builds a cue list, checks the music's beat grid against the kick drums... |
 | `video_edit_sound_effects` | `PASS` | references/ (3), scripts/ (3) | Skill universal y portable (Antigravity, Claude Code, Codex, Cursor y cualquier agente IA) para ingeniería de sonido profesional y diseño de efectos de sonido (SFX) en videos, motion graphics, reels, promos, explainer... |
 | `video_edit_threejs` | `PASS` | references/ (13) | Up-to-date Three.js r186 knowledge (WebGL & WebGPU/TSL) for 3D scenes, lighting, camera moves, animation, geometry, materials, shaders, textures, post-processing, asset loading/optimization, interaction, React Three F... |
+| `video_edit_transitions_and_pacing` | `PASS` | references/ (2), scripts/ (1), assets/ (5) | Playbook universal multi-motor (HyperFrames GSAP, DaVinci Resolve Fusion, After Effects, Premiere Pro y FFmpeg) para dominar las 5 Transiciones Maestras (Barrido/Wipe, Masking/Portal, Shape Morphing, Glitch gratis con... |
 
-### `motion-graphics-styles/` — Estilos Visuales de Motion Graphics (/motion-gra-*) (9)
+### `motion-graphics-styles/` — Estilos Visuales de Motion Graphics (/motion-gra-*) (11)
 
 | Skill | Estado Audit | Recursos | Propósito |
 | :--- | :---: | :--- | :--- |
 | `motion-gra-3d-light-ribbon-glass-roto` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Aplica el estilo visual de "Lujo Editorial: Cinta de Luz 3D Envolvente, Anillos Orbitales y UI Glassmórfica con Rotoscopia" (3D light ribbon, orbital rings, glassmorphism UI, Z-depth rotoscopy) para videos verticales... |
 | `motion-gra-b2b-stage-metrics-radar` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Estilo visual y sistema de motion graphics para videos verticales 9:16 de Talking-Head B2B en paleta negro-ámbar dorado ("Talking-Head B2B Dark-Ámbar: Escenario 2.5D, Tarjeta SaaS de Ingresos y Radar de Leads"). Produ... |
+| `motion-gra-cobalt-25d-node-explainer` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Aplica el estilo visual "Explicador 2.5D Azul Cobalto Atmosférico: Árbol de Nodos Luminosos, Tipografía Tras Cabeza, HUD de Escala Continua y Pantallas Flotantes 2.5D" para videos 16:9 (1920x1080) y 9:16 (1080x1920) @... |
 | `motion-gra-corporate-event-rotoscope` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Aplica el estilo visual de "Corporativo y Eventos con Rotoscopia de Fondo, Paneles Azules y Light Leaks" para videos verticales 9:16 de presentadores, anuncios institucionales, ferias, universidades y cumbres. Produce... |
 | `motion-gra-direct-response-phone-ad` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Reproduce el estilo visual de "Anuncio Direct-Response sobre B-Roll: Titulares 3D, Cronómetro HUD y Flujos de iPhone 2.5D" (direct-response vertical video ad, 9:16 1080x1920 @ 30fps) sobre metraje real de obra o servi... |
+| `motion-gra-editorial-map-creator-story` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Aplica el estilo visual "Storytelling Editorial: Mapa Vintage, Tipografía Dual Serif-Ámbar Luminosa y Carpeta macOS Finder" para reels verticales (9:16, 1080x1920 @ 30fps) de creadores, re-introducciones, documentales... |
 | `motion-gra-editorial-print-newspaper` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Diseño y dirección de motion graphics en estilo Editorial Impreso, Periódico Halftone, Guion de Cine y Collage Táctil (editorial print, halftone broadsheet newspaper, film intertitle, screenplay highlight, 3D layer ex... |
 | `motion-gra-infinite-canvas-camera` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Estilo de motion graphics en Gran Lienzo Infinito sin cortes (Infinite Canvas / Spatial Camera Rig 2D y 2.5D) donde todas las tarjetas, métricas, diagramas, títulos y rutas vectoriales viven en un único universo conti... |
 | `motion-gra-saas-ui-morph-dashboard` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Estilo comercial SaaS de alto impacto en verde esmeralda neón y modo claro con morphs continuos de interfaz (badge numérico a hero, Z-squeeze a píldora tipográfica), blur-reveal cinético, cascadas de notificaciones gl... |
-| `motion-gra-viral-talking-head-fx-pack` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Aplica el estilo visual final del "Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape & VFX" para videos verticales (9:16) de alto ritmo y retención en HyperFrames + HeyGen. Actívalo con "/mot... |
+| `motion-gra-viral-talking-head-fx-pack` | `PASS` | references/ (2), assets/ (13), examples/ (3) | Aplica el estilo visual final del "Pack Viral Talking-Head: Paper Cutout Stop-Motion, Revista, Polaroid Escape, Claude 20 FX & VFX" para videos verticales (9:16) y cuadrados (1:1) de alto ritmo y retención en HyperFra... |
 | `motion-gra-xray-glow-25d-creator` | `PASS` | references/ (1), assets/ (8), examples/ (3) | Aplica la estética visual final "Creador Dark-Neón: Rayos X, Texto Curvo tras Cabeza, Bloom Neón y UI 2.5D" para videos verticales y reels de alta retención en HyperFrames + HeyGen (con equivalencias para DaVinci Reso... |
 
 ### `affinity-photo/` — Fotografía, Color e Iluminación (Affinity MCP) (14)

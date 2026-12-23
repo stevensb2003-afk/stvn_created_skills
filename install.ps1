@@ -90,12 +90,12 @@ if ($Interactive) {
 
     Write-Host ""
     Write-Host "¿Qué paquetes quieres instalar? (separados por coma, ej: 1,2):"
-    Write-Host "  1) Diseño UI/UX & Frontend            (ui-ux-and-design: 8 skills)"
-    Write-Host "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 48 skills)"
-    Write-Host "  3) CRM Omnicanal, SaaS & Cloud        (crm-and-saas + cloud-deploy-and-security: 11 skills)"
+    Write-Host "  1) Diseño UI/UX & Frontend            (ui-ux-and-design: 9 skills)"
+    Write-Host "  2) Video, Motion Graphics & Audio     (creative-agency-video + video-editing + motion-graphics-styles: 51 skills)"
+    Write-Host "  3) CRM Omnicanal, SaaS & Cloud        (crm-and-saas + cloud-deploy-and-security: 12 skills)"
     Write-Host "  4) Fotografía & Color en Affinity MCP (affinity-photo: 14 skills)"
     Write-Host "  5) Herramientas, Meta-Skills & ADB    (tools: 4 skills)"
-    Write-Host "  6) Todo el ecosistema completo        (todas las 8 categorías: 85 skills)"
+    Write-Host "  6) Todo el ecosistema completo        (todas las 8 categorías: 90 skills)"
     $choices = Read-Host "Selección [6]"
     if (-not $choices) { $choices = "6" }
 

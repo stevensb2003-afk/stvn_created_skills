@@ -8,7 +8,7 @@ Skills de **código, infraestructura y Web Engineering** para aprovisionar proye
 ./install.sh --category cloud-deploy-and-security
 ```
 
-## 🗂️ Skills Incluidas (5 Skills)
+## 🗂️ Skills Incluidas (6 Skills)
 
 | Carpeta / Skill | Propósito |
 | :--- | :--- |
@@ -17,3 +17,4 @@ Skills de **código, infraestructura y Web Engineering** para aprovisionar proye
 | [`steven-oauth-verifier`](./steven-oauth-verifier/) | Dominio personalizado, Google Search Console, Google OAuth Consent, anti-fugas `firebaseapp.com` y cumplimiento legal CR (Ley 8968 / 7472). |
 | [`steven-seo-seguridad-web`](./steven-seo-seguridad-web/) | Clasificador Fase 0, SEO On-Page, GEO/LLMO (`/llms.txt`), cabeceras HTTP Grado `A+`, accesibilidad, PWA y GA4/Meta Pixel. |
 | [`steven-web-performance-http-compression`](./steven-web-performance-http-compression/) | Ingeniería de compresión HTTP (`br` / `gzip` / `zstd`), configs por stack (Nginx/Node/Vite/Cloud Run), SSE y auditoría de payloads. |
+| [`steven-launch-compliance-and-trust-audit`](./steven-launch-compliance-and-trust-audit/) | Auditoría pre-lanzamiento de 20 controles de exposición (Privacy/ToS/Refund/Cookies, consentimientos, SDKs de terceros, cero dark patterns, accesibilidad, licencias y borrado de datos) con escáner estático `audit_launch_exposure.py`. |

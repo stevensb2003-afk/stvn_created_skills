@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"cobaltAbyss","type":"color","label":"Fondo Cobalto Profundo","default":"#050E2B"},
+    {"id":"cobaltCore","type":"color","label":"Núcleo Azul Atmosférico","default":"#16379C"},
+    {"id":"cobaltGlow","type":"color","label":"Acento Glow Azul","default":"#3B82F6"},
+    {"id":"heroNumber","type":"string","label":"Cifra Protagonista","default":"7"},
+    {"id":"heroRuleTitle","type":"string","label":"Título Reglas","default":"Las reglas de la edición"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Cobalt 2.5D Node Explainer — HyperFrames Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body, #root {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #050e2b;
+        font-family: "Inter";
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="demo"
+        class="clip scene-host"
+        data-composition-id="demo"
+        data-composition-src="compositions/demo.html"
+        data-start="0"
+        data-duration="5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1"
+      ></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

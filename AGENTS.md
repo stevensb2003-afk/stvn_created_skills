@@ -31,23 +31,23 @@ Usa tu herramienta nativa de selección múltiple (`ask_question` / `AskUserQues
 Ofrece exactamente estos **6 paquetes por caso de uso** (el usuario puede elegir uno, varios o todo):
 
 1. **🎨 Pack Completo de Diseño UI/UX & Frontend**
-   * **Del repo:** `ui-ux-and-design/` (**8 skills**: Anti-Vibecoding, UI Craft OKLCH, Motion & Interaction Engineering, Whitelabel Theming, Iconos MDI sin peso npm, Agentic AI Chat UX, Auth/Password UX, beUI).
+   * **Del repo:** `ui-ux-and-design/` (**9 skills**: Anti-Vibecoding, UI Craft/Polish OKLCH, Motion/36 Microinteracciones/20 CSS Loaders, Psicología de Producto & Paywalls 0→10, Whitelabel Theming, Iconos MDI sin peso npm, Agentic AI Chat UX, Auth/Password UX, beUI).
    * **Externos disponibles:** *Taste Skill* (`Leonxlnx/taste-skill`, 13 skills), *Emil Kowalski Animations* (`emilkowalski/skills`, 13 skills) y *Unslop* (`heydamir/unslop`).
 2. **🎬 Pack Completo de Video, Motion Graphics & Audio**
-   * **Del repo (48 skills en 3 categorías):**
+   * **Del repo (51 skills en 3 categorías):**
      * `creative-agency-video/` (**30 skills**: Creative Agency OS, Brandkit y suite HyperFrames con `figma`, `reverse-any-video`, `style-sampling`).
-     * `video-editing/` (**9 skills**: Análisis Forense Multi-Video, FFmpeg local, Claude Shorts, Ghost Editor, Motion B-Roll, SAM 2 Object Separation, SFX CC0, Sound Effects Openverse-First y Three.js r186).
-     * `motion-graphics-styles/` (**9 skills `/motion-gra-*`**: estilos visuales listos para producción 9:16 / 16:9 con galerías y demos HyperFrames).
+     * `video-editing/` (**10 skills**: Análisis Forense Multi-Video, Transiciones Maestras `1:2` & Ritmo Continuo, FFmpeg local, Claude Shorts, Ghost Editor, Motion B-Roll, SAM 2 Object Separation, SFX CC0, Sound Effects Openverse-First y Three.js r186).
+     * `motion-graphics-styles/` (**11 skills `/motion-gra-*`**: estilos visuales listos para producción 9:16 / 16:9 con galerías y demos HyperFrames, incluyendo Editorial Map Creator Story, Cobalt 2.5D Node Explainer y Pack Viral + 20+1 FX v2).
    * **Externos y dependencias disponibles:** *HyperFrames CLI/Skills oficiales*, *Remotion Agent Skills* (`remotion-dev/skills`) y *Audio Stack Pro* (Openverse CC0 starter + Clipwing `real-sfx` + `earshot` MCP).
 3. **🧩 Pack Desarrollo CRM Omnicanal, SaaS, Facturación CR & Cloud**
-   * **Del repo (11 skills en 2 categorías):**
+   * **Del repo (12 skills en 2 categorías):**
      * `crm-and-saas/` (**6 skills**: CRM Omnicanal v5.6, Module Architect, RBAC/Licencing, Meta Graph v25, Hacienda CR v4.4, BRD Docs).
-     * `cloud-deploy-and-security/` (**5 skills**: Firebase Control Plane OIDC Bootstrap, Project Deploy SemVer, OAuth Verifier, SEO/Seguridad Grado A+, Compresión HTTP).
+     * `cloud-deploy-and-security/` (**6 skills**: Firebase Control Plane OIDC Bootstrap, Project Deploy SemVer, OAuth Verifier, SEO/Seguridad Grado A+, Compresión HTTP y Auditoría Pre-Lanzamiento de 20 Controles de Cumplimiento/Privacidad).
 4. **📸 Pack Fotografía, Color e Iluminación (Affinity MCP)**
    * **Del repo:** `affinity-photo/` (**14 skills**: RAW 16-bit, retoque no destructivo, histograma, chiaroscuro, iluminación cinematográfica, emulación de película, armonía de color y crítica compositiva).
 5. **🧰 Pack Herramientas, CLI, Meta-Skills & Dispositivos**
    * **Del repo:** `tools/` (**4 skills**: `stevtool-cleanyourtv` Multi-TV Manager, `stevtool-android-debugger` ADB Debugger, `steven_agensi_mcp` runbook de Agensi.io y `steven-skill-architect` Fábrica de Skills).
-6. **🔥 Todo el Ecosistema Completo (85 skills del repo)**
+6. **🔥 Todo el Ecosistema Completo (90 skills del repo)**
    * Instala todas las 8 categorías del repositorio (`--all`).
    * **Externos transversales de Ingeniería & Revisión (si elige Todo o los pide):** *gstack* (`garrytan/gstack` — 55 skills de `plan`, `review`, `qa`, `browse`, `cso`, `ship`) y plugins recomendados de Antigravity como **EGM** (`google/elephant-goldfish-model`), **Affinity** (`stevensb2003-afk/affinity-antigravity-plugin`), **Blender 3D & Motion Studio**, **UI/UX Pro Max**, **Canva**, **Firebase**, **Flutter** y **Chrome DevTools** (ver `EXTERNAL_ECOSYSTEM.md`).
 
@@ -87,7 +87,7 @@ Una vez confirmado por el usuario, ejecuta los bloques que correspondan:
 
 **macOS / Linux:**
 ```bash
-# Todo el repositorio (85 skills):
+# Todo el repositorio (90 skills):
 ./install.sh --all --target "<TARGET_DIR>"
 
 # O por categoría individual (repetir por cada categoría elegida):

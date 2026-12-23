@@ -1,22 +1,28 @@
 ---
 name: steven-ui-motion-and-interaction-engineering
-description: >
-  Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney en interfaces,
-  leyes psicológicas de UX y microinteracciones optimistas de 0ms. Actívalo cuando el usuario escriba
-  "/steven-ui-motion-and-interaction-engineering", "/motion-ui", "/animar-ui", o pida hacer una UI más fluida,
-  arreglar transiciones robóticas, animar modales/tabs/popovers o construir microinteracciones en React/Motion/CSS.
+description: >-
+  Ingeniería cuantitativa de animaciones UI, curvas físicas, duraciones exactas, principios Disney,
+  leyes psicológicas de UX, microinteracciones optimistas de 0ms, catálogo de 36 microinteracciones
+  nombradas de alto craft (arrow relay, letter roll, square fill, tracing outline, closing brackets,
+  hold-to-confirm, magnetic button, elastic switch/tab, velocity tilt, gooey plus, neighbor avatar
+  hover, liquid heart, pen underline, skeleton cross-fade, decaying shake, button-to-progress) y 20
+  CSS loaders GPU-safe. Actívalo cuando el usuario escriba "/steven-ui-motion-and-interaction-engineering",
+  "/motion-ui", "/animar-ui", pida microinteracciones de estudio, loaders CSS o arreglar transiciones robóticas.
+  No usar para producción de video o transiciones de timeline (usa video_edit_transitions_and_pacing o hyperframes).
 ---
 
 # UI Motion & Interaction Engineering
 
-Toda transición UI existe para aclarar **causa, origen espacial y respuesta del sistema**, nunca para hacer esperar al usuario. Este skill define exactamente qué no animar, qué milisegundos usar y cómo combinar física interrumpible con leyes cognitivas de UX.
+Toda transición UI existe para aclarar **causa, origen espacial y respuesta del sistema**, nunca para hacer esperar al usuario. Las IA suelen omitir las microinteracciones de nivel estudio a menos que se nombren explícitamente; este skill combina **física cuantitativa**, un **catálogo de 36 microinteracciones nombradas** y **20 loaders puros en CSS**.
+
+---
 
 ## 1. Compuertas Obligatorias Antes de Animar (`Pre-Flight`)
 
 1. **Frequency of Use (Emil Kowalski) — `0ms` en flujos repetitivos:** Nunca animes la apertura de herramientas de uso continuo (`Cmd+K`, paletas de comandos, cambio rápido de tabs en IDE o menús contextuales ejecutados decenas de veces por sesión). Allí `duration: 0ms` se siente más rápido y profesional.
-2. **Umbral de Doherty (`< 400ms`) + Optimistic UI (`0ms`):** En acciones frecuentes (Like, Guardar, Archivar, Toggle), actualiza la UI al **instante (`0ms`)** antes de la respuesta de red; revierte limpiamente con notificación si la petición falla. Prohibido bloquear con spinners acciones sub-segundo.
+2. **Umbral de Doherty (`< 400ms`) + Optimistic UI (`0ms`):** En acciones frecuentes (Like, Guardar, Archivar, Toggle), actualiza la UI al **instante (`0ms`)** antes de la respuesta de red; revierte limpiamente si falla. Prohibido bloquear con spinners acciones sub-segundo.
 3. **Respeto a `prefers-reduced-motion`:** Toda animación de desplazamiento/zoom debe degradar automáticamente a fades instantáneos (`<= 1ms` o simple opacidad corta) bajo `@media (prefers-reduced-motion: reduce)`.
-4. **Propiedades GPU-Safe únicamente:** Anima `transform`, `opacity`, `clip-path` y `filter` corto (`<= 2px`). Evita animar `width`, `height`, `top`, `left` o `margin` para mantener `60/120 fps` sin *layout thrashing*.
+4. **Propiedades GPU-Safe únicamente (`>= 60fps`):** Anima `transform`, `opacity`, `clip-path` y `filter` corto (`<= 4px`). Evita animar `width`, `height`, `top`, `left` o `margin` (o usa FLIP / `layout` de Motion).
 
 ---
 
@@ -25,55 +31,69 @@ Toda transición UI existe para aclarar **causa, origen espacial y respuesta del
 | Interacción / Elemento | Curva / Spring | Duración / Parámetro Exacto | Regla de Ejecución |
 |---|---|---|---|
 | **Entradas estándar** | `ease-out` `cubic-bezier(0.22, 1, 0.36, 1)` | `200ms–250ms` | Llega rápido al foco y frena con suavidad |
-| **Salidas / Cierres** | `ease-in` o `ease-out` corta | **`20%` más corta** (`250ms -> 200ms`, `200ms -> 160ms`) | El usuario ya decidió irse; despeja la pantalla rápido |
-| **Movimientos en pantalla** | `ease-in-out` `cubic-bezier(0.65, 0, 0.35, 1)` | `250ms–300ms` | De un punto visible a otro dentro del mismo viewport |
-| **Dropdowns & Popovers** | `ease-out` | `150ms–250ms` (`200ms` ideal); `scale(0.95) -> 1` | **Origin-aware:** fijar `transform-origin` al trigger tanto al abrir como al cerrar |
-| **Stagger de listas** | `ease-out` | **`30ms–40ms`** entre ítems (**techo `< 250ms`** totales) | Nunca obligar a esperar ítems inferiores más de `250ms` |
-| **Follow-through secundario** | `ease-out` | **`+50ms`** de retardo tras el contenedor | Badges, iconos auxiliares o subtítulos aterrizan justo después |
-| **Press Feedback (Tap)** | Linear/Out rápido | `scale(0.96)`–`scale(0.97)` en `100ms–150ms` | Confirma contacto táctil antes de soltar el dedo |
-| **Switches / Knobs** | Spring rápido | Estiramiento **`~12%`** (`scaleX(1.12)`) al deslizar | *Squash & Stretch* sutil sin exageración caricaturesca |
-| **Everyday UI Springs** | Critically Damped | `stiffness: 420, damping: 32, mass: 0.8` | Sin rebote (*wobble*) innecesario en modales, drawers o menús diarios |
-| **Drag & Gestos Directos** | **`1:1` sin tween** + *Interruptible* | Al soltar hereda velocidad; *rubber-banding* en límites | Ningún retardo artificial mientras el dedo arrastra la tarjeta |
-| **Arcos 2D** | X e Y con easing distinto | Desplazamiento oblicuo con curva suave (`~32px` arc) | Evita trayectorias robóticas en línea recta diagonal |
-| **Icon Morphing** | Blur + Scale + Opacity | `scale(0.6->1)` + `opacity(0->1)` + `blur(2px->0)` (`180ms`) | Reemplaza cortes secos (`copy -> check`, `menu -> X`) |
-| **Tab Indicator / Masks** | `clip-path` o `layoutId` | `inset(...)` con transición suave (`220ms`) | Revela estado activo sin recalcular el texto interno |
-| **Profundidad 3D** | `perspective: 800px` | En contenedor padre de flips/tarjetas inclinables | Garantiza perspectiva realista al rotar en X/Y |
-| **Confirmación puntual** | Pulse único | `pulse once` en éxito; **overlap** entre estado viejo/nuevo | Nunca dejar animaciones en bucle infinito distrayendo la lectura |
+| **Salidas / Cierres / Toasts** | `ease-in` o `ease-out` corta | **`20%–30%` más corta** (`250ms → 180ms`) | El usuario ya decidió irse; despeja rápido |
+| **Movimientos en pantalla** | `ease-in-out` `cubic-bezier(0.65, 0, 0.35, 1)` | `250ms–300ms` | De un punto visible a otro en el mismo viewport |
+| **Dropdowns & Popovers** | `ease-out` | `150ms–220ms`; `scale(0.95) → 1` | **Origin-aware:** fijar `transform-origin` al trigger |
+| **Stagger de listas / dígitos** | `ease-out` | **`30ms–40ms`** entre ítems (**techo `< 250ms`** totales) | Nunca obligar a esperar ítems inferiores |
+| **Follow-through secundario** | `ease-out` | **`+50ms–80ms`** tras el titular/contenedor | Subtítulos, badges o segunda línea aterrizan después |
+| **Press Feedback (Tap)** | Out rápido | `scale(0.96–0.97)` en `100ms–140ms` | Confirma contacto táctil antes de soltar |
+| **Elastic Switch / Tabs** | Spring rápido | Estiramiento **`~12–18%`** (`scaleX`) al deslizar | Borde frontal avanza primero, borde trasero alcanza |
+| **Everyday UI Springs** | Critically Damped | `stiffness: 420, damping: 32, mass: 0.8` | Sin rebote (*wobble*) en modales/drawers diarios |
+| **Drag & Velocity Tilt** | **`1:1` sin tween** + *Interruptible* | `rotate = clamp(dx/dt * k, -14deg, 14deg)` | Tooltip/burbuja de slider se inclina según velocidad |
+| **Icon & Text State Morph** | Blur + Scale + Opacity | `scale(0.6→1)` + `opacity(0→1)` + `blur(2–4px→0)` (`180ms`) | Reemplaza cortes secos (`play↔pause`, `copy↔check`) |
+| **Error State Shake** | Decaying oscillation | `±7px → ±5px → ±2px → 0` (`280ms`) | **Última oscilación más pequeña** (amortiguada) |
+| **Hold-to-Confirm (Destructivo)** | Progreso lineal + reset spring | Mantener `900ms–1200ms`; si suelta antes, se vacía | Previene borrados accidentales sin modal extra |
+| **Profundidad 3D & Tilt** | `perspective: 800px` | `rotateX/Y ±8°` + brillo especular siguiendo puntero | Glare radial anclado al cursor sobre la tarjeta |
 
 ---
 
-## 3. Las 7 Leyes Psicológicas de UX + Principios Disney Aplicados
+## 3. Catálogo Rápido de 36 Microinteracciones Nombradas (Qué Pedir por Nombre)
 
-1. **Ley de Fitts:** Minimiza la distancia entre el foco actual y el siguiente CTA (`~483ms -> 230ms` al acercar controles contextuales) y garantiza áreas táctiles de **`44×44px` mínimo** (`24×24px` solo desktop denso, expandido con padding invisible).
-2. **Ley de Hick:** Reduce opciones primarias visibles (`16 -> 4` categorías/planes máximo). Si superan **`8–10` ítems**, usa `<Combobox>` buscable o *Progressive Disclosure*.
-3. **Ley de Miller (Chunking):** Divide cadenas largas en bloques cognitivos de 4 dígitos (`4532 0151 8920 3412` o códigos `4tdp-a3cV-Uqr2`).
-4. **Ley de Postel (Input Tolerante):** Sé estricto en lo que emites y tolerante en lo que recibes: interpreta fechas parciales (`"15 ja"` -> `15 Jan`), espacios extra o formatos telefónicos sin exigir plantilla rígida al usuario.
-5. **Ley de Jakob:** Respeta convenciones ubicacionales universales (marca arriba izquierda, búsqueda/perfil arriba derecha, carrito y cierre modal donde el usuario los espera).
-6. **Staging + Overlap (Disney):** Guía la atención oscureciendo sutilmente el fondo detrás del modal y **solapa** los estados de salida/entrada (`crossfade` con desplazamiento corto) en lugar de esperar un vacío entre pantallas.
-7. **Feedback de Error por Rechazo Físico:** En entradas inválidas al enviar (*submit*), aplica un micro-*shake* horizontal corto (`±6px`, `240ms`, 2 oscilaciones) + foco automático en el campo erróneo.
+Recetas completas listas para copiar (CSS + React/Motion + filtros SVG + el detalle óptico clave *"Notice the craft"*) en **[`./references/named-microinteractions-catalog.md`](./references/named-microinteractions-catalog.md)**.
 
----
-
-## 4. Receta de Microinteracción Social (Ej. Botón Like)
-
-Cuando diseñes una acción emocional de alta frecuencia (Like, Favorito, Reacción), desacopla la economía diaria para dar **micro-recompensa sin fricción**:
-- **Sin caja pesada:** Elimina bordes rectangulares innecesarios alrededor del botón; deja icono limpio + contador.
-- **Estado activo semántico vivo:** Transiciona a carmesí real (`oklch(0.63 0.24 25)` / `#EF4444`), nunca gris oscuro apagado.
-- **Curva de overshoot controlada:** El icono hace `1.0 -> 0.85 (squash) -> 1.28 (overshoot) -> 1.0`.
-- **Odómetro vertical numérico:** El contador gira verticalmente hacia arriba al incrementar (`-100% -> 0% -> +100%`) usando `tabular-nums`.
-- **Respaldo multimodal:** Activa un estallido radial breve (`6–8` partículas suaves en `300ms`), soporta *double-tap* directo sobre la foto y opcionalmente emite un pop sintetizado de `~50ms` vía Web Audio API tras interacción del usuario.
-
-> Implementaciones completas en React + TypeScript + Motion + CSS listos para copiar en **[`./references/optimistic-ui-and-microinteraction-recipes.md`](./references/optimistic-ui-and-microinteraction-recipes.md)**.
+| Familia | Microinteracciones Nombradas (con Receta Completa en `references/`) |
+|---|---|
+| **Botones y Enlaces (13)** | `Arrow relay` (flecha sale derecha, nueva entra izquierda) · `Letter roll` (rollo vertical escalonado por letra) · `Square fill` (cuadrado acento expande y llena botón) · `Tracing outline` (borde luminoso trazado) · `Lift & tilt` (elevación + flecha `45°`) · `Closing brackets` (4 corchetes `[ ]` cierran hacia adentro) · `Button to Sent` (ancho fluido a `"✓ Sent"`) · `Button to Progress` (botón muta a barra `0–100%` y vuelve) · `Pen underline` (entra por izquierda, sale por derecha) · `Learn more hover` (chevron se abre/extiende) · `Magnetic parallax button` (el texto se inclina `1.4×` más que el botón) · `Hold-to-confirm` (mantener para borrar) · `Cursor ring snap` |
+| **Controles y Feedback (13)** | `Elastic stretch switch` · `Elastic sliding tab pill` · `Velocity-tilted slider tooltip` · `Expandable search icon` · `Gooey plus reveal` (SVG `feGaussianBlur` + `feColorMatrix`) · `Icon swap with blur` · `Self-drawing checkbox` (`stroke-dashoffset`) · `Success check` · `Decaying error shake` · `Input clear with word dissolve` · `Liquid-filling heart` · `Particle Like button` · `Confetti landing on button` · `Selection hop` · `Plus to cross (+ → ×)` |
+| **Texto, Carga y Superficies (10)** | `3D tilt with cursor glare` · `Staggered number pop-in` · `Blurred text state swap` · `Trailing text reveal` (segunda línea retrasada) · `Soft-edged shimmer text` · `Organic edge shimmer` · `Blurred skeleton cross-fade` (nunca corte seco) · `Neighbor-lifting avatar stack` (vecinos suben en ola) · `Spring card stack hover` · `Origin-aware dropdown morph` · `Faster-exit toast` |
 
 ---
 
-## 5. Checklist de Auditoría de Movimiento
+## 4. Catálogo de 20 Loaders Puros en CSS (Enrutamiento Semántico)
 
-1. [ ] ¿Tienen `0ms` de animación los comandos de altísima frecuencia (`Cmd+K`, navegación de teclado, tabs de trabajo)?
-2. [ ] ¿Todas las acciones tipo toggle/like actualizan a `0ms` optimista sin mostrar spinners?
-3. [ ] ¿Las salidas duran un `20%` menos que las entradas (`250ms -> 200ms`) y los staggers suman `< 250ms`?
-4. [ ] ¿Los dropdowns y popovers nacen desde `scale(0.95)` con `transform-origin` anclado al botón disparador?
-5. [ ] ¿Los springs cotidianos son *critically damped* (sin rebote infantil en modales/menús)?
-6. [ ] ¿Todos los gestos de arrastre siguen el puntero `1:1` con *rubber-banding* e interrupción limpia?
-7. [ ] ¿Está declarado `@media (prefers-reduced-motion: reduce)` degradando transformaciones a fades?
-8. [ ] ¿Cumplen áreas de toque (`>= 44×44px`), Ley de Hick (`<= 4` opciones primarias) y Ley de Postel en inputs flexibles?
+Implementaciones completas GPU-safe (`@keyframes` + `prefers-reduced-motion`) en **[`./references/css-loaders-catalog.md`](./references/css-loaders-catalog.md)**. Elige el loader según el contexto real (nunca uses un spinner genérico para todo):
+
+| Contexto de Espera | Loaders Recomendados del Catálogo |
+|---|---|
+| **Layout / Feed / Tarjetas (`> 300ms`)** | `#6 Skeleton Shimmer` (siempre seguido de *blurred cross-fade* al revelar contenido) |
+| **Pensamiento IA / Búsqueda / Chat** | `#15 Typing Dots` · `#19 Text Shimmer` (*"Searching the web"*) · `#11 Dot Grid Wave` |
+| **Audio / Voz / Transcripción** | `#8 Equalizer Bars` · `#4 Pulse Rings` |
+| **Subida / Exportación / Progreso Real** | `#17 Percent Bar` · `#5 Indeterminate Bar` · `#10 Liquid Fill` · `#20 Battery Charge` |
+| **Botones / Acciones Inline Compactas** | `#2 Spinner Arc` · `#14 Gradient Ring` · `#16 Spoke Spinner` · `#3 Bouncing Dots` |
+| **Splash / Creativo / Estados de Marca** | `#1 Bouncing Ball` · `#7 Orbit` · `#9 Square Morph` · `#12 Infinity Trail` · `#13 Flipping Square` · `#18 Chasing Squares` |
+
+---
+
+## 5. Las 7 Leyes Psicológicas de UX + Principios Disney
+
+1. **Ley de Fitts:** Minimiza distancia entre foco y siguiente CTA y garantiza áreas táctiles `>= 44×44px`.
+2. **Ley de Hick:** Reduce opciones primarias (`<= 4` categorías/planes); usa `<Combobox>` si superan `8–10` ítems.
+3. **Ley de Miller (Chunking):** Agrupa códigos/tarjetas en bloques de 4 (`4tdp-a3cV-Uqr2`).
+4. **Ley de Postel (Input Tolerante):** Acepta formatos flexibles de fechas/teléfonos sin exigir plantillas rígidas.
+5. **Ley de Jakob:** Respeta ubicaciones convencionales (marca izquierda, búsqueda/perfil derecha).
+6. **Staging + Overlap (Disney):** Atenúa el fondo detrás de modales y solapa salida/entrada (cero huecos vacíos).
+7. **Rechazo Físico Amortiguado:** Ante error al enviar, aplica *decaying shake* (`±7px → ±5px → ±2px → 0`) + foco automático al campo erróneo.
+
+> Recetas base de tokens CSS, Springs, Segmented Tabs y Optimistic UI: **[`./references/optimistic-ui-and-microinteraction-recipes.md`](./references/optimistic-ui-and-microinteraction-recipes.md)**.
+
+---
+
+## 6. Checklist de Auditoría de Movimiento
+
+1. [ ] ¿Tienen `0ms` de animación los comandos de altísima frecuencia (`Cmd+K`, atajos de teclado, tabs de trabajo)?
+2. [ ] ¿Todas las acciones frecuentes (toggle, like, guardar) responden en `0ms` optimista y las destructivas usan `Hold-to-confirm` o `Undo`?
+3. [ ] ¿Las salidas/toasts duran `20%–30%` menos que las entradas y los staggers suman `< 250ms`?
+4. [ ] ¿Los dropdowns/popovers nacen con `transform-origin` anclado al botón disparador y `scale(0.95 → 1)`?
+5. [ ] ¿Los skeletons transicionan al contenido real con *blurred cross-fade* (sin corte seco) y el shake de error amortigua su última oscilación?
+6. [ ] ¿Está declarado `@media (prefers-reduced-motion: reduce)` en todas las microinteracciones y CSS loaders?
+7. [ ] ¿Se animan únicamente propiedades GPU-safe (`transform`, `opacity`, `clip-path`, `stroke-dashoffset`) manteniendo `>= 60fps`?
