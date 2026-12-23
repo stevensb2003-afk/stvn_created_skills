@@ -1,168 +1,101 @@
 ---
 name: video_edit_object_separation
-description: Separate a person, product or hand from the background in a video, on the user's own computer with SAM 2. Scans the machine first to pick the right model size, then outputs the same video with the separated subject highlighted in green, plus frame-by-frame masks. Use when someone wants to separate, isolate, cut out or rotoscope something in a video.
+description: >-
+  Separa y rastrea personas, productos, manos o múltiples objetos fotograma por fotograma de forma
+  100% local usando Meta SAM 3 (prompts de texto abierto + multi-objeto) y Meta SAM 2.1 (puntos de
+  clic offline sin login), acelerado por Apple Silicon MPS o NVIDIA CUDA. Genera máscaras PNG por
+  fotograma, video de QA resaltado en verde y/o salida chroma greenscreen lista para HyperFrames,
+  DaVinci Resolve y After Effects. Actívalo cuando el usuario pida rotoscopia local, recortar un
+  objeto o persona de un video, usar SAM 2 / SAM 3, crear máscaras por cuadro o construir capas
+  Z-Sandwich. Para talking-head simple de 1 persona en HyperFrames, prefiere primero
+  `npx hyperframes remove-background`.
 ---
 
-# Object separation
+# `video_edit_object_separation` — Rotoscopia y Segmentación Local con Meta SAM 3 + SAM 2.1
 
-Separate one subject from the background in a video. Everything runs on the user's computer and nothing is uploaded. The result is the same video with the subject highlighted in green, so the user can see exactly what was separated, plus a mask for every frame saved to disk.
+Separa uno o múltiples sujetos del fondo **fotograma por fotograma en tu propia computadora** (nada se sube a la nube). Soporta dos motores de Meta dentro de un solo CLI reutilizable (`scripts/separate_video.py`):
 
-You write and run the Python as you go. The code blocks below are tested; adapt them rather than starting from scratch.
+- **Meta SAM 3 (`facebook/sam3`):** selección por **texto abierto** (`--text "person" "microphone"`) + rastreo simultáneo multi-objeto (ideal para agentes IA; requiere login único en Hugging Face por ser repo *gated*).
+- **Meta SAM 2.1 (`facebook/sam2.1-hiera-base-plus` / `large` / `tiny`):** selección por **puntos de clic `[x, y]`**, 100% abierto sin cuenta ni token.
 
-## 1. Set up in a folder that can be deleted
+---
 
-Needs python 3.10+ and ffmpeg. Install everything into a virtual environment in the project folder, so removing that one folder removes it all:
+## Paso 0 — Diagnóstico del Entorno (`--doctor`)
 
-```
-python3 -m venv .object-separation
-.object-separation/bin/pip install torch transformers opencv-python-headless pillow numpy
-```
+Usa siempre un entorno virtual aislado con **`uv` + Python 3.12** (`$HOME/.local/venvs/video-vision`) en lugar de instalar PyTorch globalmente. Verifica hardware, MPS/CUDA, `transformers`, auth HF y `ffmpeg`:
 
-On Windows use `.object-separation\Scripts\pip`. With an NVIDIA card on Windows, install the CUDA build of torch from pytorch.org first, because plain pip gives the slower CPU build. Run all the Python below with the venv's python.
-
-## 2. Scan the computer and pick the model
-
-Run the scan first and tell the user what it found: the device, the model it picked, the download size, and what speed to expect.
-
-| Machine | Model | Download |
-|---|---|---|
-| NVIDIA GPU with 12 GB+ | `facebook/sam2.1-hiera-large` | 898 MB |
-| NVIDIA GPU under 12 GB, or Apple Silicon | `facebook/sam2.1-hiera-base-plus` | 323 MB |
-| No GPU (CPU only) | `facebook/sam2.1-hiera-tiny` | 156 MB |
-
-On a CPU it works but it is slow: about 5 seconds per frame, so a 10 second clip at 30 fps takes around half an hour. It uses under 2 GB of RAM. A GPU is much faster. If the clip is long and there is no GPU, suggest separating only the part the user needs.
-
-```python
-# Set these from the user's request. Frame numbers start at 0; the video must be constant frame rate.
-VIDEO = "clip.mp4"
-START, END = 0, 89              # frames to separate. Click points are picked on the START frame.
-PTS = [[480, 270], [100, 60]]   # click points in 960-wide pixels: on the subject first, then on things to leave out
-LBL = [1, 0]                    # 1 = this is the subject, 0 = this is NOT the subject
+```bash
+VISION_PY="$HOME/.local/venvs/video-vision/bin/python"
+"$VISION_PY" "<SKILL_DIR>/scripts/separate_video.py" --doctor
 ```
 
-```python
-import os, platform, subprocess, numpy as np, torch, cv2
-from transformers import Sam2VideoModel, Sam2VideoProcessor
+Si falta el entorno virtual o quieres habilitar `facebook/sam3` en Hugging Face, sigue **[`./references/sam3-and-sam2-setup.md`](./references/sam3-and-sam2-setup.md)**.
 
-print("system:", platform.system(), platform.machine())
-if torch.cuda.is_available():
-    gb = torch.cuda.get_device_properties(0).total_memory / 1e9
-    print("gpu:", torch.cuda.get_device_name(0), f"{gb:.0f} GB")
-    dev, MODEL = "cuda", "facebook/sam2.1-hiera-" + ("large" if gb >= 12 else "base-plus")
-elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
-    dev, MODEL = "mps", "facebook/sam2.1-hiera-base-plus"
-else:
-    dev, MODEL = "cpu", "facebook/sam2.1-hiera-tiny"
-print("device:", dev, "| model:", MODEL)
-model = Sam2VideoModel.from_pretrained(MODEL).to(dev).eval()     # downloads on first run
-proc = Sam2VideoProcessor.from_pretrained(MODEL)
-W = 960   # working width. SAM 2 resizes to 1024 itself, so a smaller width is NOT faster.
+---
+
+## Jerarquía de Decisión (Qué Motor Usar)
+
+| Escenario | Herramienta Recomendada | Por Qué |
+| :--- | :--- | :--- |
+| **Talking-head 1 persona para HyperFrames** | `npx hyperframes remove-background --quality best --background-output plate.webm` | Más rápido y genera `subject-cutout.webm` + `clean-plate.webm` directo. |
+| **Objetos específicos o múltiples sujetos por nombre** (`"taza"`, `"teléfono"`, `"manos"`) | **`SAM 3`** (`--engine sam3 --text "..."`) | El agente no adivina píxeles `[x, y]`; segmenta y rastrea múltiples IDs en una pasada. |
+| **Sin login Hugging Face / 100% offline / máquina liviana** | **`SAM 2.1`** (`--engine sam2 --points ... --labels ...`) | Cero cuenta/token, pesos livianos (`323 MB` en Apple Silicon `mps`, `156 MB` en CPU). |
+
+---
+
+## Flujo Operativo Paso a Paso
+
+### 1. Normalizar a Framerate Constante (si viene de iPhone / VFR)
+Si `ffprobe` muestra VFR, convierte primero a CFR para que las máscaras nunca se desfasen:
+```bash
+ffmpeg -y -i clip.mp4 -fps_mode cfr -r 30 -c:v libx264 -crf 16 -c:a copy clip_cfr.mp4
 ```
 
-## 3. Pick the click points
-
-Save frame START with a coordinate grid and look at it. Choose two or three points on the subject and add points with label 0 on anything that must be left out (fingers holding it, packaging, the table). Show the user what you picked if it is not obvious.
-
-```python
-def read_frames(video, a, b):
-    cap = cv2.VideoCapture(video); cap.set(cv2.CAP_PROP_POS_FRAMES, a); out = []
-    for _ in range(a, b + 1):
-        ok, im = cap.read()
-        if not ok: break
-        out.append(cv2.cvtColor(cv2.resize(im, (W, int(im.shape[0] * W / im.shape[1]))), cv2.COLOR_BGR2RGB))
-    return out
-
-def preview(frame, path="work/preview.jpg"):       # frame with a labelled grid, to pick click points
-    os.makedirs("work", exist_ok=True)
-    im = cv2.cvtColor(read_frames(VIDEO, frame, frame)[0], cv2.COLOR_RGB2BGR)
-    for x in range(0, im.shape[1], 80):
-        cv2.line(im, (x, 0), (x, im.shape[0]), (0, 255, 255), 1); cv2.putText(im, str(x), (x + 2, 12), 0, 0.4, (0, 255, 255), 1)
-    for y in range(0, im.shape[0], 60):
-        cv2.line(im, (0, y), (im.shape[1], y), (0, 255, 255), 1); cv2.putText(im, str(y), (2, y - 2), 0, 0.4, (0, 255, 255), 1)
-    cv2.imwrite(path, im); return path
+### 2A. Ruta Rápida con Meta SAM 3 (Prompt de Texto — Multi-Objeto)
+Prueba primero un tramo corto (`--start 0 --end 30`), inspecciona el resultado y luego procesa todo el clip (`--end -1`):
+```bash
+"$HOME/.local/venvs/video-vision/bin/python" "<SKILL_DIR>/scripts/separate_video.py" \
+  --video clip_cfr.mp4 \
+  --engine sam3 \
+  --text "person" \
+  --start 0 --end 30 \
+  --render-mode both \
+  --out work/separation
 ```
+*(Para varios objetos a la vez: `--text "person" "coffee cup"` — guarda máscaras combinadas en `masks/subject/` e individuales en `masks/obj_01/`, `masks/obj_02/`, etc.).*
 
-## 4. Separate the subject
+### 2B. Ruta Offline con Meta SAM 2.1 (Puntos de Clic `[x, y]`)
+1. Genera primero el frame inicial con grilla de coordenadas y ábrelo con `read_file`:
+   ```bash
+   "$HOME/.local/venvs/video-vision/bin/python" "<SKILL_DIR>/scripts/separate_video.py" \
+     --video clip_cfr.mp4 --start 0 --preview --out work/separation
+   ```
+2. Elige 1–3 puntos dentro del sujeto (`label=1`) y 1–2 puntos de exclusión (`label=0`) sobre manos/fondo/objetos que no quieras incluir, y ejecuta un tramo de prueba:
+   ```bash
+   "$HOME/.local/venvs/video-vision/bin/python" "<SKILL_DIR>/scripts/separate_video.py" \
+     --video clip_cfr.mp4 \
+     --engine sam2 \
+     --points "480,320;120,80" \
+     --labels "1,0" \
+     --start 0 --end 30 \
+     --render-mode both \
+     --out work/separation
+   ```
 
-The video is processed in chunks of 60 frames so memory stays low. Each chunk starts from the last mask of the one before. Try a short range first (about 20 frames), check it, then run the full range.
+### 3. QA Visual Obligatorio Antes de Entregar
+1. Extrae 3 fotogramas de `work/separation/separated_highlight.mp4` (inicio, mitad y momento de mayor movimiento/oclusión) e inspecciónalos con `read_file`.
+2. Si el verde invade el fondo → agrega un punto `label=0` (SAM 2.1) o afina el texto (SAM 3). Si falta parte del sujeto → agrega un punto `label=1`.
+3. Entrega las rutas reales de:
+   - `work/separation/masks/subject/` (máscara PNG binaria por fotograma)
+   - `work/separation/separated_highlight.mp4` (preview con borde verde + audio original)
+   - `work/separation/separated_greenscreen.mp4` (listo para chroma key / Z-Sandwich en DaVinci o HyperFrames)
+   - `work/separation/separation_manifest.json`
 
-```python
-def separate_chunk(frames, points=None, labels=None, mask=None):
-    H = frames[0].shape[0]
-    s = proc.init_video_session(video=frames, inference_device=dev, video_storage_device="cpu",
-                                inference_state_device="cpu", dtype=torch.float32)
-    if mask is None:
-        proc.add_inputs_to_inference_session(inference_session=s, frame_idx=0, obj_ids=1,
-                                             input_points=[[points]], input_labels=[[labels]])
-    else:
-        proc.add_inputs_to_inference_session(inference_session=s, frame_idx=0, obj_ids=1,
-                                             input_masks=mask.astype(np.uint8))
-    res = {}
-    with torch.inference_mode():
-        model(inference_session=s, frame_idx=0)
-        for o in model.propagate_in_video_iterator(s, start_frame_idx=0):
-            m = proc.post_process_masks([o.pred_masks], original_sizes=[[H, W]], binarize=True)[0]
-            res[o.frame_idx] = m.squeeze().cpu().numpy().astype(bool)
-    return res
+---
 
-def separate(start, end, pts, lbl, ch=60):
-    out, a, seed = {}, start, None
-    while a < end:
-        b = min(end, a + ch)
-        fr = read_frames(VIDEO, a, b)
-        r = separate_chunk(fr, points=pts, labels=lbl) if seed is None else separate_chunk(fr, mask=seed)
-        for k, m in r.items():
-            out[a + k] = m
-        seed, a = r[len(fr) - 1], b
-    return out
+## Anti-Patrones y Trampas Conocidas
 
-masks = separate(START, END, PTS, LBL)
-os.makedirs("work/masks/subject", exist_ok=True)
-for f, m in masks.items():
-    cv2.imwrite(f"work/masks/subject/{f:05d}.png", m.astype(np.uint8) * 255)
-```
-
-## 5. Output the video with the subject in green
-
-```python
-def green(f, img, fill=0.35):                       # green tint, glow and a bright edge on the subject
-    m = cv2.GaussianBlur(cv2.resize(masks[f].astype(np.float32), (img.shape[1], img.shape[0])), (5, 5), 0)
-    edge = cv2.morphologyEx((m > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((7, 7), np.uint8)).astype(np.float32)
-    glow = np.clip(cv2.GaussianBlur(edge, (37, 37), 0) * 2.5, 0, 1)[..., None]
-    col = np.array([20, 255, 57], np.float32)          # BGR green
-    img = img * (1 - m[..., None] * fill) + col * m[..., None] * fill + col * glow * 0.9
-    return img * (1 - edge[..., None]) + np.array([220, 255, 200], np.float32) * edge[..., None]
-
-def render(a, b, out, fn):                          # writes the frames a..b with the original audio
-    cap = cv2.VideoCapture(VIDEO); cap.set(cv2.CAP_PROP_POS_FRAMES, a)
-    fps = cap.get(cv2.CAP_PROP_FPS)
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
-                           "-s", f"{int(cap.get(3))}x{int(cap.get(4))}", "-r", str(fps), "-i", "-",
-                           "-ss", f"{a / fps:.4f}", "-t", f"{(b - a + 1) / fps:.4f}", "-i", VIDEO,
-                           "-map", "0:v", "-map", "1:a?", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
-                           "-c:a", "aac", "-shortest", out], stdin=subprocess.PIPE)
-    for f in range(a, b + 1):
-        ok, img = cap.read()
-        if not ok: break
-        ff.stdin.write(np.clip(fn(f, img.astype(np.float32)), 0, 255).astype(np.uint8).tobytes())
-    ff.stdin.close(); ff.wait()
-
-render(START, END, "work/separated.mp4", green)
-```
-
-Look at a few frames of the result before handing it over: the start, the middle, and any moment where a hand or object passes in front. If green spills onto something that is not the subject, add a label-0 point on it and run step 4 again. If part of the subject is missing, add a label-1 point there.
-
-Tell the user where the files are: `work/separated.mp4` (the video with the subject in green) and `work/masks/subject/` (one mask per frame, white = subject). The masks stay on disk, so anything the user wants to do with the separated subject next can start from them without running the separation again.
-
-## 6. Clean up (optional)
-
-Once the user is done, everything can be removed:
-- the virtual environment: delete the `.object-separation` folder
-- the model: delete `~/.cache/huggingface/hub/models--facebook--sam2.1-hiera-*` (on Windows: `C:\Users\<name>\.cache\huggingface\hub`)
-
-## Notes
-
-- Masks are hard-edged: very clean on objects and hands, less so on soft hair.
-- Anything attached to the subject counts as part of it (packaging, peel-off film). Add a label-0 point on it.
-- If the video is variable frame rate, convert it first: `ffmpeg -i in.mp4 -vsync cfr -r 30 out.mp4`.
-- Only the first run needs the internet, to download the model.
+- **Nunca instalar `torch` / `transformers` en el Python global del sistema:** usa siempre `$HOME/.local/venvs/video-vision` gestionado con `uv`.
+- **Nunca correr un clip largo (`> 10 s`) sin validar antes `20–30` frames:** detecta derrames de máscara o VFR en segundos en vez de desperdiciar minutos.
+- **No depender de SAM 3 sin verificar auth HF:** si `--doctor` reporta `HF Auth: NOT LOGGED IN`, usa `--engine sam2` o guía al usuario a aceptar `https://huggingface.co/facebook/sam3` y correr `hf auth login`.
+- **Cabello suelto fino:** SAM genera bordes duros muy limpios en personas, manos y productos; para cabello muy fino sobre fondo complejo usa `--feather 5` o `npx hyperframes remove-background`.

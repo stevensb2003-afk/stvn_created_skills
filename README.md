@@ -166,7 +166,7 @@ Suite audiovisual para generar, editar y renderizar video en código (**HyperFra
 
 ### 6. [`video-editing/`](./video-editing/README.md) — Edición de Video Local, Forense, Transiciones 1:2, Shorts, SFX & 3D (10 Skills)
 
-Suite local de postproducción y edición audiovisual: **análisis forense multi-video frame por frame** (`video_edit_forensic_analyzer`), **transiciones maestras, ratio `1:2` en match cuts y ritmo continuo** (`video_edit_transitions_and_pacing`), ingeniería de sonido **Openverse-First + Real SFX + earshot** (`video_edit_sound_effects`), edición local con **FFmpeg** (`video_edit_ffmpeg`), **Shorts/Reels** (`video_edit_claude_shorts`, `video_edit_ghost_editor`), **B-Roll animado** (`video_edit_motion_broll`), **SAM 2** (`video_edit_object_separation`), pase sonoro medido CC0 (`video_edit_sfx`) y **Three.js r186** (`video_edit_threejs`). Consulta el catálogo completo en [`video-editing/README.md`](./video-editing/README.md).
+Suite local de postproducción y edición audiovisual: **análisis forense multi-video frame por frame** (`video_edit_forensic_analyzer`, con soporte `mlx_whisper`), **transiciones maestras, ratio `1:2` en match cuts y ritmo continuo** (`video_edit_transitions_and_pacing`), ingeniería de sonido **Openverse-First + Real SFX + earshot** (`video_edit_sound_effects`), edición local con **FFmpeg** (`video_edit_ffmpeg`), **Shorts/Reels** (`video_edit_claude_shorts`, `video_edit_ghost_editor`), **B-Roll animado** (`video_edit_motion_broll`), **Meta SAM 3 + SAM 2.1** (`video_edit_object_separation`), pase sonoro medido CC0 (`video_edit_sfx`) y **Three.js r186** (`video_edit_threejs`). Consulta el catálogo completo en [`video-editing/README.md`](./video-editing/README.md).
 
 ---
 

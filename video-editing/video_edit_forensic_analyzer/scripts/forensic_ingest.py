@@ -415,6 +415,25 @@ def maybe_transcribe_audio(video_path: Path, dest_dir: Path, has_audio: bool, en
             except Exception:
                 pass
 
+    mlx_whisper_bin = shutil.which("mlx_whisper")
+    if mlx_whisper_bin and audio_wav.is_file():
+        rc, _, _ = run_cmd([
+            mlx_whisper_bin,
+            str(audio_wav),
+            "--model",
+            "mlx-community/whisper-large-v3-turbo",
+            "--output-format",
+            "srt",
+            "--output-dir",
+            str(dest_dir),
+            "--output-name",
+            "mlx_transcript",
+        ])
+        srt_files = list(dest_dir.glob("*.srt"))
+        if rc == 0 and srt_files:
+            transcript_md.write_text(f"# Transcript (mlx_whisper)\n\n{format_srt_to_markdown(srt_files)}", encoding="utf-8")
+            return transcript_md
+
     whisper_bin = shutil.which("whisper")
     if whisper_bin and audio_wav.is_file():
         rc, _, _ = run_cmd([whisper_bin, str(audio_wav), "--output_format", "srt", "--output_dir", str(dest_dir)])

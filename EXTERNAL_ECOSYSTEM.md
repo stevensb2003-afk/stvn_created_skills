@@ -86,5 +86,5 @@ Además de mis skills propias en `stvn_created_skills`, este es mi stack externo
 | **Chrome DevTools MCP** (`chrome-devtools-plugin`) | Debug Web, LCP, A11y & Memoria | 7 skills / 0 agentes | https://github.com/ChromeDevTools/chrome-devtools-mcp |
 | **Firebase** (`firebase`) | Cloud, Auth, Firestore & App Hosting | 13 skills / 1 agentes | https://github.com/firebase/agent-skills |
 | **Dart & Flutter** (`flutter`) | Mobile & Multiplataforma | 25 skills / 1 agentes | https://github.com/flutter/agent-plugins |
-| **Gemini API** (`gemini-api`) | AI / Multimodal / Live API | 5 skills / 0 agentes | https://github.com/google-gemini/gemini-skills |
+| **Gemini API** (`gemini-api`) | AI / Multimodal / Live API | 6 skills / 0 agentes | https://github.com/google-gemini/gemini-skills |
 | **Modern Web Guidance** (`modern-web-guidance-plugin`) | Web & Chrome Extensions | 2 skills / 0 agentes | https://github.com/GoogleChrome/modern-web-guidance |

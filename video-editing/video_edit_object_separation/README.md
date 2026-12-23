@@ -1,33 +1,24 @@
-# object-separation
+# `video_edit_object_separation` (Meta SAM 3 + SAM 2.1 Local)
 
-<p align="center"><img src="../../docs/object-separation.gif" width="80%" alt="Before and after: talking-head footage, then the same footage with the speaker separated and separated onto a new background"></p>
+Separa y rastrea personas, manos, productos o múltiples objetos **fotograma por fotograma de forma 100% local** en macOS (Apple Silicon MPS), NVIDIA CUDA o CPU usando **Meta SAM 3** (prompts de texto abierto + multi-objeto) y **Meta SAM 2.1** (puntos de clic offline sin cuenta).
 
-**Separate anything from the background in a video, on your own computer.** Point it at a video and tell it what to separate (you, a product, a hand). It uses SAM 2.1 (Segment Anything, from Meta), which is free and runs locally, so nothing gets uploaded.
+## Contenido
+- **`SKILL.md`:** Flujo dual SAM 3 / SAM 2.1, tabla de decisión vs HyperFrames, QA visual y anti-patrones.
+- **`scripts/separate_video.py`:** CLI ejecutable (`--doctor`, `--preview`, `--engine auto|sam3|sam2`, `--text`, `--points`/`--labels`, salida de máscaras PNG + MP4 highlight + greenscreen).
+- **`references/sam3-and-sam2-setup.md`:** Instalación limpia con `uv` + Python 3.12 (`~/.local/venvs/video-vision`), hardware y habilitación de `facebook/sam3` en Hugging Face.
 
-The whole skill is one file, [`SKILL.md`](SKILL.md). Run it in Claude Code, which works directly on your computer and can use your graphics chip.
+## Uso Rápido
+```bash
+# 1. Diagnóstico del entorno
+~/.local/venvs/video-vision/bin/python scripts/separate_video.py --doctor
 
-**What it does**
+# 2. Separación por texto abierto (SAM 3 — requiere login HF)
+~/.local/venvs/video-vision/bin/python scripts/separate_video.py \
+  --video clip.mp4 --engine sam3 --text "person" --render-mode both --out work/sep
 
-1. **Scans your computer** and picks the right model size, then downloads it:
-
-   | Your machine | Model | Download |
-   |---|---|---|
-   | NVIDIA GPU with 12 GB+ | large | 898 MB |
-   | Smaller NVIDIA GPU, or Apple Silicon | base-plus | 323 MB |
-   | No GPU (CPU only) | tiny | 156 MB |
-
-2. **Picks the subject** with a couple of click points on the first frame.
-3. **Separates it** in every frame, trying a short test range first and then the full clip.
-4. **Gives you back your video with the subject separated onto a new background**, with the original audio, so you can see exactly what it picked up. It also saves a mask for every frame.
-
-Once you have the masks, your video is effectively two layers, so you can ask Claude for whatever you want to do with the subject next without running the separation again.
-
-**Install:** `npx skills add Barty-Bart/motion-graphics` and pick `object-separation`, or copy `skills/object-separation` into `.claude/skills/`.
-
-**Use it:** in Claude Code, ask something like *"use object-separation to separate me from the background in clip.mp4"*.
-
-**Requirements:** any 64-bit Windows, Mac or Linux computer with 8 GB RAM, Python 3.10+ and ffmpeg. No GPU needed: on a plain CPU it works but is slow (about 5 seconds per frame). Apple Silicon or an NVIDIA GPU makes it much faster. Everything installs into one `.object-separation` folder in your project, and the skill tells you how to delete it and the model when you're done.
-
-## Licence
-
-MIT.
+# 3. Separación offline por puntos (SAM 2.1 — sin login)
+~/.local/venvs/video-vision/bin/python scripts/separate_video.py \
+  --video clip.mp4 --start 0 --preview --out work/sep
+~/.local/venvs/video-vision/bin/python scripts/separate_video.py \
+  --video clip.mp4 --engine sam2 --points "480,320;120,80" --labels "1,0" --render-mode both --out work/sep
+```

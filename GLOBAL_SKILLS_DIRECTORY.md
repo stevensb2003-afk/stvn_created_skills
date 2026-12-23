@@ -1,7 +1,7 @@
 # 🌐 Directorio Global Completo de Skills y Plugins
 
-> **Generado automáticamente:** `2026-12-23T14:50:07-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
-> Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`90`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`21` plugins / `120` skills / `12` subagentes), skills built-in (`20`) y skills locales privadas (`1`).
+> **Generado automáticamente:** `2026-12-23T16:20:27-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
+> Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`90`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`21` plugins / `121` skills / `12` subagentes), skills built-in (`21`) y skills locales privadas (`1`).
 
 ---
 
@@ -11,8 +11,8 @@
 | :--- | ---: | :--- | :--- |
 | **1. Mis Skills Propias (`AI Skills/skills/`)** | **90** | 8 categorías en `stvn_created_skills` | Sí (núcleo del repo) |
 | **2. Globales en esta compu (`~/.gemini/config/skills/`)** | **180** (+55 `gstack`) | Instancia global Antigravity | Propias + Packs externos |
-| **3. Plugins de Antigravity (`~/.gemini/config/plugins/`)** | **21 plugins** (120 skills, 12 agentes) | Marketplace / GitHub (ej. EGM, Affinity) | Guía + comandos en `EXTERNAL_ECOSYSTEM.md` |
-| **4. Built-in Antigravity** | **20** | `~/.gemini/antigravity/builtin/skills/` | Nativas del IDE (no requiere instalar) |
+| **3. Plugins de Antigravity (`~/.gemini/config/plugins/`)** | **21 plugins** (121 skills, 12 agentes) | Marketplace / GitHub (ej. EGM, Affinity) | Guía + comandos en `EXTERNAL_ECOSYSTEM.md` |
+| **4. Built-in Antigravity** | **21** | `~/.gemini/antigravity/builtin/skills/` | Nativas del IDE (no requiere instalar) |
 | **5. Privadas Locales** | **1** | Solo máquina local | **NO** (datos personales) |
 
 ---
@@ -108,7 +108,7 @@
 | `video_edit_forensic_analyzer` | `PASS` | references/ (2), scripts/ (1) | Analizador forense multi-video frame por frame para extraer contexto completo (coding, UI/SaaS, motion graphics, efectos, animaciones, transiciones, paleta, tipografía, audio/SFX y transcripción) desde links de YouTub... |
 | `video_edit_ghost_editor` | `WARN` | references/ (8), scripts/ (99), examples/ (10) | Open-source AI video editor for Claude Code. Turns a raw talking-head phone recording (retakes, pauses, false starts) into a finished vertical 1080x1920 reel for Instagram, TikTok or Shorts: the best take of each sent... |
 | `video_edit_motion_broll` | `PASS` | scripts/ (5), examples/ (7) | Turn a talking-head video and its transcript into motion-graphic B-roll timed to the speaker's words, in a continuous one-shape style (one element that morphs and never cuts, driven by a cursor, spring motion). Use wh... |
-| `video_edit_object_separation` | `PASS` | Solo `SKILL.md` | Separate a person, product or hand from the background in a video, on the user's own computer with SAM 2. Scans the machine first to pick the right model size, then outputs the same video with the separated subject hi... |
+| `video_edit_object_separation` | `PASS` | references/ (1), scripts/ (1) | Separa y rastrea personas, productos, manos o múltiples objetos fotograma por fotograma de forma 100% local usando Meta SAM 3 (prompts de texto abierto + multi-objeto) y Meta SAM 2.1 (puntos de clic offline sin login)... |
 | `video_edit_sfx` | `PASS` | scripts/ (2), sfx/ (110) | Add a measured sound pass to a motion-graphics video made with Claude Code (HyperFrames, Remotion, GSAP, Claude Motion or the motion-broll skill). Builds a cue list, checks the music's beat grid against the kick drums... |
 | `video_edit_sound_effects` | `PASS` | references/ (3), scripts/ (3) | Skill universal y portable (Antigravity, Claude Code, Codex, Cursor y cualquier agente IA) para ingeniería de sonido profesional y diseño de efectos de sonido (SFX) en videos, motion graphics, reels, promos, explainer... |
 | `video_edit_threejs` | `PASS` | references/ (13) | Up-to-date Three.js r186 knowledge (WebGL & WebGPU/TSL) for 3D scenes, lighting, camera moves, animation, geometry, materials, shaders, textures, post-processing, asset loading/optimization, interaction, React Three F... |
@@ -200,7 +200,7 @@ Consulta los comandos listos para copiar en [`EXTERNAL_ECOSYSTEM.md`](./EXTERNAL
 | `gcalendar` | Google Calendar | 1 | 0 | Marketplace / Local (`gcalendar`) |
 | `gdocs` | Google Docs | 1 | 0 | Marketplace / Local (`gdocs`) |
 | `gdrive` | Google Drive | 1 | 0 | Marketplace / Local (`gdrive`) |
-| `gemini-api` | Gemini API | 5 | 0 | https://github.com/google-gemini/gemini-skills (`gemini-api-cli`, `gemini-api-dev`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `genie-4-live-world`) |
+| `gemini-api` | Gemini API | 6 | 0 | https://github.com/google-gemini/gemini-skills (`gemini-api-cli`, `gemini-api-dev`, `gemini-embeddings-rag`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `genie-4-live-world`) |
 | `gmail` | Gmail | 1 | 0 | Marketplace / Local (`gmail`) |
 | `google-antigravity-sdk` | Google Antigravity SDK | 1 | 0 | Marketplace / Local (`google-antigravity-sdk`) |
 | `google_maps_platform` | google_maps_platform | 0 | 0 | Marketplace / Local  |
@@ -219,6 +219,6 @@ Consulta los comandos listos para copiar en [`EXTERNAL_ECOSYSTEM.md`](./EXTERNAL
 
 ---
 
-## 5. Skills Built-in de Antigravity (20)
+## 5. Skills Built-in de Antigravity (21)
 
-`agy-customizations`, `antigravity_guide`, `automation`, `conversations`, `document_deliverables`, `generative_ui`, `mcp-app-development`, `migrate-agent-settings`, `migrate-workflows`, `native_swarm`, `native_swarm_coordination`, `native_swarm_sizing`, `permissioned-github`, `plugin`, `run-workflow`, `swarm_monitor`, `swarm_narrator`, `swarm_pane`, `theme`, `ui-plugin-navigation`
+`agy-customizations`, `antigravity_guide`, `automation`, `conversations`, `document_deliverables`, `generative_ui`, `mcp-app-development`, `memory`, `migrate-agent-settings`, `migrate-workflows`, `native_swarm`, `native_swarm_coordination`, `native_swarm_sizing`, `permissioned-github`, `plugin`, `run-workflow`, `swarm_monitor`, `swarm_narrator`, `swarm_pane`, `theme`, `ui-plugin-navigation`

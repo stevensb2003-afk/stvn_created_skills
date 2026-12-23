@@ -36,7 +36,7 @@ Ofrece exactamente estos **6 paquetes por caso de uso** (el usuario puede elegir
 2. **🎬 Pack Completo de Video, Motion Graphics & Audio**
    * **Del repo (51 skills en 3 categorías):**
      * `creative-agency-video/` (**30 skills**: Creative Agency OS, Brandkit y suite HyperFrames con `figma`, `reverse-any-video`, `style-sampling`).
-     * `video-editing/` (**10 skills**: Análisis Forense Multi-Video, Transiciones Maestras `1:2` & Ritmo Continuo, FFmpeg local, Claude Shorts, Ghost Editor, Motion B-Roll, SAM 2 Object Separation, SFX CC0, Sound Effects Openverse-First y Three.js r186).
+     * `video-editing/` (**10 skills**: Análisis Forense Multi-Video, Transiciones Maestras `1:2` & Ritmo Continuo, FFmpeg local, Claude Shorts, Ghost Editor, Motion B-Roll, Meta SAM 3 + SAM 2.1 Object Separation, SFX CC0, Sound Effects Openverse-First y Three.js r186).
      * `motion-graphics-styles/` (**11 skills `/motion-gra-*`**: estilos visuales listos para producción 9:16 / 16:9 con galerías y demos HyperFrames, incluyendo Editorial Map Creator Story, Cobalt 2.5D Node Explainer y Pack Viral + 20+1 FX v2).
    * **Externos y dependencias disponibles:** *HyperFrames CLI/Skills oficiales*, *Remotion Agent Skills* (`remotion-dev/skills`) y *Audio Stack Pro* (Openverse CC0 starter + Clipwing `real-sfx` + `earshot` MCP).
 3. **🧩 Pack Desarrollo CRM Omnicanal, SaaS, Facturación CR & Cloud**
