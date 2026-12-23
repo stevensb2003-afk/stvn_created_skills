@@ -1,7 +1,7 @@
 # 🌐 Directorio Global Completo de Skills y Plugins
 
-> **Generado automáticamente:** `2026-12-21T09:01:39-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
-> Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`85`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`20` plugins / `119` skills / `12` subagentes), skills built-in (`20`) y skills locales privadas (`1`).
+> **Generado automáticamente:** `2026-12-23T14:20:54-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
+> Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`85`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`21` plugins / `120` skills / `12` subagentes), skills built-in (`20`) y skills locales privadas (`1`).
 
 ---
 
@@ -11,7 +11,7 @@
 | :--- | ---: | :--- | :--- |
 | **1. Mis Skills Propias (`AI Skills/skills/`)** | **85** | 8 categorías en `stvn_created_skills` | Sí (núcleo del repo) |
 | **2. Globales en esta compu (`~/.gemini/config/skills/`)** | **175** (+55 `gstack`) | Instancia global Antigravity | Propias + Packs externos |
-| **3. Plugins de Antigravity (`~/.gemini/config/plugins/`)** | **20 plugins** (119 skills, 12 agentes) | Marketplace / GitHub (ej. EGM, Affinity) | Guía + comandos en `EXTERNAL_ECOSYSTEM.md` |
+| **3. Plugins de Antigravity (`~/.gemini/config/plugins/`)** | **21 plugins** (120 skills, 12 agentes) | Marketplace / GitHub (ej. EGM, Affinity) | Guía + comandos en `EXTERNAL_ECOSYSTEM.md` |
 | **4. Built-in Antigravity** | **20** | `~/.gemini/antigravity/builtin/skills/` | Nativas del IDE (no requiere instalar) |
 | **5. Privadas Locales** | **1** | Solo máquina local | **NO** (datos personales) |
 
@@ -196,6 +196,7 @@ Consulta los comandos listos para copiar en [`EXTERNAL_ECOSYSTEM.md`](./EXTERNAL
 | `gdocs` | Google Docs | 1 | 0 | Marketplace / Local (`gdocs`) |
 | `gdrive` | Google Drive | 1 | 0 | Marketplace / Local (`gdrive`) |
 | `gemini-api` | Gemini API | 5 | 0 | https://github.com/google-gemini/gemini-skills (`gemini-api-cli`, `gemini-api-dev`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `genie-4-live-world`) |
+| `gmail` | Gmail | 1 | 0 | Marketplace / Local (`gmail`) |
 | `google-antigravity-sdk` | Google Antigravity SDK | 1 | 0 | Marketplace / Local (`google-antigravity-sdk`) |
 | `google_maps_platform` | google_maps_platform | 0 | 0 | Marketplace / Local  |
 | `gsheets` | Google Sheets | 1 | 0 | Marketplace / Local (`gsheets`) |

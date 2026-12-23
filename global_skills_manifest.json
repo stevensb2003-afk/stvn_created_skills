@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T09:01:39-06:00",
+  "generated_at": "2026-12-23T14:20:54-06:00",
   "summary": {
     "repo_skills_count": 85,
     "repo_categories_count": 8,
@@ -9,8 +9,8 @@
     "agents_skills_count": 43,
     "claude_skills_count": 43,
     "codex_skills_count": 0,
-    "plugins_count": 20,
-    "plugin_skills_count": 119,
+    "plugins_count": 21,
+    "plugin_skills_count": 120,
     "plugin_agents_count": 12,
     "builtin_skills_count": 20,
     "external_pack_skills_count": 50,
@@ -3641,6 +3641,21 @@
       "agents": []
     },
     {
+      "id": "gmail",
+      "display_name": "Gmail",
+      "version": "0.0.10",
+      "repository": null,
+      "description": "Search, read, draft, and send emails in Gmail.",
+      "skills": [
+        {
+          "id": "gmail",
+          "description": "Read, search, send, and manage Gmail messages, drafts, labels, and emoji reactions using a Go CLI. Use when reading emails, searching inbox, sending messages, reacting to messages with emoji, managing drafts, forwardi...",
+          "sha256": "934253929d08188f"
+        }
+      ],
+      "agents": []
+    },
+    {
       "id": "google-antigravity-sdk",
       "display_name": "Google Antigravity SDK",
       "version": "0.0.9",
@@ -6031,7 +6046,9 @@
       "modified": []
     },
     "plugins": {
-      "added": [],
+      "added": [
+        "gmail"
+      ],
       "removed": [],
       "modified": []
     },
