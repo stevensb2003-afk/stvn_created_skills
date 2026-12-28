@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T16:20:27-06:00",
+  "generated_at": "2026-12-28T09:00:36-06:00",
   "summary": {
     "repo_skills_count": 90,
     "repo_categories_count": 8,
@@ -6265,23 +6265,17 @@
     "repo": {
       "added": [],
       "removed": [],
-      "modified": [
-        "video_edit_object_separation"
-      ]
+      "modified": []
     },
     "global_skills": {
       "added": [],
       "removed": [],
-      "modified": [
-        "video_edit_object_separation"
-      ]
+      "modified": []
     },
     "plugins": {
       "added": [],
       "removed": [],
-      "modified": [
-        "gemini-api"
-      ]
+      "modified": []
     },
     "untracked_new": []
   }

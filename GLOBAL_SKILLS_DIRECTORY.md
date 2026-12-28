@@ -1,6 +1,6 @@
 # 🌐 Directorio Global Completo de Skills y Plugins
 
-> **Generado automáticamente:** `2026-12-23T16:20:27-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
+> **Generado automáticamente:** `2026-12-28T09:00:36-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
 > Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`90`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`21` plugins / `121` skills / `12` subagentes), skills built-in (`21`) y skills locales privadas (`1`).
 
 ---
