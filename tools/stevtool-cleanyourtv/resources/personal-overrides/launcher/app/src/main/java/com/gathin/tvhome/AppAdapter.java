@@ -186,6 +186,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     static final float MIN_HEIGHT_FIT = 0.85f;
 
     private final Context ctx;
+    private final boolean minimalUi;
     private final int rowsBelowDock;
     private final boolean dockTitle;
     /** The owner's saved order (reorder button, Order): key -> rank. Empty when there is none or it no longer applies. */
@@ -223,6 +224,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     AppAdapter(Context ctx, TileListener listener, int dockSize, Config cfg) {
         this.ctx = ctx;
+        this.minimalUi = UiEdition.isMinimal(ctx, cfg);
         this.listener = listener;
         this.dockSize = dockSize;
         this.favourites = cfg.dockApps;
@@ -234,10 +236,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.showInputTiles = cfg.showInputTiles;
         this.showLibrary = cfg.appLibrary;
         this.reducedMotion = cfg.reducedMotion;
-        this.rowsBelowDock = cfg.rowsBelowDock;
-        this.dockTitle = cfg.dockTitle;
-        this.dockRow = cfg.dockRow;
-        this.cinematic = cfg.cinematicHome;
+        this.rowsBelowDock = this.minimalUi ? 0 : cfg.rowsBelowDock;
+        this.dockTitle = !this.minimalUi && cfg.dockTitle;
+        this.dockRow = !this.minimalUi && cfg.dockRow;
+        this.cinematic = !this.minimalUi && cfg.cinematicHome;
         this.launchActions = cfg.launchActions;
         this.appLabels = cfg.appLabels;
         this.appBanners = cfg.appBanners;
@@ -594,11 +596,34 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             btnSettings.setOnKeyListener(keyListener);
             return new RecyclerView.ViewHolder(row) { };
         }
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_app, parent, false);
+        boolean useMinimalTileLayout = minimalUi || SharedTileStyler.usesCustomStyling(ctx);
+        View v = LayoutInflater.from(parent.getContext()).inflate(
+                useMinimalTileLayout ? R.layout.item_app_minimal : R.layout.item_app, parent, false);
         float density = parent.getResources().getDisplayMetrics().density;
         int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
         int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
-        int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
+        if (inner < Math.round(320 * density)) {
+            int screenW = parent.getResources().getDisplayMetrics().widthPixels;
+            String ly = minimalUi ? CalendarStore.minimalLayout(ctx) : "classic";
+            float chromeDp = !minimalUi ? 112f
+                    : "swiss".equals(ly) ? 352f
+                    : "pure".equals(ly) ? 88f : 112f;
+            inner = Math.max(Math.round(320 * density),
+                    screenW - Math.round(chromeDp * density) - parent.getPaddingLeft() - parent.getPaddingRight());
+        }
+        int w;
+        if (minimalUi && dockSize > 0) {
+            // Horizontal circular carousel: guarantee a physical 18dp gap between tiles for 4/5/6/7 visible slots
+            int gapPx = Math.round(18f * density);
+            int slotW = Math.max(Math.round(88 * density), (inner - gapPx * Math.max(0, dockSize - 1)) / dockSize);
+            w = Math.min(Math.round(188 * density), Math.round(slotW / 1.04f));
+            v.setLayoutParams(new RecyclerView.LayoutParams(w + gapPx, ViewGroup.LayoutParams.WRAP_CONTENT));
+        } else {
+            w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density);
+            v.setLayoutParams(new RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        int h = minimalUi ? Math.round(w * 0.56f) : tileHeightPx(w);
         View card = v.findViewById(R.id.card);
         ViewGroup.LayoutParams cardLp = card.getLayoutParams();
         cardLp.width = w;
@@ -607,11 +632,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         View name = v.findViewById(R.id.name);
         ViewGroup.MarginLayoutParams nameLp = (ViewGroup.MarginLayoutParams) name.getLayoutParams();
         nameLp.width = w;
-        nameLp.topMargin = h + Math.round((dockRow ? 7 : 4) * density);
+        nameLp.topMargin = h + Math.round((dockRow ? 7 : 6) * density);
         if (!dockRow) {
             // Compact spacing (COMPACT_ITEM_EXTRA_DP): 4dp item padding and a 20dp name instead of 8dp and 22dp.
             nameLp.height = Math.round(20 * density);
-            int pad = Math.round(4 * density);
+            int pad = Math.round((minimalUi ? 6 : 4) * density);
             v.setPadding(v.getPaddingLeft(), pad, v.getPaddingRight(), pad);
         }
         name.setLayoutParams(nameLp);
@@ -639,25 +664,30 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.name.setText(e.name);
         h.name.setVisibility(dockRow && position < dockSize ? View.INVISIBLE : View.VISIBLE);   // the dock has no labels
         boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
-        h.name.setAlpha(focused ? 1f : 0f);
-        h.card.setScaleX(focused && animations ? focusScale() : 1f);
-        h.card.setScaleY(focused && animations ? focusScale() : 1f);
-        h.card.setTranslationY(focused && advancedEffects ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
-        h.card.setTranslationZ(focused && advancedEffects ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
-        h.banner.setScaleX(focused && advancedEffects ? 1.035f : 1f);
-        h.banner.setScaleY(focused && advancedEffects ? 1.035f : 1f);
-        if (e.banner != null) {
-            h.banner.setImageDrawable(e.banner);
-            h.banner.setVisibility(View.VISIBLE);
-            h.icon.setVisibility(View.GONE);
-            h.label.setVisibility(View.GONE);
-        } else {
-            h.banner.setImageDrawable(null);
-            h.banner.setVisibility(View.GONE);
-            h.icon.setImageDrawable(e.icon);
-            h.icon.setVisibility(View.VISIBLE);
-            h.label.setText(e.label);
-            h.label.setVisibility(View.VISIBLE);
+        if (SharedTileStyler.usesCustomStyling(ctx) && "app".equals(CalendarStore.minimalAccent(ctx))) {
+            ambientColorAt(position); // ensure e.ambient is populated for dynamic app-color focus accent
+        }
+        if (!UiEdition.bindAppTile(ctx, h, e, focused)) {
+            h.name.setAlpha(focused ? 1f : 0f);
+            h.card.setScaleX(focused && animations ? focusScale() : 1f);
+            h.card.setScaleY(focused && animations ? focusScale() : 1f);
+            h.card.setTranslationY(focused && advancedEffects ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
+            h.card.setTranslationZ(focused && advancedEffects ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
+            h.banner.setScaleX(focused && advancedEffects ? 1.035f : 1f);
+            h.banner.setScaleY(focused && advancedEffects ? 1.035f : 1f);
+            if (e.banner != null) {
+                h.banner.setImageDrawable(e.banner);
+                h.banner.setVisibility(View.VISIBLE);
+                h.icon.setVisibility(View.GONE);
+                h.label.setVisibility(View.GONE);
+            } else {
+                h.banner.setImageDrawable(null);
+                h.banner.setVisibility(View.GONE);
+                h.icon.setImageDrawable(e.icon);
+                h.icon.setVisibility(View.VISIBLE);
+                h.label.setText(e.label);
+                h.label.setVisibility(View.VISIBLE);
+            }
         }
         h.card.setOnClickListener(v -> launch(e));
         if (e.kind == Entry.INPUT) {
@@ -712,12 +742,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     @Override
     public int getItemCount() {
-        return items.size() + 1;
+        return minimalUi ? items.size() : (items.size() + 1);
     }
 
     int appCount() { return items.size(); }
 
-    boolean isLibraryAt(int position) { return position == items.size(); }
+    boolean isLibraryAt(int position) { return !minimalUi && position == items.size(); }
 
     @Override public int getItemViewType(int position) { return isLibraryAt(position) ? 1 : 0; }
 
@@ -918,43 +948,42 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 view.animate().cancel();
                 banner.animate().cancel();
                 name.animate().cancel();
-                float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
-                float s = focused ? scale : 1f;
-                if (!animations) {
-                    view.setScaleX(1f);
-                    view.setScaleY(1f);
-                    view.setTranslationY(0f);
-                    view.setTranslationZ(0f);
-                    banner.setScaleX(1f);
-                    banner.setScaleY(1f);
-                    name.setAlpha(focused ? 1f : 0f);
-                    name.setTranslationY(0f);
-                } else if (reducedMotion) {
-                    view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects ? -4f * density : 0f)
-                            .translationZ(focused && advancedEffects ? 8f * density : 0f)
-                            .setDuration(focused ? 120 : 80)
-                            .setInterpolator(new DecelerateInterpolator())
-                            .withLayer().start();
-                    name.animate().alpha(focused ? 1f : 0f).setDuration(100).start();
-                    // Same place as the full motion's slide ends: the layout's -6dp is only its starting point, and
-                    // left there the name overlaps the zoomed tile.
-                    // Only on focus: snapping it back to -6dp while it fades out would jump it up over the tile.
-                    if (focused) name.setTranslationY(density * 4f);
-                } else {
-                    view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects ? -4f * density : 0f)
-                            .translationZ(focused && advancedEffects ? 8f * density : 0f)
-                            .setDuration(advancedEffects ? (focused ? 220 : 170) : (focused ? 260 : 180))
-                            .setInterpolator(new OvershootInterpolator(focused ? (advancedEffects ? 0.7f : 1.6f) : 0f))
-                            .withLayer().start();
-                    if (advancedEffects) {
-                        banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
-                                .setDuration(280).start();
+                if (!UiEdition.handleTileFocusVisual(view.getContext(), this, focused, animations, reducedMotion)) {
+                    float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
+                    float s = focused ? scale : 1f;
+                    if (!animations) {
+                        view.setScaleX(1f);
+                        view.setScaleY(1f);
+                        view.setTranslationY(0f);
+                        view.setTranslationZ(0f);
+                        banner.setScaleX(1f);
+                        banner.setScaleY(1f);
+                        name.setAlpha(focused ? 1f : 0f);
+                        name.setTranslationY(0f);
+                    } else if (reducedMotion) {
+                        view.animate().scaleX(s).scaleY(s)
+                                .translationY(focused && advancedEffects ? -4f * density : 0f)
+                                .translationZ(focused && advancedEffects ? 8f * density : 0f)
+                                .setDuration(focused ? 120 : 80)
+                                .setInterpolator(new DecelerateInterpolator())
+                                .withLayer().start();
+                        name.animate().alpha(focused ? 1f : 0f).setDuration(100).start();
+                        if (focused) name.setTranslationY(density * 4f);
+                    } else {
+                        view.animate().scaleX(s).scaleY(s)
+                                .translationY(focused && advancedEffects ? -4f * density : 0f)
+                                .translationZ(focused && advancedEffects ? 8f * density : 0f)
+                                .setDuration(advancedEffects ? (focused ? 220 : 170) : (focused ? 260 : 180))
+                                .setInterpolator(new OvershootInterpolator(focused ? (advancedEffects ? 0.7f : 1.6f) : 0f))
+                                .withLayer().start();
+                        if (advancedEffects) {
+                            banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
+                                    .setDuration(280).start();
+                        }
+                        name.animate().alpha(focused ? 1f : 0f)
+                                .translationY(focused ? density * 4f : -density * 6f)
+                                .setDuration(220).start();
                     }
-                    name.animate().alpha(focused ? 1f : 0f)
-                            .translationY(focused ? density * 4f : -density * 6f)
-                            .setDuration(220).start();
                 }
                 int pos = getBindingAdapterPosition();
                 if (focused && listener != null && pos != RecyclerView.NO_POSITION) {

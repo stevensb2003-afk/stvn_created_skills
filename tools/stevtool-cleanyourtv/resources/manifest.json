@@ -1,0 +1,524 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-31T00:08:53Z",
+  "upstream_repo": "https://github.com/Gathin23/cleanyourtv",
+  "base_upstream_commit": "687b5ee2a3f3151f5d5e09d82b693d60fa626bdb",
+  "core_version": "3.0.0",
+  "version_code": 11,
+  "architecture": "unified-2in1-single-apk",
+  "apk_size_bytes": 786276,
+  "patch_file": "cleanyourtv-personal.patch",
+  "counts": {
+    "tracked_modified": 20,
+    "new_files": 52,
+    "total_overrides": 72,
+    "total_bytes": 934770,
+    "skipped_untracked": 13079
+  },
+  "files": [
+    {
+      "path": "examples/xiaomi-tv-a-pro-2026/debloat.txt",
+      "kind": "modified",
+      "size_bytes": 3556,
+      "sha256": "10ed33c09e40dc839aa09131dbe9a8bdfa8a828e7f392e6f2150d21ffd19fc3b",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/build.gradle",
+      "kind": "modified",
+      "size_bytes": 1764,
+      "sha256": "4d9a43ad91ab48b9feb9450d5a5949582e2aff3b0f02b72eb00f23f3427ff884",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/AndroidManifest.xml",
+      "kind": "modified",
+      "size_bytes": 7451,
+      "sha256": "8f333b2f2f9604916f27095ead7386a886f6e61d67a8a0c773071f4bf0e3bd49",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java",
+      "kind": "modified",
+      "size_bytes": 50234,
+      "sha256": "b411c02833a6260b337fbecc84817c5f82d8a61dac7013f6da81bfe7e96131b3",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/Config.java",
+      "kind": "modified",
+      "size_bytes": 25819,
+      "sha256": "669d1f06e9ca67b6d3f08dc31d3b694c42637dffbcae7a14fa72c9a2675ef772",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java",
+      "kind": "modified",
+      "size_bytes": 4432,
+      "sha256": "a5d5f5d8a965a9058d577bde3ba1c8759edc09953aa265ff18de72f8812c5aca",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java",
+      "kind": "modified",
+      "size_bytes": 24267,
+      "sha256": "efb4fd7614ddd42660c296dd09f86e0c2c896a46cc2800b43b0471dad1b2b2b6",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java",
+      "kind": "modified",
+      "size_bytes": 172948,
+      "sha256": "c02058b65eca9f2db2921592ec375d77082736a8e5ecd4ccd88bf6c3bda4f959",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_lock.xml",
+      "kind": "modified",
+      "size_bytes": 525,
+      "sha256": "12febc841b3d477e408b14fa5e6ac6423661dd9b0b383f870bb81effb372aff9",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/layout-iw/activity_main.xml",
+      "kind": "modified",
+      "size_bytes": 15973,
+      "sha256": "f3126b9504e790b19bdffabca4171399e099e7ad129865b197b79ce2060ea689",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/layout/activity_launcher_settings.xml",
+      "kind": "modified",
+      "size_bytes": 7273,
+      "sha256": "34bf630cdef8501c73200eb63f8a05a41aa549d30f1ceaa810994778f184fd4b",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/layout/activity_main.xml",
+      "kind": "modified",
+      "size_bytes": 17516,
+      "sha256": "23f7568eb4935fa7087ba23000f6d0b286c21f2ac050a572ebb8c2fe731f1782",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/layout/item_input.xml",
+      "kind": "modified",
+      "size_bytes": 2108,
+      "sha256": "5b2f1a677a6733387ae5c6986493e5c2cdddb2deed6cd8ee0a6b2a85d9416e8c",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/layout/row_app_library.xml",
+      "kind": "modified",
+      "size_bytes": 1976,
+      "sha256": "5120e9213b58f9a9b88aaf63955ad7f7c4b9aa5043e7fcdbb947d9f76ab3a611",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/raw/keep.xml",
+      "kind": "modified",
+      "size_bytes": 468,
+      "sha256": "8180f9903c3c476619dfeb465ba95f22c78f9217f1c9f829c1add2fd8f811060",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/values-es/strings.xml",
+      "kind": "modified",
+      "size_bytes": 13900,
+      "sha256": "508c69d98ce5b2bfa4a6212cd6b2e107019598dd84b64149d5f8b863b3a265be",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/values/config.xml",
+      "kind": "modified",
+      "size_bytes": 11766,
+      "sha256": "fea7b5545910abfc8ace367dcd2d73fd8a2d35708d99c191d893785b110940fa",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/values/strings.xml",
+      "kind": "modified",
+      "size_bytes": 16886,
+      "sha256": "6d85766c0262b8de94b4c8001e8cae71fd19fd178c48ae258224dae03e6d0824",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/values/styles.xml",
+      "kind": "modified",
+      "size_bytes": 4210,
+      "sha256": "f9b8f89819edbeeb719da6d24160706bddb410608c336506001e0d58085e4f97",
+      "executable": false
+    },
+    {
+      "path": "launcher/build-and-install.sh",
+      "kind": "modified",
+      "size_bytes": 11738,
+      "sha256": "500a00f6809f8cd6aa302b9e3c173589a135305c21865fe51b23890033c919b3",
+      "executable": true
+    },
+    {
+      "path": "CHANGELOG.md",
+      "kind": "new",
+      "size_bytes": 10991,
+      "sha256": "7ebf380a65f93a625a114e565de88e8e75e129b588efef4fa779d67692e598bd",
+      "executable": false
+    },
+    {
+      "path": "EDITIONS.json",
+      "kind": "new",
+      "size_bytes": 2164,
+      "sha256": "576f0e9eac5c31bd471500e43fec3e969ad5146cd49ebb1d3858cb20fcf909b8",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/BackdropRendererView.java",
+      "kind": "new",
+      "size_bytes": 15819,
+      "sha256": "a644443d7391ccfea757419bbca5c7a9960ab8b06af1e79ed094528e0a16510d",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/CalendarAgendaDialog.java",
+      "kind": "new",
+      "size_bytes": 13531,
+      "sha256": "46b7486325a6b070e8388a4b308cd627a05b81ff8ac784a4938652267795c1dd",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/CalendarDayGrouper.java",
+      "kind": "new",
+      "size_bytes": 4292,
+      "sha256": "0a588fd2c51f4ceeb2acd717cdbc823be1f944a6f5deebd2d5132b10abe8507b",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/CalendarEvent.java",
+      "kind": "new",
+      "size_bytes": 5223,
+      "sha256": "9aa213ecc1b6188151e16fd106ec59a16a727d70f0bfff80e75e0e1c83083aad",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/CalendarPairingServer.java",
+      "kind": "new",
+      "size_bytes": 15895,
+      "sha256": "ee71e7e715f2229131ee2139840ce252477ee574346c60346a1b4a5202c2c83f",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/CalendarParser.java",
+      "kind": "new",
+      "size_bytes": 25230,
+      "sha256": "c4dbf21d653a6abd9d007a95bdcc5874090bcd7fb04dd4feacd8dd8acac9827e",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/CalendarStore.java",
+      "kind": "new",
+      "size_bytes": 16994,
+      "sha256": "eb0f41a1139f09bafbbc61f9212cec9c3da6dba885c2fe66820f7deaa6075e0f",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/CalendarUiHelper.java",
+      "kind": "new",
+      "size_bytes": 11489,
+      "sha256": "47b4fdcf09db1037e638997a2ca0d8581f52feacd04bfb8fa3b34078815b4a79",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/DeviceCalendarProvider.java",
+      "kind": "new",
+      "size_bytes": 7924,
+      "sha256": "3e4281412d760c892e364f755b8efb763ee0a0854534d6a88d9437c33bc21511",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/MinimalAppIcons.java",
+      "kind": "new",
+      "size_bytes": 2657,
+      "sha256": "3afbb55ca0fdfc352ab9a2de3e204975dfa7938c44429aa0e031551316156572",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/QrCodeView.java",
+      "kind": "new",
+      "size_bytes": 1639,
+      "sha256": "8b92fc652911ede23708bfa146f0f80a3684d71792da88d713cc1d7e708bc859",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/QrMatrix.java",
+      "kind": "new",
+      "size_bytes": 8141,
+      "sha256": "1da26e116dbafa37f19936cdd26fdb89658d360aaf113c17ae2539c8ec5fddc1",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/SharedTileStyler.java",
+      "kind": "new",
+      "size_bytes": 13181,
+      "sha256": "000a7eb40adf472b8d5dd071a99c4dc4bef976c41e4a50e384b2a13bedc61911",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/UiEdition.java",
+      "kind": "new",
+      "size_bytes": 25874,
+      "sha256": "70b7abf3bef62d34eea12c8df88f1d652fd0eef4b9fabf659a056fc5770d5d45",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/java/com/gathin/tvhome/WeekCalendarView.java",
+      "kind": "new",
+      "size_bytes": 12941,
+      "sha256": "7d34518610f21e75f002b2bf268a1dc3ef346bffb6be2ae1b47b6be601a5d582",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable-nodpi/preset_alpine_mist.webp",
+      "kind": "new",
+      "size_bytes": 52506,
+      "sha256": "ebb2784faa1c4021402e6b41071f96b81d0b4e5f3413e7a65d52e9c556acec97",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable-nodpi/preset_ocean_dusk.webp",
+      "kind": "new",
+      "size_bytes": 54012,
+      "sha256": "4682257430de632bf38f5a60e90213d32c38b4ad75cb8edca517dc916cb420fe",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable-nodpi/preset_silk_obsidian.webp",
+      "kind": "new",
+      "size_bytes": 57124,
+      "sha256": "f8e861db545639590f2d8d7d09f32eaa71e8806922999f68f6f1214f5a4009a6",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable-nodpi/preset_warm_arch.webp",
+      "kind": "new",
+      "size_bytes": 125766,
+      "sha256": "10a06a2fd98c3b202ab32915e88f97273287265ee3f7700a7241c9f54d7cf4e0",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/bg_rail_btn.xml",
+      "kind": "new",
+      "size_bytes": 555,
+      "sha256": "8baa1c5354367e6b0645124bb8bc811c6e014ed319682c16a77ee3f325575d58",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/bg_smoked_card.xml",
+      "kind": "new",
+      "size_bytes": 642,
+      "sha256": "c44e6ac23a0b06363929dab0056172164b2c4951c97f28f29c5fc788983d27b5",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/bg_top_bare.xml",
+      "kind": "new",
+      "size_bytes": 654,
+      "sha256": "99af159f62d4ca9fee8c168741da2d85e11f8c5a5c4c1c60c3c3a75ec03e2da8",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/color_rail_icon.xml",
+      "kind": "new",
+      "size_bytes": 297,
+      "sha256": "e3b7930e3016a1130858f3b81e3ff5f271f83dbb5f37e71561145bcd04959632",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/color_top_bare.xml",
+      "kind": "new",
+      "size_bytes": 228,
+      "sha256": "4908e30958d8af0163c375a87dd192876e124a9ba935a14a9dcb87b153346ef3",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/glass_panel_minimal.xml",
+      "kind": "new",
+      "size_bytes": 370,
+      "sha256": "86bd6d2e43655d98b9ab040ae3c323c75ed38b794eadbfff3a01d09c1124dad0",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_bluetooth.xml",
+      "kind": "new",
+      "size_bytes": 474,
+      "sha256": "eefff5a83a42328bd3b4cc40546e7167c4f9b945f9540e3f5de9c19d71da73ff",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_cast.xml",
+      "kind": "new",
+      "size_bytes": 522,
+      "sha256": "6f19994c184ab3571c3991344c7b3654f1d95fad9ae9d141d83a55f63207a43c",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_crunchyroll.xml",
+      "kind": "new",
+      "size_bytes": 513,
+      "sha256": "46a3fb2d85797a126ba1ae65ef314743c79ea9af7be3efa1fedb36085f64843d",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_disney.xml",
+      "kind": "new",
+      "size_bytes": 502,
+      "sha256": "1ee1d9e6b757233f3251fdc8001e762e97ddcc727e144798ddfe74b6c907827e",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_hdmi.xml",
+      "kind": "new",
+      "size_bytes": 462,
+      "sha256": "74689700b44424b7276f990a6e90f80dc9cb41cb54011e8a23856933ad9f70c5",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_jellyfin.xml",
+      "kind": "new",
+      "size_bytes": 454,
+      "sha256": "d22562d5049f7629d05d3c695991c001777f885284258928c6096eb171dded47",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_livetv.xml",
+      "kind": "new",
+      "size_bytes": 543,
+      "sha256": "1c63512df1515667a5c70ee1b886f22cce4c08ff6590a3d91e4df0d0406966e2",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_netflix.xml",
+      "kind": "new",
+      "size_bytes": 447,
+      "sha256": "28a3e1ccd3c1d70629f5d624d9f391fd4ba09ab6862f2ce633f796d083ee0655",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_playstore.xml",
+      "kind": "new",
+      "size_bytes": 446,
+      "sha256": "4ac2d01a52b1b9a1d850adbbe3deaab949160a86fcc89dbb0b8af5285b8835a9",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_prime.xml",
+      "kind": "new",
+      "size_bytes": 559,
+      "sha256": "20acd67e23f8cbbc01f89de9501fdcea8a0e583bb01ffd046367b684ef96074d",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_spotify.xml",
+      "kind": "new",
+      "size_bytes": 655,
+      "sha256": "412176902bde1859c90474adb653652b0cb05c5b2b48fad575dbcda86b8792a5",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_twitch.xml",
+      "kind": "new",
+      "size_bytes": 492,
+      "sha256": "28a1f1a3de974d25ac6c4d5a7b238dffd55cdb9205766c6aaab2002be78910d7",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_min_youtube.xml",
+      "kind": "new",
+      "size_bytes": 549,
+      "sha256": "3d8d28bff73941534837966a0d96005e614ae5b5efbb23190a00698cb5b5f0fb",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_rail_calendar.xml",
+      "kind": "new",
+      "size_bytes": 566,
+      "sha256": "74d5ed67051537217970d534fe635d947c6aee755947390730711c3af154e505",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_rail_eye.xml",
+      "kind": "new",
+      "size_bytes": 587,
+      "sha256": "6944e64190b35e3819089836732dad118749da08b791d5c2692631e29af40113",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_rail_grid.xml",
+      "kind": "new",
+      "size_bytes": 504,
+      "sha256": "797f2f7ea4e36b98514796f76cf053ea56ca2979015f5552cce1594762b3e97b",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable/ic_timer.xml",
+      "kind": "new",
+      "size_bytes": 540,
+      "sha256": "4570207d6b218b7b142aa675d3601182146d3a27ff858f8d6bdbdd23aeacd900",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/layout/activity_main_minimal.xml",
+      "kind": "new",
+      "size_bytes": 28435,
+      "sha256": "06456698ced5e31d7ea7ccecaceac4d4030b7c9daf4dc14e656c106b304caf3b",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/layout/item_app_minimal.xml",
+      "kind": "new",
+      "size_bytes": 2592,
+      "sha256": "67d742147bfa48e713c30045cfd8d4b86a1026a35d7cd8bba2fb69555229cdad",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/main/res/values/ids.xml",
+      "kind": "new",
+      "size_bytes": 415,
+      "sha256": "505195767d26c3a8cbef4c8cfdedb1ff1a07c68014281f29c2e2ca2c2d4c06ff",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/test/java/com/gathin/tvhome/CalendarDayGrouperTest.java",
+      "kind": "new",
+      "size_bytes": 4831,
+      "sha256": "2a8797d4ce22714d9a502cd37e34de3f65ae4f8791242f11bd1178ccc547305f",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/test/java/com/gathin/tvhome/CalendarParserTest.java",
+      "kind": "new",
+      "size_bytes": 3653,
+      "sha256": "c34876013338da6243bd39fd587e49f37d83dc6965b851be228ad5e5bf1dbe6c",
+      "executable": false
+    },
+    {
+      "path": "launcher/app/src/test/java/com/gathin/tvhome/QrMatrixTest.java",
+      "kind": "new",
+      "size_bytes": 839,
+      "sha256": "503a3bc0f9ab74a6e3457673898b668fb1fb8994db0553de6a9d672186f6d533",
+      "executable": false
+    },
+    {
+      "path": "tools/google-calendar-apps-script/Code.gs",
+      "kind": "new",
+      "size_bytes": 2835,
+      "sha256": "df9e4249d1bca82032b683b6d6f4c63e0585c7c8238faa9e606da20e087a0b4a",
+      "executable": false
+    },
+    {
+      "path": "tools/google-calendar-apps-script/README.md",
+      "kind": "new",
+      "size_bytes": 1406,
+      "sha256": "cd1606d3da2a17d1ede9191a99ae20e7df356aaeede57ed57ac1be9ccf324b49",
+      "executable": false
+    }
+  ]
+}

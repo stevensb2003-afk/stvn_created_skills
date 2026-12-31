@@ -1,6 +1,6 @@
 # 🌐 Directorio Global Completo de Skills y Plugins
 
-> **Generado automáticamente:** `2026-12-28T09:00:36-06:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
+> **Generado automáticamente:** `2026-12-30T16:08:59-08:00` mediante [`scripts/catalog_global_skills.py`](./scripts/catalog_global_skills.py).
 > Cubre **todo tu ecosistema en este Mac**: skills propias del repo (`90`), packs externos instalables (`50` + `gstack`), plugins de Antigravity (`21` plugins / `121` skills / `12` subagentes), skills built-in (`21`) y skills locales privadas (`1`).
 
 ---
@@ -62,7 +62,7 @@
 | `steven-skill-architect` | `PASS` | references/ (2), scripts/ (1) | Arquitecto y compilador de skills de élite para el ecosistema AI Skills / stvn_created_skills (Google Antigravity, Claude Code, Codex y Cursor). Convierte dossiers forenses aprobados (de video_edit_forensic_analyzer),... |
 | `steven_agensi_mcp` | `PASS` | references/ (2), scripts/ (2) | Guía maestra y runbook operativo para mantener conectada la integración MCP de Agensi.io (OAuth 2.1 vía mcp-remote), convertir o despersonalizar skills locales (steven-* o plugins) en paquetes estándar SKILL.md multi-... |
 | `stevtool-android-debugger` | `PASS` | references/ (3), scripts/ (2) | Debugger, auditor de rendimiento/telemetría y gestor de debloat reversible universal para cualquier dispositivo Android (Samsung, Xiaomi/Redmi/POCO, Motorola, Google Pixel, OnePlus/OPPO/Realme, Honor, AOSP) vía ADB (U... |
-| `stevtool-cleanyourtv` | `PASS` | scripts/ (1), resources/ (21) | Gestor de instalaciones, debloat y personalizaciones aisladas de CleanYourTV por cada televisor (Android TV / Google TV). Parte de la plantilla base personalizada en ~/Documents/Development/Plugins/cleanyourtv (o $CLE... |
+| `stevtool-cleanyourtv` | `PASS` | references/ (3), scripts/ (2), resources/ (76) | Gestor profesional multi-televisor de CleanYourTV v3.0.0 (Edición Personal 2-en-1: Clásica 3.0.0 + Minimal 2.2.0 en un único APK de ~768 KB) para Android TV y Google TV. Mantiene una arquitectura aislada de 3 niveles... |
 
 ### `creative-agency-video/` — Video en Código, Marca & Suite HyperFrames (30)
 

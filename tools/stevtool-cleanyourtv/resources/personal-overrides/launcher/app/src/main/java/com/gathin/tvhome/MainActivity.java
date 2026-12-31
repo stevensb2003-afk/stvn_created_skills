@@ -80,6 +80,7 @@ import androidx.dynamicanimation.animation.FloatPropertyCompat;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.io.File;
@@ -198,6 +199,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** The grid has been laid out and focused since the last resume; the card prompt waits for this. */
     private boolean tilesReady;
     private Dialog cardPrompt;
+    private Dialog calendarPairDialog;
+    private Config currentConfig;
+    private boolean minimalUi;
+    private List<CalendarEvent> calendarEvents = Collections.emptyList();
     /** Set when a decision could not be saved: no more prompts until the next resume, instead of asking in a loop. */
     private boolean promptsPaused;
     /** Rebuild the tiles on resume: Home was fully hidden by an app, or Home was pressed. Not after a side panel such as Wi-Fi settings. */
@@ -289,6 +294,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             updateGreeting();
             updateRace();
             updateWifiLabel();
+            renderCalendar();
+            syncCalendar(false);
+            UiEdition.onMinuteTick(MainActivity.this);
             sky.update();
             wallpaperPlayer.update();
             handler.postDelayed(this, MINUTE_MS);
@@ -298,19 +306,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
+        currentConfig = cfg;
+        minimalUi = UiEdition.isMinimal(this, cfg);
+        setContentView(minimalUi ? R.layout.activity_main_minimal : R.layout.activity_main);
         settingsKeycodes = cfg.settingsKeycodes;
         settingsKeyPanel = cfg.settingsKeyPanel;
-        COLUMNS = cfg.columns;
+        boolean userPickedCols = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).contains("columns");
+        if (minimalUi && !userPickedCols) {
+            COLUMNS = "swiss".equals(CalendarStore.minimalLayout(this)) ? 4 : 5;
+        } else {
+            COLUMNS = cfg.columns;
+        }
         animations = cfg.animations;
         advancedEffects = cfg.animations && cfg.advancedEffects;
         reducedMotion = cfg.reducedMotion;
-        dockRow = cfg.dockRow;
+        dockRow = !minimalUi && cfg.dockRow;
         festival = cfg.festival;
-        festive = festival.active(LocalDate.now());
+        festive = !minimalUi && festival.active(LocalDate.now());
         liveTvPkg = cfg.liveTvPackage;
         liveTvAction = cfg.liveTvAction;
         inputAction = cfg.inputAction;
@@ -336,11 +351,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroMeta = findViewById(R.id.heroMeta);
         heroDots = findViewById(R.id.heroDots);
         heroArt = findViewById(R.id.heroArt);
-        cinematic = cfg.cinematicHome;
+        cinematic = !minimalUi && cfg.cinematicHome;
         if (cinematic) setUpCinematicShelf();
         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
         // still follows the dock.
-        if (!cfg.dockTitle) hero.setVisibility(View.GONE);
+        if (minimalUi || !cfg.dockTitle) hero.setVisibility(View.GONE);
         greeting = findViewById(R.id.greeting);
         greetingColor = greeting.getCurrentTextColor();
         btnWifi = findViewById(R.id.btnWifi);
@@ -366,46 +381,67 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         grid = findViewById(R.id.grid);
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
-        // Mirror only the app grid; the header and other locales keep their own layouts.
-        grid.setLayoutManager(new GridLayoutManager(this, COLUMNS) {
-            @Override
-            protected boolean isLayoutRTL() {
-                return rtlAppGrid;
-            }
+        if (minimalUi) {
+            // Minimal mode: single smooth horizontal circular carousel (never scrolls down!)
+            grid.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, rtlAppGrid) {
+                @Override
+                public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child,
+                                                             @NonNull Rect rect, boolean immediate,
+                                                             boolean focusedChildVisible) {
+                    int margin = Math.round(52 * density);
+                    int left = child.getLeft() + rect.left - margin;
+                    int right = child.getLeft() + rect.right + margin;
+                    int dx = 0;
+                    if (left < 0) dx = left;
+                    else if (right > getWidth()) dx = right - getWidth();
+                    if (dx == 0) return false;
+                    if (immediate || reducedMotion || !animations) parent.scrollBy(dx, 0);
+                    else parent.smoothScrollBy(dx, 0);
+                    return true;
+                }
+            });
+        } else {
+            // Mirror only the app grid; the header and other locales keep their own layouts.
+            grid.setLayoutManager(new GridLayoutManager(this, COLUMNS) {
+                @Override
+                protected boolean isLayoutRTL() {
+                    return rtlAppGrid;
+                }
 
-            /**
-             * Every "bring this tile on screen" scroll lands here, both RecyclerView's own on focus and
-             * onTileFocused's. The stock version treats the grid's top padding as the visible top, but that
-             * padding only pushes the dock down the screen: grid rows scroll up into it. With the stock rule,
-             * Up into a row above the padding dragged that row down to the padding line, cut it off at the
-             * bottom of the screen and could scroll the focused tile out entirely, dropping focus into the
-             * top bar. Grid tiles now scroll just enough to show the rect between the grid's top edge and its
-             * bottom; dock tiles are left to onTileFocused, which parks the dock row on the padding line.
-             */
-            @Override
-            public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child,
-                                                         @NonNull Rect rect, boolean immediate,
-                                                         boolean focusedChildVisible) {
-                if (dockRow && getPosition(child) < COLUMNS) return false;
-                int top = child.getTop() + rect.top;
-                int bottom = top + rect.height();
-                // A row already fully on screen stays put, even inside the bottom padding (the last row
-                // rows_below_dock leaves visible ends there; nudging it up was the bug). A row that has to scroll
-                // in still stops at the padding line, clear of the screen edge, as before.
-                int limitBottom = getHeight() - getPaddingBottom();
-                int dy;
-                if (top < 0) dy = top;
-                else if (bottom <= getHeight()) dy = 0;
-                else dy = Math.min(top, bottom - limitBottom);
-                if (dy == 0) return false;
-                if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
-                else parent.smoothScrollBy(0, dy);
-                return true;
-            }
-        });
-        ((GridLayoutManager) grid.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
-            @Override public int getSpanSize(int position) { return adapter != null && adapter.isLibraryAt(position) ? COLUMNS : 1; }
-        });
+                /**
+                 * Every "bring this tile on screen" scroll lands here, both RecyclerView's own on focus and
+                 * onTileFocused's. The stock version treats the grid's top padding as the visible top, but that
+                 * padding only pushes the dock down the screen: grid rows scroll up into it. With the stock rule,
+                 * Up into a row above the padding dragged that row down to the padding line, cut it off at the
+                 * bottom of the screen and could scroll the focused tile out entirely, dropping focus into the
+                 * top bar. Grid tiles now scroll just enough to show the rect between the grid's top edge and its
+                 * bottom; dock tiles are left to onTileFocused, which parks the dock row on the padding line.
+                 */
+                @Override
+                public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child,
+                                                             @NonNull Rect rect, boolean immediate,
+                                                             boolean focusedChildVisible) {
+                    if (dockRow && getPosition(child) < COLUMNS) return false;
+                    int top = child.getTop() + rect.top;
+                    int bottom = top + rect.height();
+                    // A row already fully on screen stays put, even inside the bottom padding (the last row
+                    // rows_below_dock leaves visible ends there; nudging it up was the bug). A row that has to scroll
+                    // in still stops at the padding line, clear of the screen edge, as before.
+                    int limitBottom = getHeight() - getPaddingBottom();
+                    int dy;
+                    if (top < 0) dy = top;
+                    else if (bottom <= getHeight()) dy = 0;
+                    else dy = Math.min(top, bottom - limitBottom);
+                    if (dy == 0) return false;
+                    if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
+                    else parent.smoothScrollBy(0, dy);
+                    return true;
+                }
+            });
+            ((GridLayoutManager) grid.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+                @Override public int getSpanSize(int position) { return adapter != null && adapter.isLibraryAt(position) ? COLUMNS : 1; }
+            });
+        }
         grid.setHasFixedSize(true);
         grid.setItemAnimator(null);
         // Tiles that scroll out while one is carried come back from the view cache without a rebind; set their
@@ -433,33 +469,35 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         adapter.setSavedOrder(Order.ranks(Order.load(Order.file(this)), dockApps));
         grid.setAdapter(adapter);
 
-        // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
-        // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
-        int rowsBelowDock = cfg.rowsBelowDock;
-        grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int h = b - t;
-            // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
-            int inner = (r - l) - grid.getPaddingLeft() - grid.getPaddingRight();
-            int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
-            int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(tileW), density);
-            int dockRow = itemH + (int) (AppAdapter.DOCK_EXTRA_DP * density);   // item height plus DockDecoration offsets
-            int gridRows = itemH * rowsBelowDock;
-            // Keep the hero below the header when the library is enabled on a short screen,
-            // even when the theme requests an extra visible row below the dock.
-            int shelfClearance = cfg.appLibrary ? hero.getMeasuredHeight() + (int) (40 * density) : 0;
-            int want = Math.max(shelfClearance, h - dockRow - gridRows - (int) (AppAdapter.BOTTOM_ROOM_DP * density));
-            // Where the rows cannot fit even at the smallest tile (3 rows with the title on), the title keeps its
-            // room above the dock and the last rows run off the bottom instead of the title drawing over the clock.
-            if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) want = Math.max(want, (int) (AppAdapter.TITLE_ROOM_DP * density));
-            // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
-            if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
-            if (grid.getPaddingTop() != want) {
-                grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
-            }
-            // Cold start or column count > 4: the first focus can run before the grid has its final width or
-            // padding, leaving the glass at the XML design size until a key is pressed.
-            grid.post(this::refitGlass);
-        });
+        // tvOS layout (Classic only): push the dock row towards the bottom of the screen, leaving room for
+        // rows_below_dock grid rows under it; Minimal uses a dedicated lower horizontal carousel container.
+        if (!minimalUi) {
+            int rowsBelowDock = cfg.rowsBelowDock;
+            grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                int h = b - t;
+                // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
+                int inner = (r - l) - grid.getPaddingLeft() - grid.getPaddingRight();
+                int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, MainActivity.this.dockRow, density);
+                int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(tileW), density);
+                int dockRow = itemH + (int) (AppAdapter.DOCK_EXTRA_DP * density);   // item height plus DockDecoration offsets
+                int gridRows = itemH * rowsBelowDock;
+                // Keep the hero below the header when the library is enabled on a short screen,
+                // even when the theme requests an extra visible row below the dock.
+                int shelfClearance = cfg.appLibrary ? hero.getMeasuredHeight() + (int) (40 * density) : 0;
+                int want = Math.max(shelfClearance, h - dockRow - gridRows - (int) (AppAdapter.BOTTOM_ROOM_DP * density));
+                // Where the rows cannot fit even at the smallest tile (3 rows with the title on), the title keeps its
+                // room above the dock and the last rows run off the bottom instead of the title drawing over the clock.
+                if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) want = Math.max(want, (int) (AppAdapter.TITLE_ROOM_DP * density));
+                // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
+                if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
+                if (grid.getPaddingTop() != want) {
+                    grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
+                }
+                // Cold start or column count > 4: the first focus can run before the grid has its final width or
+                // padding, leaving the glass at the XML design size until a key is pressed.
+                grid.post(this::refitGlass);
+            });
+        }
 
         // Keep the glass glued to its tile while the grid scrolls.
         grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -529,14 +567,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                // Back to the dock tile Up came from, not wherever the focus finder lands.
-                focusTile(lastFocused % COLUMNS);
+                if (minimalUi && UiEdition.handleTileTopEdge(this)) return true;
+                // Back to the tile Up came from (in Minimal carousel, return to lastFocused directly).
+                focusTile(minimalUi ? lastFocused : (lastFocused % COLUMNS));
                 return true;
             }
-            int firstButton = R.id.btnWifi;
+            int firstButton = minimalUi ? R.id.btnBluetooth : R.id.btnWifi;
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (v.getId() == leftButton) {
+                    if (minimalUi) UiEdition.handleTileLeftEdge(this, 0);
+                    return true;
+                }
+                return false;
+            }
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
         btnInputs.setOnKeyListener(pillKeys);
@@ -562,6 +607,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         updateBluetoothButton();
         updateTimerButton();
         if (festive) applyFestiveSkin((TextView) btnInputs, (TextView) btnSettings);
+        UiEdition.bindHome(this, cfg, editionCallbacks);
+        UiEdition.refreshBackdrop(this, cfg);
+        calendarEvents = CalendarStore.loadCached(this);
+        renderCalendar();
 
         // Hide the glass when focus leaves the tiles.
         // Taken off in onDestroy: recreate() keeps the window, and a listener left on it held every earlier Home.
@@ -626,7 +675,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onResume() {
         super.onResume();
         // A festival that started or ended while Home was in the background: rebuild with or without it.
-        if (festive != festival.active(LocalDate.now())) {
+        if (festive != (!minimalUi && festival.active(LocalDate.now()))) {
             recreate();
             return;
         }
@@ -640,6 +689,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         updateRace();
         updateWifiLabel();
         updateInputsButton();
+        UiEdition.refreshBackdrop(this, currentConfig);
+        renderCalendar();
+        syncCalendar(false);
         if (showStats) startStats();
         sky.update();
         wallpaperPlayer.start();
@@ -658,6 +710,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == LAUNCHER_SETTINGS_REQUEST && resultCode == RESULT_OK) recreate();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CalendarUiHelper.REQ_CALENDAR_PERMISSION
+                && DeviceCalendarProvider.hasPermission(this)) {
+            syncCalendar(true);
+            CalendarUiHelper.showGoogleCalendarsPicker(this, () -> syncCalendar(true));
+        }
     }
 
     /** Rebuilds the tiles (and the module cards), then puts focus back where it was. */
@@ -751,6 +813,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cancelPendingFocusScroll();
         // Nothing of ours stays on screen over another app; an undecided prompt simply returns next time.
         if (cardPrompt != null) cardPrompt.dismiss();
+        if (calendarPairDialog != null) {
+            calendarPairDialog.dismiss();
+            calendarPairDialog = null;
+        }
         if (appLibrary != null) appLibrary.close();
         if (openPopup != null) openPopup.dismiss();
     }
@@ -1030,27 +1096,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         int to;
         // rtl_app_grid (Hebrew) mirrors the grid: position 0 is on the right, so Left moves towards the end.
-        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) to = rtlAppGrid ? from + 1 : from - 1;
-        else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) to = rtlAppGrid ? from - 1 : from + 1;
-        else if (keyCode == KeyEvent.KEYCODE_DPAD_UP) to = from - COLUMNS;
-        else if (from + COLUMNS < n) to = from + COLUMNS;
-        else to = from / COLUMNS < (n - 1) / COLUMNS ? n - 1 : from;
+        if (minimalUi) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) to = rtlAppGrid ? from + 1 : from - 1;
+            else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) to = rtlAppGrid ? from - 1 : from + 1;
+            else return;
+        } else {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) to = rtlAppGrid ? from + 1 : from - 1;
+            else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) to = rtlAppGrid ? from - 1 : from + 1;
+            else if (keyCode == KeyEvent.KEYCODE_DPAD_UP) to = from - COLUMNS;
+            else if (from + COLUMNS < n) to = from + COLUMNS;
+            else to = from / COLUMNS < (n - 1) / COLUMNS ? n - 1 : from;
+        }
         if (to < 0 || to >= n || to == from) return;
         keepScroll(() -> adapter.move(from, to));
         refocusAfterLayout(to);
     }
 
     /**
-     * Applies an adapter change without the grid jumping. After a move the layout manager anchors on the focused
-     * tile, keeping it at its old place on screen and shifting every other row; pinning the first visible row at its
-     * current offset as the next layout's anchor keeps the scroll where it was. onTileFocused still scrolls
-     * afterwards if the moved tile itself ends up off screen.
+     * Applies an adapter change without the grid jumping. Works for both Classic GridLayoutManager
+     * and Minimal horizontal LinearLayoutManager.
      */
     private void keepScroll(Runnable change) {
-        GridLayoutManager lm = (GridLayoutManager) grid.getLayoutManager();
+        LinearLayoutManager lm = (LinearLayoutManager) grid.getLayoutManager();
+        if (lm == null) {
+            change.run();
+            return;
+        }
         int first = lm.findFirstVisibleItemPosition();
         View firstView = first != RecyclerView.NO_POSITION ? lm.findViewByPosition(first) : null;
-        int offset = firstView != null ? lm.getDecoratedTop(firstView) - grid.getPaddingTop() : 0;
+        int offset = firstView != null
+                ? (minimalUi ? lm.getDecoratedLeft(firstView) - grid.getPaddingLeft()
+                             : lm.getDecoratedTop(firstView) - grid.getPaddingTop())
+                : 0;
         change.run();
         if (firstView != null) lm.scrollToPositionWithOffset(first, offset);
     }
@@ -1105,6 +1182,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onTileFocused(int position, View card) {
         lastFocused = position;
         lastFocusedKey = adapter.keyAt(position);
+        UiEdition.onFocusedAppColor(this, adapter.ambientColorAt(position), animations && !reducedMotion);
+        if (minimalUi || SharedTileStyler.usesCustomStyling(this)) {
+            if (!minimalUi) hideGlass();
+            View item = (View) card.getParent();
+            revealRect.set(0, 0, item.getWidth(), item.getHeight());
+            grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
+            return;
+        }
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
         // would be sized to 2*pad. Run again once the tile is laid out.
         if (card.getWidth() == 0) {
@@ -1685,11 +1770,35 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public boolean onTileVerticalKey(int position, int keyCode) {
         int count = adapter.appCount();
+        if (minimalUi) {
+            if (count <= 0) return false;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
+                // Continuous circular horizontal loop: wraps smoothly from last -> first and first -> last!
+                int target = forward ? ((position + 1) % count) : ((position - 1 + count) % count);
+                focusCarouselTile(target, forward);
+                grid.playSoundEffect(keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+                        ? SoundEffectConstants.NAVIGATION_LEFT : SoundEffectConstants.NAVIGATION_RIGHT);
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                if (UiEdition.handleTileTopEdge(this)) return true;
+                editionCallbacks.focusTopBar();
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                return UiEdition.focusMinimalFooter(this);
+            }
+            return false;
+        }
         int target;
         // Horizontal: swallow the key at a row's ends so focus never wraps to the next row or
         // escapes up into the top bar. Mid-row moves fall through to the default focus search.
         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
             boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
+            if (!forward && position % COLUMNS == 0 && UiEdition.handleTileLeftEdge(this, position)) {
+                return true;
+            }
             if (forward && position == adapter.focusablePosition(count - 1) && adapter.isLibraryAt(count)) {
                 focusLibrary();
                 return true;
@@ -1700,7 +1809,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     rtlAppGrid, keyCode == KeyEvent.KEYCODE_DPAD_LEFT);
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            if (position < COLUMNS) return false;          // dock row: let focus move to the top bar
+            if (position < COLUMNS) {
+                return UiEdition.handleTileTopEdge(this);
+            }
             target = position - COLUMNS;
         } else {
             int lastRowStart = ((count - 1) / COLUMNS) * COLUMNS;
@@ -1715,6 +1826,33 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.playSoundEffect(keyCode == KeyEvent.KEYCODE_DPAD_UP
                 ? SoundEffectConstants.NAVIGATION_UP : SoundEffectConstants.NAVIGATION_DOWN);
         return true;
+    }
+
+    /** Focuses a target tile in the Minimal horizontal circular carousel with zero-hang wrap-around. */
+    private void focusCarouselTile(int position, boolean forward) {
+        libraryFocusPending = false;
+        cancelPendingFocusScroll();
+        int count = adapter.appCount();
+        if (count <= 0) return;
+        final int pos = Math.max(0, Math.min(position, count - 1));
+        RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(pos);
+        if (vh != null) {
+            View card = vh.itemView.findViewById(R.id.card);
+            if (card != null) {
+                if (card.isFocused()) onTileFocused(pos, card);
+                else card.requestFocus();
+                return;
+            }
+        }
+        // Wrapping from end -> start or start -> end: jump immediately to the opposite end and focus cleanly
+        grid.scrollToPosition(pos);
+        grid.post(() -> {
+            RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(pos);
+            if (h != null) {
+                View card = h.itemView.findViewById(R.id.card);
+                if (card != null) card.requestFocus();
+            }
+        });
     }
 
     @Override public void onLibraryFocused() {
@@ -1954,6 +2092,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         } catch (Exception ignored) {
         }
+        if (minimalUi) {
+            btnWifi.setText("");
+            btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+            TextView netSub = findViewById(R.id.minimalNetworkSubtitle);
+            if (netSub != null) {
+                netSub.setText(CalendarStore.isPrivacyMode(this)
+                        ? getString(R.string.calendar_privacy_hint) : text);
+            }
+            return;
+        }
         // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
         boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
         if (vpn || vpnDown) {
@@ -2175,6 +2323,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         View anchor = findViewById(R.id.btnInputs);
+        if (minimalUi) {
+            View railIn = findViewById(R.id.railInputs);
+            if (railIn != null && railIn.getVisibility() == View.VISIBLE && railIn.isShown()) {
+                anchor = railIn;
+            } else {
+                anchor = findViewById(R.id.btnSettings);
+            }
+        }
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
 
@@ -2313,6 +2469,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private PopupWindow glassPopup(View panel, int width) {
+        if (minimalUi) {
+            panel.setBackgroundResource(R.drawable.glass_panel_minimal);
+        }
         final PopupWindow popup = new PopupWindow(panel, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));   // needed for Back to dismiss
         popup.setOutsideTouchable(true);
@@ -2380,6 +2539,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
         addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
+        addSettingsMenuRow(rows, popup, R.string.calendar_title, () -> showCalendarMenu(anchor));
         if (moduleCards) addSettingsMenuRow(rows, popup, R.string.module_cards, this::showModuleCards);
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
@@ -3194,30 +3354,57 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         Toast.makeText(this, getString(currentlyConnected ? R.string.bt_disconnecting : R.string.bt_connecting, name),
                 Toast.LENGTH_SHORT).show();
         String methodName = currentlyConnected ? "disconnect" : "connect";
+        final boolean[] anySuccess = {false};
         try {
-            dev.getClass().getMethod(methodName).invoke(dev);
+            Object res = dev.getClass().getMethod(methodName).invoke(dev);
+            if (!(res instanceof Boolean) || (Boolean) res) anySuccess[0] = true;
         } catch (Exception ignored) {}
 
         BluetoothManager bm = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
         BluetoothAdapter adapterBt = bm != null ? bm.getAdapter() : BluetoothAdapter.getDefaultAdapter();
         if (adapterBt == null) return;
-        for (int profile : new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET}) {
+        int[] profiles = new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET, 4 /* HID_HOST */};
+        final int[] remaining = {profiles.length};
+        for (int profile : profiles) {
             try {
-                adapterBt.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
+                boolean bound = adapterBt.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
                     @Override
                     public void onServiceConnected(int p, BluetoothProfile proxy) {
                         try {
-                            proxy.getClass().getMethod(methodName, BluetoothDevice.class).invoke(proxy, dev);
+                            if (!currentlyConnected) {
+                                try {
+                                    // Ensure policy/priority allows connection on Android 11+ / 9-10
+                                    proxy.getClass().getMethod("setConnectionPolicy", BluetoothDevice.class, int.class)
+                                            .invoke(proxy, dev, 100);
+                                } catch (Exception ignored) {
+                                    try {
+                                        proxy.getClass().getMethod("setPriority", BluetoothDevice.class, int.class)
+                                                .invoke(proxy, dev, 100);
+                                    } catch (Exception ignored2) {}
+                                }
+                            }
+                            Object r = proxy.getClass().getMethod(methodName, BluetoothDevice.class).invoke(proxy, dev);
+                            if (!(r instanceof Boolean) || (Boolean) r) anySuccess[0] = true;
                         } catch (Exception ignored) {
                         } finally {
                             adapterBt.closeProfileProxy(p, proxy);
+                            if (--remaining[0] == 0 && !anySuccess[0]) {
+                                handler.post(() -> openBluetoothSettings());
+                            }
                         }
                     }
 
                     @Override
                     public void onServiceDisconnected(int p) {}
                 }, profile);
-            } catch (Exception ignored) {}
+                if (!bound && --remaining[0] == 0 && !anySuccess[0]) {
+                    openBluetoothSettings();
+                }
+            } catch (Exception e) {
+                if (--remaining[0] == 0 && !anySuccess[0]) {
+                    openBluetoothSettings();
+                }
+            }
         }
     }
 
@@ -3238,5 +3425,186 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (res instanceof Integer && (Integer) res >= 0) return (Integer) res;
         } catch (Exception ignored) {}
         return -1;
+    }
+
+    // ---- Shared Google Calendar & Dual UI Edition Callbacks -------------------------------------
+
+    private final UiEdition.HostCallbacks editionCallbacks = new UiEdition.HostCallbacks() {
+        @Override
+        public void openCalendarMenu(View anchor) {
+            showCalendarMenu(anchor != null ? anchor : findViewById(R.id.btnSettings));
+        }
+
+        @Override
+        public void openFullAgenda() {
+            openFullCalendarAgenda();
+        }
+
+        @Override
+        public void openInputsMenu() {
+            showInputs();
+        }
+
+        @Override
+        public void openLauncherSettings() {
+            startActivityForResult(
+                    new Intent(MainActivity.this, LauncherSettingsActivity.class),
+                    LAUNCHER_SETTINGS_REQUEST);
+        }
+
+        @Override
+        public void toggleReorderMode() {
+            toggleReorder();
+        }
+
+        @Override
+        public void togglePrivacyMode() {
+            boolean next = !CalendarStore.isPrivacyMode(MainActivity.this);
+            CalendarStore.setPrivacyMode(MainActivity.this, next);
+            updateWifiLabel();
+            renderCalendar();
+            Toast.makeText(MainActivity.this,
+                    getString(R.string.calendar_privacy_state, getString(next ? R.string.on : R.string.off)),
+                    Toast.LENGTH_SHORT).show();
+        }
+
+        @Override
+        public void cycleCalendarView() {
+            String cur = CalendarStore.calendarView(MainActivity.this);
+            String next = "bento".equals(cur) ? "week" : "week".equals(cur) ? "compact" : "bento";
+            CalendarStore.setCalendarView(MainActivity.this, next);
+            renderCalendar();
+        }
+
+        @Override
+        public void focusFirstAppTile() {
+            focusTile(Math.max(0, Math.min(lastFocused, Math.max(0, adapter.appCount() - 1))));
+        }
+
+        @Override
+        public void focusTopBar() {
+            if (btnBluetooth != null && btnBluetooth.getVisibility() == View.VISIBLE) btnBluetooth.requestFocus();
+            else if (btnWifi != null) btnWifi.requestFocus();
+        }
+    };
+
+    private void renderCalendar() {
+        boolean privacy = CalendarStore.isPrivacyMode(this);
+        boolean hasSource = CalendarStore.hasAnyCalendarSource(this, currentConfig);
+        UiEdition.onCalendarUpdated(this, calendarEvents, privacy, hasSource);
+    }
+
+    private void syncCalendar(boolean force) {
+        CalendarStore.syncAsync(this, currentConfig, force, (events, error) -> {
+            if (isDestroyed()) return;
+            calendarEvents = events != null ? events : Collections.emptyList();
+            renderCalendar();
+            if (force) {
+                if (error == null) {
+                    Toast.makeText(this, R.string.calendar_synced, Toast.LENGTH_SHORT).show();
+                    // Reload once more after GoogleCalendarSyncAdapter finishes pulling fresh server data
+                    handler.postDelayed(() -> {
+                        if (!isDestroyed()) syncCalendar(false);
+                    }, 3000L);
+                } else {
+                    Toast.makeText(this, getString(R.string.calendar_sync_failed, error), Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    private void openFullCalendarAgenda() {
+        if (!DeviceCalendarProvider.hasPermission(this)
+                && CalendarStore.effectiveUrl(this, currentConfig).isEmpty()) {
+            CalendarUiHelper.showGoogleCalendarsPicker(this, () -> syncCalendar(true));
+            return;
+        }
+        if (calendarPairDialog != null) calendarPairDialog.dismiss();
+        calendarPairDialog = CalendarAgendaDialog.show(
+                this, calendarEvents, CalendarStore.isPrivacyMode(this),
+                new CalendarAgendaDialog.Actions() {
+                    @Override
+                    public void onPickGoogleCalendars(Runnable onDone) {
+                        CalendarUiHelper.showGoogleCalendarsPicker(MainActivity.this, () -> {
+                            syncCalendar(true);
+                            if (onDone != null) onDone.run();
+                        });
+                    }
+
+                    @Override
+                    public void onSyncRequested() {
+                        syncCalendar(true);
+                    }
+                });
+    }
+
+    private void showCalendarMenu(View anchor) {
+        View targetAnchor = anchor != null ? anchor : findViewById(R.id.btnSettings);
+        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+        LinearLayout rows = panel.findViewById(R.id.rows);
+        PopupWindow popup = glassPopup(panel, (int) (310 * density));
+        boolean privacy = CalendarStore.isPrivacyMode(this);
+        boolean hasPerm = DeviceCalendarProvider.hasPermission(this);
+        List<DeviceCalendarProvider.CalendarInfo> deviceCals = hasPerm
+                ? DeviceCalendarProvider.listCalendars(this) : Collections.emptyList();
+        boolean hasSource = !deviceCals.isEmpty() || !CalendarStore.effectiveUrl(this, currentConfig).isEmpty();
+        long now = System.currentTimeMillis();
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        boolean use24h = android.text.format.DateFormat.is24HourFormat(this);
+
+        if (hasSource) {
+            addMenuRow(rows, popup, getString(R.string.calendar_full_agenda_action), null, true, false, 0,
+                    this::openFullCalendarAgenda);
+        }
+
+        int shown = 0;
+        for (CalendarEvent ev : calendarEvents) {
+            if (!ev.isUpcomingOrLive(now, zone)) continue;
+            String label = ev.startTimeText(zone, use24h) + "  \u00B7  "
+                    + (privacy ? getString(R.string.calendar_privacy_title) : ev.title);
+            String badge = ev.dayBadge(now, zone, Locale.getDefault());
+            String detail = privacy ? ev.calendarName : (ev.location.isEmpty() ? ev.calendarName : ev.location);
+            addMenuRow(rows, popup, label, badge, ev.isHappeningNow(now, zone), false, 0, () -> {
+                if (!detail.isEmpty()) Toast.makeText(this, detail, Toast.LENGTH_SHORT).show();
+            });
+            if (++shown >= 3) break;
+        }
+        if (shown == 0 && hasSource) {
+            addMenuRow(rows, null, getString(R.string.calendar_empty),
+                    null, false, false, 0, null);
+        }
+
+        // Direct Google Account calendars (zero QR / zero iCal!)
+        String googleRowTitle = !hasPerm
+                ? getString(R.string.calendar_google_need_perm)
+                : getString(R.string.calendar_pick_google_title);
+        String googleBadge = deviceCals.isEmpty() ? null : String.valueOf(deviceCals.size());
+        addMenuRow(rows, popup, googleRowTitle, googleBadge, !deviceCals.isEmpty(), false, 0,
+                () -> CalendarUiHelper.showGoogleCalendarsPicker(this, () -> syncCalendar(true)));
+
+        if (hasSource) {
+            addMenuRow(rows, popup, getString(R.string.calendar_sync_now), null, false, false, 0,
+                    () -> syncCalendar(true));
+        }
+        if (minimalUi) {
+            String cv = CalendarStore.calendarView(this);
+            int cvRes = "week".equals(cv) ? R.string.calendar_view_week
+                    : "compact".equals(cv) ? R.string.calendar_view_compact : R.string.calendar_view_bento;
+            addMenuRow(rows, popup, getString(R.string.calendar_view_state, getString(cvRes)),
+                    null, false, false, 0, editionCallbacks::cycleCalendarView);
+        }
+        if (hasSource) {
+            addMenuRow(rows, popup,
+                    getString(R.string.calendar_privacy_state, getString(privacy ? R.string.on : R.string.off)),
+                    null, false, false, 0, editionCallbacks::togglePrivacyMode);
+        }
+        addMenuRow(rows, popup, getString(R.string.calendar_manage_google_account), null, false, false,
+                R.drawable.ic_settings, () -> CalendarUiHelper.openGoogleAccountSettings(this));
+
+        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        popup.setWidth(Math.max((int) (310 * density), Math.min(panel.getMeasuredWidth(), (int) (420 * density))));
+        dropIn(popup, panel, targetAnchor, getResources().getBoolean(R.bool.rtl_menu_bar)
+                ? Gravity.START : Gravity.END);
+        if (rows.getChildCount() > 0) rows.getChildAt(0).requestFocus();
     }
 }

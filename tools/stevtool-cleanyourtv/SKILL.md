@@ -1,214 +1,172 @@
 ---
 name: stevtool-cleanyourtv
 description: >
-  Gestor de instalaciones, debloat y personalizaciones aisladas de CleanYourTV por cada televisor (Android TV / Google TV).
-  Parte de la plantilla base personalizada en ~/Documents/Development/Plugins/cleanyourtv (o $CLEANYOURTV_BASE) y crea una carpeta única por tele en ~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/ para evitar colisiones entre dispositivos.
-  Verifica dependencias obligatorias (CleanYourTV, tools/venv, launcher/, JDK 17 y Android SDK), detecta por ADB si el televisor es nuevo o ya existe, guía la personalización visual, debloat, compilación del APK, captura de screenshots y actualización de tv-profile.json.
-  Actívalo cuando el usuario escriba "/stevtool-cleanyourtv", "cleanyourtv", "limpiar tele", "configurar android tv", "debloat tv" o pida personalizar/instalar el launcher en un televisor.
+  Gestor profesional multi-televisor de CleanYourTV v3.0.0 (Edición Personal 2-en-1: Clásica 3.0.0 + Minimal 2.2.0 en un único APK de ~768 KB) para Android TV y Google TV.
+  Mantiene una arquitectura aislada de 3 niveles (upstream oficial, plantilla base 2-en-1 y carpeta única por TV con installed/ + backup/), audita compatibilidad hardware/RAM/SDK/CalendarContract/setupwraith por ADB, instala el launcher con Google Calendar nativo directo desde la Cuenta de Google del TV (fix allDay UTC, vista semanal adaptativa 6–9 eventos/día + modal scrolleable 'Agenda completa' de 14 días), carrusel horizontal circular 360° protegido en Minimal, Suite de Personalización, 4 presets 1080p WebP Nano Banana, QR limpio para foto de fondo desde celular, debloat reversible, animaciones 0.5x y sincronización bidireccional (apply-edition / sync-tv / export-local).
+  Actívalo cuando el usuario escriba "/stevtool-cleanyourtv", "cleanyourtv", "limpiar tele", "configurar android tv", "debloat tv", "edición minimal", "actualizar launcher tv" o pida instalar, actualizar o personalizar CleanYourTV en un televisor. No lo uses para teléfonos/tablets Android genéricos (usa stevtool-android-debugger).
 ---
 
-# Gestor Aislado de CleanYourTV por Televisor (`stevtool-cleanyourtv`)
+# `stevtool-cleanyourtv` — Gestor Multi-TV CleanYourTV v3.0.0 (2-en-1: Clásica & Minimal)
 
-Este skill gestiona instalaciones, debloat y personalizaciones de **CleanYourTV** con una arquitectura de **3 niveles** para mantener intacto tanto el repositorio oficial como tu versión personal y cada televisor instalado:
-
-1. **Archivo Madre (Upstream Oficial de GitHub):**
-   `~/Documents/Development/Plugins/cleanyourtv-upstream`
-   * Clon limpio de `https://github.com/Gathin23/cleanyourtv` (se puede actualizar con `git pull` en cualquier momento sin conflictos para consultar nuevos temas, `examples/` de modelos recientes o mejoras del launcher).
-2. **Versión Personal (Plantilla Principal Instalable):**
-   `~/Documents/Development/Plugins/cleanyourtv`
-   * **Esta es la plantilla que el skill duplica** para cada televisor nuevo. Contiene tus personalizaciones propias (botones de Bluetooth/Cast, `LauncherSettingsActivity`, `config.xml` base, `.toolchain/` con JDK 17 + Android SDK y `tools/venv/`).
-3. **Teles Instalados (1 Carpeta por TV con `installed/` + `backup/`):**
-   `~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/`
-   * Cada televisor nuevo recibe **1 carpeta única** (`<slug>/`) con **2 subcarpetas internas**:
-     * `installed/`: su copia aislada e instalable (`launcher/`, `themes/`, `tools/`, `debloat.txt`, `screenshots/`, más symlinks a `.toolchain/` y `tools/venv/`).
-     * `backup/`: el respaldo exclusivo de ese TV (`getprop.txt`, `packages-all.txt`, `packages-enabled.txt`, `packages-disabled.txt`, `packages-3rdparty.txt`, copia de `recovery-*.json`).
-   * En la raíz de `<slug>/` viven `tv-profile.json` y `README.md`.
+Este skill automatiza la instalación, actualización, debloat y personalización aislada de **CleanYourTV Edición Personal v3.0.0** (`versionCode 11`, APK único 2-en-1 de **`~768 KB`** con **Clásica `3.0.0` ↔ Minimal `2.2.0`** intercambiables en vivo desde el control remoto, Google Calendar nativo directo con la cuenta de Google del TV, fix `allDay` UTC, modal scrolleable **"Agenda completa" (14 días)** y vista semanal adaptativa con carrusel horizontal circular 360° protegido en Minimal).
 
 ---
 
-## 1. Prerrequisitos y Dependencias Obligatorias
+## Arquitectura de 3 Niveles y Regla de Oro de Aislamiento
 
-Antes de ejecutar cualquier acción sobre un televisor, es **obligatorio** verificar que la computadora cuente con **CleanYourTV** previamente clonado e instalado, además del toolchain necesario:
+```text
+~/Documents/Development/Plugins/        (configurable vía $CLEANYOURTV_UPSTREAM / $CLEANYOURTV_BASE / $CLEANYOURTV_TVS_DIR)
+├── cleanyourtv-upstream/               # 1. Archivo Madre: clon limpio de Gathin23/cleanyourtv
+├── cleanyourtv/                        # 2. Plantilla Base 2-en-1 (v3.0.0 + .toolchain JDK 17 / Android SDK + tools/venv)
+└── cleanyourtv-tvs/<slug>/             # 3. Espacio Aislado por Televisor
+    ├── installed/                      #    Copia editable/compilable (launcher/, themes/, tools/, debloat.txt, screenshots/)
+    ├── backup/                         #    Respaldo exclusivo del TV (getprop, packages-*, settings-*, recovery-*.json, pre-sync-*)
+    ├── tv-profile.json                 #    Metadatos, edición por defecto, versión core, IP, serial y notas
+    └── README.md                       #    Resumen y comandos rápidos del televisor
+```
 
-1. **Versión Personal Instalable** (`~/Documents/Development/Plugins/cleanyourtv`) y/o **Repositorio oficial de CleanYourTV** (`https://github.com/Gathin23/cleanyourtv`, recomendado tenerlo también como archivo madre en `~/Documents/Development/Plugins/cleanyourtv-upstream`):
-   * Debe existir `tools/venv` (entorno Python con `adb-shell` / utilidades) y `launcher/` (proyecto Android del launcher).
-   * Para compilar el APK del launcher: **JDK 17** y **Android SDK** (ya sea dentro de `.toolchain/` en el proyecto o instalados en el sistema).
-2. **Requisito en el Televisor:**
-   * Debe correr **Android TV** o **Google TV** (no funciona en Samsung Tizen, LG webOS ni TVs Smart Linux / NetRange).
-   * Debe tener **Opciones de desarrollador** y **Depuración USB / Depuración de red (ADB puerto `5555`)** activadas.
+* **Regla de Oro:** **NUNCA** edites `config.xml`, `strings.xml`, `debloat.txt`, `backup/` ni `screenshots/` directamente en la plantilla base (`$CLEANYOURTV_BASE`) para un televisor individual. Todo cambio de un TV ocurre exclusivamente dentro de `cleanyourtv-tvs/<slug>/installed/` y sus respaldos en `cleanyourtv-tvs/<slug>/backup/`.
+* **Ruta del CLI:** usa siempre el script incluido en esta skill (`<SKILL_DIR>/scripts/tv_manager.py`, instalado por defecto en `~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py`).
 
-### Verificación Inicial Obligatoria
+---
 
-Ejecuta siempre este comando al inicio:
+## Paso 0 — Compuerta Obligatoria de Dependencias y Versión
+
+Ejecuta **siempre** al inicio:
 
 ```bash
 python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py check-deps
+python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py editions
 ```
 
-> **Compuerta de Detención:** Si `check-deps` reporta que falta **CleanYourTV** (o `tools/venv`, `launcher/`, JDK 17 / Android SDK para compilación), **detente inmediatamente**. Informa qué falta y guía al usuario para clonar e instalar el proyecto desde el repositorio oficial: `https://github.com/Gathin23/cleanyourtv`.
-
----
-
-## 2. Regla de Oro de Aislamiento
-
-* **NUNCA** edites `config.xml`, `strings.xml`, layouts, drawables, `debloat.txt`, `backup/` ni `screenshots/` directamente en la plantilla base (`~/Documents/Development/Plugins/cleanyourtv`), a menos que el usuario pida explícitamente actualizar el template base.
-* **TODAS** las ediciones, compilaciones y capturas de un televisor se realizan **únicamente dentro de su subcarpeta `installed/`**:
-  `~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/installed/`
-* **TODOS** los respaldos previos de paquetes y propiedades de ese TV se guardan **únicamente dentro de su subcarpeta `backup/`**:
-  `~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/backup/`
-
----
-
-## 3. Flujo de Detección: ¿Tele Nuevo o Existente?
-
-### Paso 1: Listar televisores registrados
-
-```bash
-python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py list
-```
-
-### Paso 2: Conectar por ADB (via `tools/tv.py`) y leer propiedades reales del televisor
-
-Si no conoces la IP del televisor, pídesela al usuario. En macOS usa el cliente Python de CleanYourTV (`tools/tv.py`) para evitar el bloqueo de red local de `adb`:
-
-```bash
-cd ~/Documents/Development/Plugins/cleanyourtv
-TV_HOST=<IP_TV> tools/venv/bin/python -I tools/tv.py "getprop ro.serialno; getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release"
-```
-
-### Paso 2.5: Auditar compatibilidad del televisor (`check-compat`)
-
-Antes de crear el perfil o compilar, ejecuta `check-compat` para verificar qué funciones de tu edición personalizada de CleanYourTV soporta ese televisor (SDK de Android, Modo Ambiente/Somnambulator, Wi-Fi directo vs fallback, Bluetooth, entradas HDMI e intents de Ajustes):
-
-```bash
-python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py check-compat --ip "<IP_TV>"
-```
-
-### Paso 3: Buscar si el televisor ya tiene carpeta única
-
-```bash
-python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py find --serial "<SERIAL>" --ip "<IP_TV>"
-```
-
-* **Si YA existe una carpeta para ese tele:**
-  Pregunta al usuario con `ask_question` si desea trabajar sobre la carpeta existente o crear una nueva carpeta independiente:
-  ```json
-  {
-    "questions": [
-      {
-        "question": "Este televisor ya tiene una carpeta registrada. ¿Cómo deseas proceder?",
-        "is_multi_select": false,
-        "options": [
-          "(Recommended) Trabajar sobre la carpeta existente (cleanyourtv-tvs/<slug>/)",
-          "Crear una nueva carpeta duplicando la plantilla base"
-        ]
-      }
-    ]
-  }
+* **Si falta `cleanyourtv/` en una máquina nueva (o está detrás de v3.0.0):** despliega/actualiza la edición personal 2-en-1 verificada por SHA-256 en un comando:
+  ```bash
+  python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py apply-edition --clone-upstream --pin-commit
   ```
+* **Compuerta de Detención:** si falta `tools/venv`, **JDK 17** o **Android SDK** (en `.toolchain/` o en `JAVA_HOME`/`ANDROID_HOME`), detente e indica al usuario exactamente qué dependencia falta antes de intentar compilar.
+* **Requisito del TV:** únicamente **Android TV** o **Google TV** (`minSdk 26` / Android 8.0+) con **Opciones de desarrollador** y **Depuración de red (ADB puerto `5555`)** activadas. No funciona en Samsung Tizen, LG webOS ni Linux TV.
 
-* **Si es un tele NUEVO:**
-  Pide al usuario el **nombre descriptivo del tele** (ej. `"Sala Familiar Xiaomi"`, `"Cuarto Sony Bravia"`) y duplica la plantilla base en su propia carpeta única:
+---
+
+## Flujo Operativo Completo (6 Fases)
+
+### Fase 1 — Inventariar, Conectar y Auditar Compatibilidad por ADB
+
+1. Lista los televisores registrados (muestra edición `classic`/`minimal` y versión core auto-detectada):
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py list
+   ```
+2. Si no conoces la IP del TV, pídesela al usuario. En **macOS**, usa siempre `tools/venv/bin/python -I tools/tv.py` (evita bloqueos de red local del binario `adb`).
+3. Ejecuta la **auditoría Pro de compatibilidad** (`check-compat` lee serial, marca, modelo, SDK, ABI, RAM total, `ro.config.low_ram`, `/data` libre, versión instalada de `com.gathin.tvhome`, `CalendarProvider`/`GoogleCalendarSyncAdapter`, trampa `setupwraith`, Modo Ambiente, Wi-Fi, Bluetooth, HDMI, chipset MT5895 y escalas de animación actuales):
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py check-compat --ip "<IP_TV>"
+   ```
+4. Busca si el televisor ya tiene perfil por serial (primario) o IP (secundario):
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py find --serial "<SERIAL>" --ip "<IP_TV>"
+   ```
+
+### Fase 2 — Crear Perfil Nuevo o Actualizar TV Existente a v3.0.0
+
+* **Si el TV ya existe:** pregunta con `ask_question` si trabajar sobre la carpeta existente (recomendado) o crear una nueva copia. Si está en una versión anterior (ej. `2.4`, `2.7` o `2.9`), actualízalo a **v3.0.0 2-en-1** sin perder su `config.xml` ni `debloat.txt`:
+  ```bash
+  python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py sync-tv --slug "<slug>" --dry-run
+  python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py sync-tv --slug "<slug>"
+  ```
+  *(Guarda respaldo automático `backup/pre-sync-<timestamp>/`, inyecta `default_ui_edition` y `calendar_url` si faltaban, y sincroniza Java/XML/WebP/Apps Script).*
+* **Si el TV es nuevo:** pide nombre descriptivo y estilo inicial (`classic` o `minimal` — ambos viven dentro del mismo APK y se cambian luego en vivo desde el control remoto):
   ```bash
   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py create \
-    --name "<NOMBRE_DEL_TELE>" \
-    --serial "<SERIAL>" \
-    --ip "<IP_TV>" \
-    --brand "<MANUFACTURER>" \
-    --model "<MODEL>"
+    --name "<NOMBRE_DEL_TELE>" --edition classic \
+    --serial "<SERIAL>" --ip "<IP_TV>" --brand "<MANUFACTURER>" --model "<MODEL>"
   ```
+  *(Opcionales en `create`: `--live-tv-pkg <pkg>`, `--columns 4..7`, `--greeting "<texto>"`, `--calendar-url "<url>"`, `--reduced-motion`).*
+
+### Fase 3 — Menú Interactivo de Acciones
+
+Presenta el plan al usuario con `ask_question`:
+1. **(Recommended) Launcher 2-en-1 completo (v3.0.0) + respaldo + debloat + animaciones `0.5x`**
+2. **Actualizar TV existente a v3.0.0 (Agenda completa 14 días + fix `allDay` UTC + vista semanal adaptativa + Carrusel 360°)**
+3. **Solo debloat + optimización de animaciones `0.5x` (sin reemplazar launcher)**
+4. **Ajustes rápidos sobre un TV existente (cambiar `default_ui_edition`, apps visibles en carrusel/columnas, `live_tv_package` o paquetes)**
+
+### Fase 4 — Respaldo, Configuración, Debloat y Animaciones
+
+1. **Respaldo obligatorio previo** (guarda `getprop.txt`, `packages-*.txt`, `settings-*.txt`, `animation-scales.txt` y copia `~/.cleanyourtv/recovery-<IP>-*.json` en `cleanyourtv-tvs/<slug>/backup/`):
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py backup --slug "<slug>"
+   ```
+2. **Configuración segura de `config.xml`** (solo toca el TV objetivo, nunca `BASE_DIR`):
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py configure --slug "<slug>" \
+     --edition minimal --columns 5 --live-tv-pkg "com.mitv.livetv"
+   ```
+   *(Soporta también `--rows-below-dock 0..3`, `--greeting`, `--calendar-url`, `--reduced-motion true|false`, `--show-stats true|false`, `--cinematic-home true|false`, `--show-input-tiles true|false`, `--app-library true|false`).*
+3. **Debloat reversible desde `installed/`** (consulta [references/compatibility-and-debloat-guardrails.md](./references/compatibility-and-debloat-guardrails.md) antes de deshabilitar paquetes críticos):
+   ```bash
+   cd ~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/installed
+   TV_HOST=<IP_TV> ./tools/disable.sh debloat.txt
+   # Para revertir en caso de problema:
+   TV_HOST=<IP_TV> ./tools/restore.sh debloat.txt
+   ```
+4. **Escalas de animación a `0.5x`** (respuesta táctil instantánea sin perder fluidez):
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py animations --ip "<IP_TV>" --scale 0.5
+   ```
+
+### Fase 5 — Compilación del APK Único 2-en-1 e Inspección Visual por ADB
+
+1. Compila e instala `app-release.apk` (`~768 KB`, R8 + strict resource shrinking + concesión automática de `READ_CALENDAR`, `BLUETOOTH_CONNECT` y ubicación) desde `installed/`:
+   ```bash
+   cd ~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/installed
+   TV_HOST=<IP_TV> ./launcher/build-and-install.sh
+   ```
+   *(Servicios de accesibilidad son **opt-in**: añade `INPUT_KEY_SERVICE=1` o `HOME_KEY_SERVICE=1` solo si el control remoto lo necesita).*
+2. Captura un screenshot real del televisor y revísalo visualmente con `read_file`:
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py screenshot --slug "<slug>" --label after
+   ```
+
+### Fase 6 — Actualizar Perfil del TV (y Sincronizar Mejoras Base si Aplica)
+
+1. Registra los cambios finales en `tv-profile.json`:
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py update \
+     --slug "<slug>" --edition "<classic|minimal>" --core-version "3.0.0" --note "<Resumen técnico>"
+   ```
+2. **Solo cuando el usuario mejore la plantilla base (`$CLEANYOURTV_BASE`)** y quiera actualizar esta skill/repositorio, ejecuta:
+   ```bash
+   python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py export-local
+   ```
 
 ---
 
-## 4. Menú Interactivo: Personalización, Features, Debloat y Compilación
+## Qué NO Hacer (Anti-patrones y Trampas Reales)
 
-Una vez posicionado en `~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/`, presenta el menú de trabajo con `ask_question`:
-
-```json
-{
-  "questions": [
-    {
-      "question": "¿Qué acciones deseas aplicar en este televisor?",
-      "is_multi_select": false,
-      "options": [
-        "(Recommended) Launcher completo + debloat + animaciones",
-        "Solo debloat + optimización de animaciones (sin reemplazar launcher)",
-        "Ajustes posteriores sobre un tele existente (editar config, UI o paquetes)"
-      ]
-    }
-  ]
-}
-```
-
-### A. Personalización Visual y Features del Launcher (dentro de `cleanyourtv-tvs/<slug>/installed/`)
-
-Edita exclusivamente los archivos dentro de `installed/` del tele:
-* **Configuración general y features (`launcher/.../config.xml`):** número de columnas, filas/dock, visibilidad de reloj (`72sp`) + fecha debajo (`EEEE d MMMM`), saludo personalizado y barra superior (`Wi-Fi`, `Bluetooth`, `Entradas HDMI`, `Temporizador`, `Reordenar`, `Ajustes`).
-* **Funciones propias de esta edición (`MainActivity.java`):**
-  * **Popovers Glass UI con sub-vistas animadas (`transitionPopover` / `AutoTransition`):** navegación interna in-place dentro del mismo popover con botón **Volver**, sin saltar a diálogos externos ni salir de Inicio.
-  * **Wi-Fi Popover (`btnWifi`):** lista red conectada, guardadas y cercanas detectadas (con ícono de candado `ic_lock` en `item_input.xml` para redes seguras). Al seleccionar una red conectada o guardada abre la vista de detalle con `%` de señal, velocidad (`Mbps`), banda (`2.4 GHz` / `5 GHz`), dirección `IP` y acciones **Conectar** / **Desconectar** u **Olvidar red**, además de acceso a Ajustes del sistema y app VPN.
-  * **Bluetooth Popover (`btnBluetooth`):** lista accesorios emparejados (filtrando controles HID como controles remotos, mostrando `%` de batería cuando aplica) y al seleccionar uno abre su vista de detalle con **Conectar** / **Desconectar** y **Desvincular** (`removeBond`), más acceso a Ajustes de Bluetooth.
-  * **Temporizador de reposo (`btnTimer`):** popover nativo con presets (`15`–`120 min`) y selector **Personalizado** integrado in-place (`-5` / `+5` min, rango `5`–`360 min`) con botones **Iniciar** y **Volver**; cuenta regresiva `MM:SS` en vivo en la barra superior (si está activo muestra **Cancelar temporizador**).
-  * **Botón Atrás → Modo Ambiente:** al presionar Atrás en Inicio lanza `Somnambulator` / `dreamx`; si está desactivado, muestra un diálogo para activarlo.
-  * **Pie de página sutil:** botones de texto minimalistas (`Ajustes del lanzador` y `Editar`) con subrayado y negrita al enfocar, para controles remotos sin botón de menú/largo.
-* **Textos y saludo (`launcher/.../strings.xml`):** nombre del espacio, saludo de bienvenida y etiquetas visibles.
-* **Apariencia, fondo, tema e íconos:** `layouts/`, `drawables/` y recursos de tema dentro de `launcher/` del tele.
-
-### B. Respaldo, Debloat y Restauración de Paquetes
-
-Antes de deshabilitar paquetes, guarda el respaldo del estado original del tele (`getprop`, `pm list packages`, etc.) dentro de `cleanyourtv-tvs/<slug>/backup/`. Luego ajusta `installed/debloat.txt` y ejecuta los scripts desde `installed/`:
-
-```bash
-cd ~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/installed
-TV_HOST=<IP_TV> ./tools/disable.sh debloat.txt
-```
-
-Si algún paquete deshabilitado causa problemas o el usuario desea revertirlo:
-
-```bash
-cd ~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/installed
-TV_HOST=<IP_TV> ./tools/restore.sh debloat.txt
-```
-
-### C. Compilación e Instalación del Launcher
-
-Compila e instala el APK personalizado desde la subcarpeta `installed/` del tele:
-
-```bash
-cd ~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/installed
-TV_HOST=<IP_TV> ./launcher/build-and-install.sh
-```
-
-### D. Verificación Visual por ADB (Screenshots)
-
-Captura la pantalla real del televisor y guárdala en `installed/screenshots/` dentro de la carpeta del tele para inspeccionar visualmente el resultado (y corregir detalles de alineación, contraste o botones si hace falta):
-
-```bash
-cd ~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/installed
-SHOT="verify-$(date +%Y%m%d-%H%M%S).png"
-TV_HOST=<IP_TV> tools/venv/bin/python -I tools/tv.py "screencap -p /sdcard/$SHOT"
-TV_HOST=<IP_TV> tools/venv/bin/python -I tools/tv.py --pull "/sdcard/$SHOT" "screenshots/$SHOT"
-TV_HOST=<IP_TV> tools/venv/bin/python -I tools/tv.py "rm -f /sdcard/$SHOT"
-```
-
-### E. Actualización del Perfil del Televisor (`tv-profile.json`)
-
-Al finalizar los cambios, registra el estado actual en `tv-profile.json` usando `tv_manager.py update`:
-
-```bash
-python3 ~/.gemini/config/skills/stevtool-cleanyourtv/scripts/tv_manager.py update --slug "<slug>"
-```
+1. **No deshabilites `com.android.providers.calendar` ni `com.google.android.syncadapters.calendar`:** la v3.0.0 usa el motor nativo `DeviceCalendarProvider` + `CalendarDayGrouper` sobre `CalendarContract` para mostrar automáticamente todos los calendarios de tu Cuenta de Google del TV con sus colores reales y agenda completa de 14 días.
+2. **No deshabilites `com.google.android.tungsten.setupwraith` a ciegas:** en algunos TVs Google TV 14 (ej. Xiaomi) deshabilitarlo evita que `RecoveryActivity` haga crash-loop al quitar `launcherx`, **PERO** en otros (ej. JVC/KTC `mt5867` Android TV 14) `setupwraith` es dueño del perfil Wi-Fi y deshabilitarlo desconecta el TV de la red. Verifica primero según [references/compatibility-and-debloat-guardrails.md](./references/compatibility-and-debloat-guardrails.md).
+3. **No edites `BASE_DIR` para un TV puntual:** cambia `live_tv_package`, `dock_apps` o `default_ui_edition` únicamente con `tv_manager.py configure --slug <slug>` o dentro de `cleanyourtv-tvs/<slug>/installed/`.
+4. **No actives `INPUT_KEY_SERVICE=1` si el botón Input ya funciona:** en varios televisores (Sony Bravia, Xiaomi) no hace falta y mantenerlo apagado garantiza cero interferencias con volumen o inactividad.
+5. **No uses `adb` nativo en macOS si falla por permisos de Red Local:** usa siempre `tools/venv/bin/python -I tools/tv.py` (usado internamente por `tv_manager.py`).
+6. **No subas respaldos ni credenciales a Git:** `cleanyourtv-tvs/`, `backup*/`, `screenshots/` y cualquier enlace privado de calendario son estrictamente locales.
 
 ---
 
-## 5. Checklist de Verificación Post-Ejecución
+## Guías de Referencia (Progressive Disclosure)
 
-Antes de dar por terminada la sesión con el televisor, confirma cada punto:
+* **Arquitectura 2-en-1 v3.0.0, Agenda Completa 14 días, Vista Semanal Adaptativa y Optimización `low_ram`:** [references/edition-2in1-architecture.md](./references/edition-2in1-architecture.md)
+* **Matriz de Compatibilidad SDK 26–34, `CalendarContract`, Trampa `setupwraith` y Rollback:** [references/compatibility-and-debloat-guardrails.md](./references/compatibility-and-debloat-guardrails.md)
+* **Google Calendar Nativo (Cuenta del TV, fix `allDay` UTC, Modal Agenda Completa) + QR Foto de Fondo:** [references/google-calendar-setup.md](./references/google-calendar-setup.md)
+* **Metadatos, Changelog y Paquete Verificado v3.0.0:** [resources/EDITIONS.json](./resources/EDITIONS.json), [resources/CHANGELOG.md](./resources/CHANGELOG.md) y [resources/manifest.json](./resources/manifest.json)
 
-- [ ] `tv_manager.py check-deps` pasó sin errores (CleanYourTV, `tools/venv`, `launcher/`, y JDK 17 + Android SDK si hubo compilación).
-- [ ] El televisor objetivo fue identificado por ADB (`ro.serialno`, fabricante, modelo, versión de Android) y asociado a su carpeta única en `~/Documents/Development/Plugins/cleanyourtv-tvs/<slug>/`.
-- [ ] **Aislamiento verificado:** la plantilla base `~/Documents/Development/Plugins/cleanyourtv` permanece intacta (sin ediciones accidentales).
-- [ ] Se guardó el respaldo original del tele en `cleanyourtv-tvs/<slug>/backup/` y se ejecutó `tools/disable.sh` desde `cleanyourtv-tvs/<slug>/installed/`.
-- [ ] Si se eligió launcher completo o cambios visuales, `launcher/build-and-install.sh` compiló e instaló el APK sin errores desde `installed/`.
-- [ ] Se tomó y revisó al menos un screenshot por ADB en `cleanyourtv-tvs/<slug>/installed/screenshots/`.
-- [ ] `tv-profile.json` quedó actualizado mediante `tv_manager.py update`.
+---
+
+## Checklist de Verificación Post-Ejecución
+
+- [ ] `tv_manager.py check-deps` y `editions` pasaron sin errores y confirmaron dependencias (`tools/venv`, JDK 17, Android SDK).
+- [ ] `tv_manager.py check-compat --ip <IP>` auditó SDK, RAM/`low_ram`, `/data` libre, `CalendarContract`/`GoogleCalendarSyncAdapter`, `setupwraith`, Modo Ambiente y versión de `tvhome`.
+- [ ] El televisor quedó aislado en `cleanyourtv-tvs/<slug>/` (nuevo con `create` o actualizado con `sync-tv`) y `$CLEANYOURTV_BASE` permaneció intacto.
+- [ ] Se guardó respaldo completo en `cleanyourtv-tvs/<slug>/backup/` mediante `tv_manager.py backup` antes de deshabilitar paquetes.
+- [ ] Si se instaló o actualizó el launcher, `launcher/build-and-install.sh` compiló e instaló el APK único 2-en-1 (`versionCode 11`) con `READ_CALENDAR` concedido y `Home now resolves to com.gathin.tvhome/.MainActivity`.
+- [ ] Se capturó y revisó al menos un screenshot real del TV (`tv_manager.py screenshot`) en `installed/screenshots/`.
+- [ ] `tv-profile.json` quedó actualizado con edición, versión core (`3.0.0`) y notas técnicas mediante `tv_manager.py update`.

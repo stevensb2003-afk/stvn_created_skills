@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T09:00:36-06:00",
+  "generated_at": "2026-12-30T16:08:59-08:00",
   "summary": {
     "repo_skills_count": 90,
     "repo_categories_count": 8,
@@ -418,12 +418,13 @@
         "category": "tools",
         "path": "skills/tools/stevtool-cleanyourtv",
         "frontmatter_name": "stevtool-cleanyourtv",
-        "description": "Gestor de instalaciones, debloat y personalizaciones aisladas de CleanYourTV por cada televisor (Android TV / Google TV). Parte de la plantilla base personalizada en ~/Documents/Development/Plugins/cleanyourtv (o $CLE...",
+        "description": "Gestor profesional multi-televisor de CleanYourTV v3.0.0 (Edición Personal 2-en-1: Clásica 3.0.0 + Minimal 2.2.0 en un único APK de ~768 KB) para Android TV y Google TV. Mantiene una arquitectura aislada de 3 niveles...",
         "resources": [
-          "scripts/ (1)",
-          "resources/ (21)"
+          "references/ (3)",
+          "scripts/ (2)",
+          "resources/ (76)"
         ],
-        "sha256": "5610849cf0681bac",
+        "sha256": "385e7d4468e4b3ca",
         "validation": {
           "status": "PASS",
           "fails": [],
@@ -1913,12 +1914,13 @@
       "category": "tools",
       "path": "skills/tools/stevtool-cleanyourtv",
       "frontmatter_name": "stevtool-cleanyourtv",
-      "description": "Gestor de instalaciones, debloat y personalizaciones aisladas de CleanYourTV por cada televisor (Android TV / Google TV). Parte de la plantilla base personalizada en ~/Documents/Development/Plugins/cleanyourtv (o $CLE...",
+      "description": "Gestor profesional multi-televisor de CleanYourTV v3.0.0 (Edición Personal 2-en-1: Clásica 3.0.0 + Minimal 2.2.0 en un único APK de ~768 KB) para Android TV y Google TV. Mantiene una arquitectura aislada de 3 niveles...",
       "resources": [
-        "scripts/ (1)",
-        "resources/ (21)"
+        "references/ (3)",
+        "scripts/ (2)",
+        "resources/ (76)"
       ],
-      "sha256": "5610849cf0681bac",
+      "sha256": "385e7d4468e4b3ca",
       "validation": {
         "status": "PASS",
         "fails": [],
@@ -5089,8 +5091,8 @@
         "id": "stevtool-cleanyourtv",
         "symlink": false,
         "symlink_target": null,
-        "sha256": "5610849cf0681bac",
-        "description": "Gestor de instalaciones, debloat y personalizaciones aisladas de CleanYourTV por cada televisor (Android TV / Google TV). Parte de la plantilla base personalizada en ~/Documents/Development/Plugins/cleanyourtv (o $CLE..."
+        "sha256": "385e7d4468e4b3ca",
+        "description": "Gestor profesional multi-televisor de CleanYourTV v3.0.0 (Edición Personal 2-en-1: Clásica 3.0.0 + Minimal 2.2.0 en un único APK de ~768 KB) para Android TV y Google TV. Mantiene una arquitectura aislada de 3 niveles..."
       },
       "stitch-skill": {
         "id": "stitch-skill",
@@ -6265,12 +6267,16 @@
     "repo": {
       "added": [],
       "removed": [],
-      "modified": []
+      "modified": [
+        "stevtool-cleanyourtv"
+      ]
     },
     "global_skills": {
       "added": [],
       "removed": [],
-      "modified": []
+      "modified": [
+        "stevtool-cleanyourtv"
+      ]
     },
     "plugins": {
       "added": [],

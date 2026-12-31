@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0A0B0D">
+
+    <!-- Shared High-Res Backdrop Engine: Nano Banana 1080p WebP presets, interactive gradients,
+         matte surfaces, or custom user photo uploaded via QR LAN. -->
+    <com.gathin.tvhome.BackdropRendererView
+        android:id="@id/sharedBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <!-- Zero-cost stubs so MainActivity remains 100% shared across Classic and Minimal flavors. -->
+    <com.gathin.tvhome.SkyView android:id="@+id/sky" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <ImageView android:id="@+id/heroArt" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:contentDescription="@null" />
+    <View android:id="@+id/ambient" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <View android:id="@+id/heroScrim" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <LinearLayout android:id="@+id/hero" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:orientation="vertical">
+        <TextView android:id="@+id/heroName" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/heroMeta" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <LinearLayout android:id="@+id/heroDots" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/racePanel" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:orientation="vertical">
+        <TextView android:id="@+id/raceKicker" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/raceHeadline" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/raceSessions" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <TextView android:id="@+id/greeting" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/shamsiDate" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/stats" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnInputs" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <TextView android:id="@+id/btnReorder" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+    <com.gathin.tvhome.GlassView android:id="@+id/glass" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+
+    <!-- Minimal Canvas supporting 3 selectable structures: Bento + Rail | Pure Canvas | Swiss Split -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Slim Left Vertical Circular Rail (visible in Bento + Rail mode) -->
+        <LinearLayout
+            android:id="@+id/minimalRail"
+            android:layout_width="60dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingTop="58dp"
+            android:paddingBottom="28dp"
+            android:paddingStart="10dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <ImageView
+                android:id="@+id/railHome"
+                style="@style/MinimalRailButton"
+                android:src="@drawable/ic_rail_grid"
+                android:contentDescription="@string/app_name" />
+
+            <ImageView
+                android:id="@+id/railCalendar"
+                style="@style/MinimalRailButton"
+                android:layout_marginTop="12dp"
+                android:src="@drawable/ic_rail_calendar"
+                android:contentDescription="@string/calendar_title" />
+
+            <ImageView
+                android:id="@+id/railInputs"
+                style="@style/MinimalRailButton"
+                android:layout_marginTop="12dp"
+                android:src="@drawable/ic_input"
+                android:contentDescription="@string/inputs" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/railPrivacy"
+                style="@style/MinimalRailButton"
+                android:src="@drawable/ic_rail_eye"
+                android:contentDescription="@string/calendar_privacy_hint" />
+        </LinearLayout>
+
+        <!-- Swiss Split Left Editorial Column (visible only when minimal_layout = "swiss") -->
+        <LinearLayout
+            android:id="@+id/swissEditorialPane"
+            android:layout_width="290dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingStart="34dp"
+            android:paddingEnd="26dp"
+            android:paddingTop="32dp"
+            android:paddingBottom="28dp"
+            android:background="#660B0E14"
+            android:visibility="gone">
+
+            <TextClock
+                android:id="@+id/swissDateTop"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="EEEE d MMM"
+                android:format24Hour="EEEE d MMM"
+                android:textColor="#80FFFFFF"
+                android:textSize="11sp"
+                android:fontFamily="@font/outfit_medium"
+                android:letterSpacing="0.18"
+                android:textAllCaps="true" />
+
+            <TextClock
+                android:id="@+id/swissClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:textColor="#FFFFFFFF"
+                android:textSize="54sp"
+                android:fontFamily="@font/outfit_extralight"
+                android:fontFeatureSettings="tnum"
+                android:letterSpacing="-0.04"
+                android:includeFontPadding="false" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="16dp"
+                android:background="#18FFFFFF" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/calendar_title"
+                android:textColor="#80FFFFFF"
+                android:textSize="10.5sp"
+                android:fontFamily="@font/outfit_medium"
+                android:letterSpacing="0.18"
+                android:textAllCaps="true" />
+
+            <LinearLayout
+                android:id="@+id/swissAgendaList"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:focusable="true"
+                android:clickable="true" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/swissDivider"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="#14FFFFFF"
+            android:visibility="gone" />
+
+        <!-- Right / Main Stage -->
+        <LinearLayout
+            android:id="@+id/minimalStage"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="36dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="14dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <!-- Clean Bare Top Header Bar (zero individual pill backgrounds) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <!-- Left title block (compact in Bento/Swiss, large editorial clock in Pure mode) -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/bentoHeaderTitleRow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/app_name"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="14sp"
+                            android:fontFamily="@font/outfit_medium"
+                            android:letterSpacing="0.03" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:text="·"
+                            android:textColor="#4DFFFFFF"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@id/minimalNetworkSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:singleLine="true"
+                            android:ellipsize="end"
+                            android:textColor="#99FFFFFF"
+                            android:textSize="13sp"
+                            android:fontFamily="@font/outfit_regular" />
+                    </LinearLayout>
+
+                    <!-- Large Clean Editorial Clock (visible in Pure Canvas mode) -->
+                    <LinearLayout
+                        android:id="@+id/pureClockBlock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextClock
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:format12Hour="h:mm a"
+                            android:format24Hour="HH:mm"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="48sp"
+                            android:fontFamily="@font/outfit_extralight"
+                            android:fontFeatureSettings="tnum"
+                            android:letterSpacing="-0.04"
+                            android:includeFontPadding="false" />
+
+                        <TextClock
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:format12Hour="EEEE, d MMMM"
+                            android:format24Hour="EEEE, d MMMM"
+                            android:textColor="#8CFFFFFF"
+                            android:textSize="12sp"
+                            android:fontFamily="@font/outfit_regular"
+                            android:letterSpacing="0.14"
+                            android:textAllCaps="true" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Right Bare Icons + Optional Compact Clock/Date (hidden in Pure/Swiss where large clock shows) -->
+                <LinearLayout
+                    android:id="@+id/topButtons"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <TextView
+                        android:id="@+id/btnBluetooth"
+                        style="@style/MinimalTopButtonIcon"
+                        android:contentDescription="@string/bluetooth"
+                        android:drawableStart="@drawable/ic_bluetooth" />
+
+                    <TextView
+                        android:id="@+id/btnWifi"
+                        style="@style/MinimalTopButtonIcon"
+                        android:contentDescription="@string/wifi"
+                        android:drawableStart="@drawable/ic_wifi" />
+
+                    <TextView
+                        android:id="@+id/btnTimer"
+                        style="@style/MinimalTopButtonIcon"
+                        android:layout_width="wrap_content"
+                        android:minWidth="34dp"
+                        android:singleLine="true"
+                        android:contentDescription="@string/sleep_timer"
+                        android:drawableStart="@drawable/ic_timer" />
+
+                    <TextView
+                        android:id="@+id/btnSettings"
+                        style="@style/MinimalTopButtonIcon"
+                        android:contentDescription="@string/settings"
+                        android:drawableStart="@drawable/ic_settings" />
+
+                    <LinearLayout
+                        android:id="@+id/compactClockCluster"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="14dp"
+                            android:layout_marginEnd="14dp"
+                            android:background="#26FFFFFF" />
+
+                        <TextClock
+                            android:id="@+id/clock"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:format12Hour="hh:mm"
+                            android:format24Hour="HH:mm"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="21sp"
+                            android:fontFamily="@font/outfit_medium"
+                            android:fontFeatureSettings="tnum"
+                            android:letterSpacing="-0.02"
+                            android:includeFontPadding="false" />
+
+                        <TextClock
+                            android:id="@+id/ampm"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:format12Hour="a"
+                            android:format24Hour=""
+                            android:textColor="#CCFFFFFF"
+                            android:textSize="13sp"
+                            android:fontFamily="@font/outfit_medium"
+                            android:textAllCaps="true" />
+
+                        <TextClock
+                            android:id="@+id/date"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:format12Hour="EEEE\nd MMM yyyy"
+                            android:format24Hour="EEEE\nd MMM yyyy"
+                            android:lineSpacingMultiplier="0.95"
+                            android:textColor="#BFFFFFFF"
+                            android:textSize="10.5sp"
+                            android:fontFamily="@font/outfit_regular" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Top Bento Google Calendar Strip (2 smoked modules in Bento mode, boxless in Pure mode) -->
+            <LinearLayout
+                android:id="@+id/bentoRow"
+                android:layout_width="match_parent"
+                android:layout_height="148dp"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <LinearLayout
+                    android:id="@+id/bentoNextCard"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="42"
+                    android:layout_marginEnd="10dp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_smoked_card"
+                    android:focusable="true"
+                    android:clickable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <View
+                            android:id="@+id/bentoNextDot"
+                            android:layout_width="7dp"
+                            android:layout_height="7dp"
+                            android:layout_marginEnd="7dp"
+                            android:background="@drawable/status_dot" />
+
+                        <TextView
+                            android:id="@+id/bentoNextBadge"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:singleLine="true"
+                            android:textColor="#99FFFFFF"
+                            android:textSize="11sp"
+                            android:fontFamily="@font/outfit_medium"
+                            android:letterSpacing="0.14"
+                            android:textAllCaps="true" />
+
+                        <TextView
+                            android:id="@+id/bentoNextCal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:singleLine="true"
+                            android:textColor="#73FFFFFF"
+                            android:textSize="10.5sp"
+                            android:fontFamily="@font/outfit_regular" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/bentoNextTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="30sp"
+                        android:fontFamily="@font/outfit_light"
+                        android:fontFeatureSettings="tnum"
+                        android:letterSpacing="-0.03"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        android:id="@+id/bentoNextTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textColor="#F2FFFFFF"
+                        android:textSize="14.5sp"
+                        android:fontFamily="@font/outfit_medium" />
+
+                    <TextView
+                        android:id="@+id/bentoNextMeta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textColor="#8CFFFFFF"
+                        android:textSize="11.5sp"
+                        android:fontFamily="@font/outfit_regular" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/bentoListCard"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="58"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_smoked_card"
+                    android:focusable="true"
+                    android:clickable="true">
+
+                    <LinearLayout
+                        android:id="@+id/bentoEventsList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Alternative 7-Day Weekly Google Calendar View (uses only free space above carousel;
+                 carousel below keeps its fixed 156dp height + 14dp breathing gap untouched!) -->
+            <com.gathin.tvhome.WeekCalendarView
+                android:id="@+id/weekCalendarView"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_smoked_card"
+                android:focusable="true"
+                android:clickable="true"
+                android:visibility="gone" />
+
+            <!-- Breathing canvas spacer (visible when WeekCalendarView is hidden so the app carousel stays pinned low) -->
+            <View
+                android:id="@+id/carouselSpacer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Horizontal Circular Minimal App Carousel (single smooth row, infinite wrap left/right) -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="156dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="6dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:clipToPadding="false"
+                    android:clipChildren="false"
+                    android:overScrollMode="never"
+                    android:scrollbars="none"
+                    android:descendantFocusability="afterDescendants" />
+            </FrameLayout>
+
+            <!-- Subtle Bottom Quick Bar (clean left edge + 1-click Customize / Reorder / Calendar) -->
+            <LinearLayout
+                android:id="@+id/minimalFooterBar"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/btnMinimalCustomize"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/minimal_quick_customize"
+                    android:textColor="@drawable/color_top_bare"
+                    android:background="@drawable/bg_top_bare"
+                    android:textSize="12sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:focusable="true"
+                    android:clickable="true" />
+
+                <TextView
+                    android:id="@+id/btnMinimalReorder"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/minimal_quick_reorder"
+                    android:textColor="@drawable/color_top_bare"
+                    android:background="@drawable/bg_top_bare"
+                    android:textSize="12sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:focusable="true"
+                    android:clickable="true" />
+
+                <TextView
+                    android:id="@+id/btnMinimalCalendar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/minimal_quick_calendar"
+                    android:textColor="@drawable/color_top_bare"
+                    android:background="@drawable/bg_top_bare"
+                    android:textSize="12sp"
+                    android:fontFamily="@font/outfit_medium"
+                    android:focusable="true"
+                    android:clickable="true" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

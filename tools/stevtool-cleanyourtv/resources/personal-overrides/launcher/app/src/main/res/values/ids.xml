@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared optional view IDs and view tags across UI flavors without leaking edition layouts into src/main. -->
+    <item name="minimalNetworkSubtitle" type="id" />
+    <item name="sharedBackdrop" type="id" />
+    <item name="focusIndicator" type="id" />
+    <item name="tag_tile_ambient" type="id" />
+    <item name="tag_tile_mode" type="id" />
+</resources>

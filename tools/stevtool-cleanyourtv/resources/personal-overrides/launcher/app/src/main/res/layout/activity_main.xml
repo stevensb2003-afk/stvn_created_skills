@@ -5,6 +5,15 @@
     android:layout_height="match_parent"
     android:background="#FF000000">
 
+    <!-- Shared Personalization Backdrop (Nano Banana presets, interactive gradients, custom phone photo).
+         Hidden in Classic by default ("classic_default") so Classic remains 100% untouched until customized. -->
+    <com.gathin.tvhome.BackdropRendererView
+        android:id="@id/sharedBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:importantForAccessibility="no" />
+
     <!-- Time-of-day backdrop, drawn once a minute (config.xml sky_intensity; 0 keeps it hidden). -->
     <com.gathin.tvhome.SkyView
         android:id="@+id/sky"
@@ -260,6 +269,22 @@
                         android:fontFamily="@font/outfit_regular"
                         android:letterSpacing="0.14"
                         android:textAllCaps="true" />
+
+                    <!-- Optional subtle Google Calendar next-event line (hidden unless calendar is linked). -->
+                    <TextView
+                        android:id="@+id/classicCalendarLine"
+                        android:gravity="left"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/outfit_regular"
+                        android:focusable="true"
+                        android:clickable="true"
+                        android:visibility="gone" />
                 </LinearLayout>
 
             </LinearLayout>

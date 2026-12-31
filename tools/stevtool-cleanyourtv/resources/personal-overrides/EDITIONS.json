@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "architecture": "unified-2in1-single-apk",
+  "gradle_task": "assembleRelease",
+  "apk_relative_path": "launcher/app/build/outputs/apk/release/app-release.apk",
+  "core": {
+    "version": "3.0.0",
+    "version_code": 11,
+    "updated_at": "2026-12-30",
+    "summary": "APK único 2-en-1 (~768 KB) con Google Calendar completo: agrupación pura allDay UTC (CalendarDayGrouper, sin duplicados el día anterior), vista semanal adaptativa que crece solo sobre el espacio libre sin afectar el carrusel de apps (156dp fijos + 14dp aire, píldoras finas allDay, modo compacto de 1 línea en días cargados con 6–9 eventos/día + chip '+N más'), modal scrolleable 'Agenda completa' de 14 días al pulsar OK (100% de eventos en Clásica y Minimal) y optimización low_ram."
+  },
+  "editions": {
+    "classic": {
+      "label": "Clásica (Personal)",
+      "ui_version": "3.0.0",
+      "updated_at": "2026-12-30",
+      "config_default_value": "classic",
+      "gradle_task": "assembleRelease",
+      "apk_relative_path": "launcher/app/build/outputs/apk/release/app-release.apk",
+      "description": "Diseño clásico tvOS oscuro intacto por defecto (reloj 72sp, dock flotante, GlassView, 0 KB extra en RAM) con cambio instantáneo a Minimal + Google Calendar nativo con fix allDay UTC + modal scrolleable 'Agenda completa' (14 días) + Suite de Personalización y foto propia vía QR."
+    },
+    "minimal": {
+      "label": "Minimal (Carrusel Horizontal + Agenda Completa)",
+      "ui_version": "2.2.0",
+      "updated_at": "2026-12-30",
+      "config_default_value": "minimal",
+      "gradle_task": "assembleRelease",
+      "apk_relative_path": "launcher/app/build/outputs/apk/release/app-release.apk",
+      "description": "Interfaz minimalista con carrusel horizontal circular 360° protegido (156dp fijos + 14dp de aire garantizado), vista semanal adaptativa (píldoras finas allDay, 6–9 eventos/día en modo compacto + '+N más'), modal 'Agenda completa' scrolleable al pulsar OK, todos los calendarios de la cuenta de Google del TV con colores reales, 3 estructuras y 4 presets Nano Banana 1080p WebP en RGB_565 low_ram."
+    }
+  }
+}

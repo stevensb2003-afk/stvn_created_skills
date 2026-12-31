@@ -46,7 +46,7 @@ Ofrece exactamente estos **6 paquetes por caso de uso** (el usuario puede elegir
 4. **📸 Pack Fotografía, Color e Iluminación (Affinity MCP)**
    * **Del repo:** `affinity-photo/` (**14 skills**: RAW 16-bit, retoque no destructivo, histograma, chiaroscuro, iluminación cinematográfica, emulación de película, armonía de color y crítica compositiva).
 5. **🧰 Pack Herramientas, CLI, Meta-Skills & Dispositivos**
-   * **Del repo:** `tools/` (**4 skills**: `stevtool-cleanyourtv` Multi-TV Manager, `stevtool-android-debugger` ADB Debugger, `steven_agensi_mcp` runbook de Agensi.io y `steven-skill-architect` Fábrica de Skills).
+   * **Del repo:** `tools/` (**4 skills**: `stevtool-cleanyourtv` v3.0.0 2-en-1 Multi-TV Manager, `stevtool-android-debugger` ADB Debugger, `steven_agensi_mcp` runbook de Agensi.io y `steven-skill-architect` Fábrica de Skills).
 6. **🔥 Todo el Ecosistema Completo (90 skills del repo)**
    * Instala todas las 8 categorías del repositorio (`--all`).
    * **Externos transversales de Ingeniería & Revisión (si elige Todo o los pide):** *gstack* (`garrytan/gstack` — 55 skills de `plan`, `review`, `qa`, `browse`, `cso`, `ship`) y plugins recomendados de Antigravity como **EGM** (`google/elephant-goldfish-model`), **Affinity** (`stevensb2003-afk/affinity-antigravity-plugin`), **Blender 3D & Motion Studio**, **UI/UX Pro Max**, **Canva**, **Firebase**, **Flutter** y **Chrome DevTools** (ver `EXTERNAL_ECOSYSTEM.md`).

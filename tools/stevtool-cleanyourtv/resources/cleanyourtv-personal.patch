@@ -22,12 +22,36 @@ index d1e37b9f..3f2d2bcc 100644
  com.google.android.youtube.tvmusic
  
  # Optional, uncomment if unused
+diff --git a/launcher/app/build.gradle b/launcher/app/build.gradle
+index 069cca92..88cc5d8d 100644
+--- a/launcher/app/build.gradle
++++ b/launcher/app/build.gradle
+@@ -11,8 +11,12 @@ android {
+         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
+         minSdk 26
+         targetSdk 34
+-        versionCode 5
+-        versionName '2.4'
++        versionCode 11
++        versionName '3.0'
++    }
++
++    buildFeatures {
++        buildConfig true
+     }
+ 
+     buildTypes {
 diff --git a/launcher/app/src/main/AndroidManifest.xml b/launcher/app/src/main/AndroidManifest.xml
-index 1f96dd06..ff912c3c 100644
+index 1f96dd06..4a906f95 100644
 --- a/launcher/app/src/main/AndroidManifest.xml
 +++ b/launcher/app/src/main/AndroidManifest.xml
-@@ -9,11 +9,15 @@
+@@ -7,13 +7,21 @@
+     <uses-feature android:name="android.hardware.wifi" android:required="false" />
+     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
  
++    <uses-permission android:name="android.permission.INTERNET" />
++    <uses-permission android:name="android.permission.READ_CALENDAR" />
++    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
      <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
      <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 +    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
@@ -39,13 +63,14 @@ index 1f96dd06..ff912c3c 100644
 +    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 +    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 +    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
++    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
 +    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 +    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
  
      <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
           apps that declare a module card (docs/specs/card.md). -->
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
-index 5b9d0715..31ceac91 100644
+index 5b9d0715..1ab4044b 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
 @@ -11,9 +11,18 @@ import android.content.res.Resources;
@@ -114,7 +139,15 @@ index 5b9d0715..31ceac91 100644
          }
      }
  
-@@ -189,6 +212,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -163,6 +186,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+     static final float MIN_HEIGHT_FIT = 0.85f;
+ 
+     private final Context ctx;
++    private final boolean minimalUi;
+     private final int rowsBelowDock;
+     private final boolean dockTitle;
+     /** The owner's saved order (reorder button, Order): key -> rank. Empty when there is none or it no longer applies. */
+@@ -189,6 +213,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      /** Packages with a leanback entry at the last reload(): their tiles launch with the leanback category. */
      private Set<String> leanbackPackages = new HashSet<>();
      private final boolean showHomeSettings;
@@ -122,15 +155,33 @@ index 5b9d0715..31ceac91 100644
      /** Calmer motion for weak GPUs (config.xml, reduced_motion): no overshoot, shorter fades. */
      private final boolean reducedMotion;
      /** Package to the action its tile sends instead of the start screen (config.xml, launch_actions). */
-@@ -207,6 +231,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -199,6 +224,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+ 
+     AppAdapter(Context ctx, TileListener listener, int dockSize, Config cfg) {
+         this.ctx = ctx;
++        this.minimalUi = UiEdition.isMinimal(ctx, cfg);
+         this.listener = listener;
+         this.dockSize = dockSize;
+         this.favourites = cfg.dockApps;
+@@ -207,12 +233,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          this.animations = cfg.animations;
          this.advancedEffects = cfg.animations && cfg.advancedEffects;
          this.showHomeSettings = cfg.showHomeSettingsShortcut;
 +        this.showInputTiles = cfg.showInputTiles;
          this.showLibrary = cfg.appLibrary;
          this.reducedMotion = cfg.reducedMotion;
-         this.rowsBelowDock = cfg.rowsBelowDock;
-@@ -270,17 +295,55 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+-        this.rowsBelowDock = cfg.rowsBelowDock;
+-        this.dockTitle = cfg.dockTitle;
+-        this.dockRow = cfg.dockRow;
+-        this.cinematic = cfg.cinematicHome;
++        this.rowsBelowDock = this.minimalUi ? 0 : cfg.rowsBelowDock;
++        this.dockTitle = !this.minimalUi && cfg.dockTitle;
++        this.dockRow = !this.minimalUi && cfg.dockRow;
++        this.cinematic = !this.minimalUi && cfg.cinematicHome;
+         this.launchActions = cfg.launchActions;
+         this.appLabels = cfg.appLabels;
+         this.appBanners = cfg.appBanners;
+@@ -270,17 +297,55 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                  fresh.add(new Entry(label, component, banner, icon));
              }
          }
@@ -195,7 +246,7 @@ index 5b9d0715..31ceac91 100644
              boolean ca = a.kind == Entry.CARD, cb = b.kind == Entry.CARD;
              if (ca != cb) return ca ? -1 : 1;
              return a.label.compareToIgnoreCase(b.label);
-@@ -293,7 +356,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -293,7 +358,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                      ctx.getDrawable(R.drawable.ic_home_settings), null, 0));
          }
          docked = 0;
@@ -204,7 +255,7 @@ index 5b9d0715..31ceac91 100644
          emptySlots = dockRow && !reordering ? DockSlots.empty(docked, dockSize, fresh.size(), fillDock) : 0;
          for (int i = 0; i < emptySlots; i++) {
              fresh.add(docked + i, new Entry(Entry.EMPTY, "", new ComponentName(ctx, "empty-dock-slot-" + i),
-@@ -304,13 +367,156 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -304,13 +369,156 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
          notifyDataSetChanged();
      }
  
@@ -361,7 +412,7 @@ index 5b9d0715..31ceac91 100644
      private Drawable loadBanner(PackageManager pm, ResolveInfo ri) {
          int id = ri.activityInfo.banner;
          if (id == 0) id = ri.activityInfo.applicationInfo.banner;
-@@ -342,15 +548,50 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -342,22 +550,80 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
          if (viewType == 1) {
              View row = LayoutInflater.from(ctx).inflate(R.layout.row_app_library, parent, false);
@@ -419,20 +470,111 @@ index 5b9d0715..31ceac91 100644
 +            btnSettings.setOnKeyListener(keyListener);
              return new RecyclerView.ViewHolder(row) { };
          }
-         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_app, parent, false);
-@@ -419,25 +660,34 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-             h.label.setVisibility(View.VISIBLE);
+-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_app, parent, false);
++        boolean useMinimalTileLayout = minimalUi || SharedTileStyler.usesCustomStyling(ctx);
++        View v = LayoutInflater.from(parent.getContext()).inflate(
++                useMinimalTileLayout ? R.layout.item_app_minimal : R.layout.item_app, parent, false);
+         float density = parent.getResources().getDisplayMetrics().density;
+         int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
+         int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
+-        int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
++        if (inner < Math.round(320 * density)) {
++            int screenW = parent.getResources().getDisplayMetrics().widthPixels;
++            String ly = minimalUi ? CalendarStore.minimalLayout(ctx) : "classic";
++            float chromeDp = !minimalUi ? 112f
++                    : "swiss".equals(ly) ? 352f
++                    : "pure".equals(ly) ? 88f : 112f;
++            inner = Math.max(Math.round(320 * density),
++                    screenW - Math.round(chromeDp * density) - parent.getPaddingLeft() - parent.getPaddingRight());
++        }
++        int w;
++        if (minimalUi && dockSize > 0) {
++            // Horizontal circular carousel: guarantee a physical 18dp gap between tiles for 4/5/6/7 visible slots
++            int gapPx = Math.round(18f * density);
++            int slotW = Math.max(Math.round(88 * density), (inner - gapPx * Math.max(0, dockSize - 1)) / dockSize);
++            w = Math.min(Math.round(188 * density), Math.round(slotW / 1.04f));
++            v.setLayoutParams(new RecyclerView.LayoutParams(w + gapPx, ViewGroup.LayoutParams.WRAP_CONTENT));
++        } else {
++            w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density);
++            v.setLayoutParams(new RecyclerView.LayoutParams(
++                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
++        }
++        int h = minimalUi ? Math.round(w * 0.56f) : tileHeightPx(w);
+         View card = v.findViewById(R.id.card);
+         ViewGroup.LayoutParams cardLp = card.getLayoutParams();
+         cardLp.width = w;
+@@ -366,11 +632,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+         View name = v.findViewById(R.id.name);
+         ViewGroup.MarginLayoutParams nameLp = (ViewGroup.MarginLayoutParams) name.getLayoutParams();
+         nameLp.width = w;
+-        nameLp.topMargin = h + Math.round((dockRow ? 7 : 4) * density);
++        nameLp.topMargin = h + Math.round((dockRow ? 7 : 6) * density);
+         if (!dockRow) {
+             // Compact spacing (COMPACT_ITEM_EXTRA_DP): 4dp item padding and a 20dp name instead of 8dp and 22dp.
+             nameLp.height = Math.round(20 * density);
+-            int pad = Math.round(4 * density);
++            int pad = Math.round((minimalUi ? 6 : 4) * density);
+             v.setPadding(v.getPaddingLeft(), pad, v.getPaddingRight(), pad);
          }
-         h.card.setOnClickListener(v -> launch(e));
+         name.setLayoutParams(nameLp);
+@@ -398,46 +664,60 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+         h.name.setText(e.name);
+         h.name.setVisibility(dockRow && position < dockSize ? View.INVISIBLE : View.VISIBLE);   // the dock has no labels
+         boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
+-        h.name.setAlpha(focused ? 1f : 0f);
+-        h.card.setScaleX(focused && animations ? focusScale() : 1f);
+-        h.card.setScaleY(focused && animations ? focusScale() : 1f);
+-        h.card.setTranslationY(focused && advancedEffects ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
+-        h.card.setTranslationZ(focused && advancedEffects ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
+-        h.banner.setScaleX(focused && advancedEffects ? 1.035f : 1f);
+-        h.banner.setScaleY(focused && advancedEffects ? 1.035f : 1f);
+-        if (e.banner != null) {
+-            h.banner.setImageDrawable(e.banner);
+-            h.banner.setVisibility(View.VISIBLE);
+-            h.icon.setVisibility(View.GONE);
+-            h.label.setVisibility(View.GONE);
+-        } else {
+-            h.banner.setImageDrawable(null);
+-            h.banner.setVisibility(View.GONE);
+-            h.icon.setImageDrawable(e.icon);
+-            h.icon.setVisibility(View.VISIBLE);
+-            h.label.setText(e.label);
+-            h.label.setVisibility(View.VISIBLE);
++        if (SharedTileStyler.usesCustomStyling(ctx) && "app".equals(CalendarStore.minimalAccent(ctx))) {
++            ambientColorAt(position); // ensure e.ambient is populated for dynamic app-color focus accent
+         }
+-        h.card.setOnClickListener(v -> launch(e));
 -        h.card.setOnLongClickListener(v -> {
 -            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + e.pkg));
 -            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 -            try {
 -                ctx.startActivity(i);
 -            } catch (ActivityNotFoundException ignored) {
--            }
++        if (!UiEdition.bindAppTile(ctx, h, e, focused)) {
++            h.name.setAlpha(focused ? 1f : 0f);
++            h.card.setScaleX(focused && animations ? focusScale() : 1f);
++            h.card.setScaleY(focused && animations ? focusScale() : 1f);
++            h.card.setTranslationY(focused && advancedEffects ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
++            h.card.setTranslationZ(focused && advancedEffects ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
++            h.banner.setScaleX(focused && advancedEffects ? 1.035f : 1f);
++            h.banner.setScaleY(focused && advancedEffects ? 1.035f : 1f);
++            if (e.banner != null) {
++                h.banner.setImageDrawable(e.banner);
++                h.banner.setVisibility(View.VISIBLE);
++                h.icon.setVisibility(View.GONE);
++                h.label.setVisibility(View.GONE);
++            } else {
++                h.banner.setImageDrawable(null);
++                h.banner.setVisibility(View.GONE);
++                h.icon.setImageDrawable(e.icon);
++                h.icon.setVisibility(View.VISIBLE);
++                h.label.setText(e.label);
++                h.label.setVisibility(View.VISIBLE);
+             }
 -            return true;
 -        });
++        }
++        h.card.setOnClickListener(v -> launch(e));
 +        if (e.kind == Entry.INPUT) {
 +            h.card.setOnLongClickListener(null);
 +        } else {
@@ -465,23 +607,102 @@ index 5b9d0715..31ceac91 100644
                  .setComponent(e.component)
                  .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
          // TV apps launch with the same leanback intent as from the stock launcher or the remote, so an app
-@@ -462,12 +712,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+@@ -462,12 +742,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
  
      @Override
      public int getItemCount() {
 -        return items.size() + (showLibrary ? 1 : 0);
-+        return items.size() + 1;
++        return minimalUi ? items.size() : (items.size() + 1);
      }
  
      int appCount() { return items.size(); }
  
 -    boolean isLibraryAt(int position) { return showLibrary && position == items.size(); }
-+    boolean isLibraryAt(int position) { return position == items.size(); }
++    boolean isLibraryAt(int position) { return !minimalUi && position == items.size(); }
  
      @Override public int getItemViewType(int position) { return isLibraryAt(position) ? 1 : 0; }
  
+@@ -668,43 +948,42 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+                 view.animate().cancel();
+                 banner.animate().cancel();
+                 name.animate().cancel();
+-                float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
+-                float s = focused ? scale : 1f;
+-                if (!animations) {
+-                    view.setScaleX(1f);
+-                    view.setScaleY(1f);
+-                    view.setTranslationY(0f);
+-                    view.setTranslationZ(0f);
+-                    banner.setScaleX(1f);
+-                    banner.setScaleY(1f);
+-                    name.setAlpha(focused ? 1f : 0f);
+-                    name.setTranslationY(0f);
+-                } else if (reducedMotion) {
+-                    view.animate().scaleX(s).scaleY(s)
+-                            .translationY(focused && advancedEffects ? -4f * density : 0f)
+-                            .translationZ(focused && advancedEffects ? 8f * density : 0f)
+-                            .setDuration(focused ? 120 : 80)
+-                            .setInterpolator(new DecelerateInterpolator())
+-                            .withLayer().start();
+-                    name.animate().alpha(focused ? 1f : 0f).setDuration(100).start();
+-                    // Same place as the full motion's slide ends: the layout's -6dp is only its starting point, and
+-                    // left there the name overlaps the zoomed tile.
+-                    // Only on focus: snapping it back to -6dp while it fades out would jump it up over the tile.
+-                    if (focused) name.setTranslationY(density * 4f);
+-                } else {
+-                    view.animate().scaleX(s).scaleY(s)
+-                            .translationY(focused && advancedEffects ? -4f * density : 0f)
+-                            .translationZ(focused && advancedEffects ? 8f * density : 0f)
+-                            .setDuration(advancedEffects ? (focused ? 220 : 170) : (focused ? 260 : 180))
+-                            .setInterpolator(new OvershootInterpolator(focused ? (advancedEffects ? 0.7f : 1.6f) : 0f))
+-                            .withLayer().start();
+-                    if (advancedEffects) {
+-                        banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
+-                                .setDuration(280).start();
++                if (!UiEdition.handleTileFocusVisual(view.getContext(), this, focused, animations, reducedMotion)) {
++                    float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
++                    float s = focused ? scale : 1f;
++                    if (!animations) {
++                        view.setScaleX(1f);
++                        view.setScaleY(1f);
++                        view.setTranslationY(0f);
++                        view.setTranslationZ(0f);
++                        banner.setScaleX(1f);
++                        banner.setScaleY(1f);
++                        name.setAlpha(focused ? 1f : 0f);
++                        name.setTranslationY(0f);
++                    } else if (reducedMotion) {
++                        view.animate().scaleX(s).scaleY(s)
++                                .translationY(focused && advancedEffects ? -4f * density : 0f)
++                                .translationZ(focused && advancedEffects ? 8f * density : 0f)
++                                .setDuration(focused ? 120 : 80)
++                                .setInterpolator(new DecelerateInterpolator())
++                                .withLayer().start();
++                        name.animate().alpha(focused ? 1f : 0f).setDuration(100).start();
++                        if (focused) name.setTranslationY(density * 4f);
++                    } else {
++                        view.animate().scaleX(s).scaleY(s)
++                                .translationY(focused && advancedEffects ? -4f * density : 0f)
++                                .translationZ(focused && advancedEffects ? 8f * density : 0f)
++                                .setDuration(advancedEffects ? (focused ? 220 : 170) : (focused ? 260 : 180))
++                                .setInterpolator(new OvershootInterpolator(focused ? (advancedEffects ? 0.7f : 1.6f) : 0f))
++                                .withLayer().start();
++                        if (advancedEffects) {
++                            banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
++                                    .setDuration(280).start();
++                        }
++                        name.animate().alpha(focused ? 1f : 0f)
++                                .translationY(focused ? density * 4f : -density * 6f)
++                                .setDuration(220).start();
+                     }
+-                    name.animate().alpha(focused ? 1f : 0f)
+-                            .translationY(focused ? density * 4f : -density * 6f)
+-                            .setDuration(220).start();
+                 }
+                 int pos = getBindingAdapterPosition();
+                 if (focused && listener != null && pos != RecyclerView.NO_POSITION) {
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
-index 8f41173e..2e566a22 100644
+index 8f41173e..a05539d8 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 @@ -72,6 +72,8 @@ final class Config {
@@ -493,7 +714,17 @@ index 8f41173e..2e566a22 100644
      /** One line under the clock: CPU, free memory, free storage. Off unless config or a theme turns it on. */
      final boolean showStats;
      /** App library pill after the last Home row (config.xml app_library). */
-@@ -110,7 +112,7 @@ final class Config {
+@@ -104,17 +106,21 @@ final class Config {
+     final List<RaceWeekend.Race> raceCalendar;
+     /** Cinematic top shelf (config.xml, cinematic_home): the focused dock app's artwork behind a larger shelf. */
+     final boolean cinematicHome;
++    /** Optional Google Calendar URL (Apps Script JSON or private .ics) from config.xml or config.json. */
++    final String calendarUrl;
++    /** Default UI style out of the box ("classic" or "minimal"), switchable live in Launcher settings. */
++    final String defaultUiEdition;
+ 
+     private Config(List<String> dockApps, boolean fillDock, List<String> hiddenApps, String liveTvPackage,
+                    String liveTvAction, Map<String, String> launchActions, Map<String, String> appLabels,
                     Map<String, String> appBanners, String sourcePanelService, String sourcePanelAction, String inputAction,
                     int columns, int rowsBelowDock, boolean animations, boolean advancedEffects,
                     boolean shamsiDate, String greetingName, boolean moduleCards, boolean reducedMotion, boolean dockTitle, boolean dockRow, boolean reorderButton, String vpnApp,
@@ -502,7 +733,12 @@ index 8f41173e..2e566a22 100644
                     int[] settingsKeycodes, boolean settingsKeyPanel, boolean wallpaperEnabled, File wallpaper, List<File> wallpapers,
                     int wallpaperRotationMinutes, int wallpaperDim, boolean overlayApplied,
                     Festival festival, int[] inputKeycodes, List<String> appKeys,
-@@ -141,6 +143,7 @@ final class Config {
+-                   List<RaceWeekend.Race> raceCalendar, boolean cinematicHome) {
++                   List<RaceWeekend.Race> raceCalendar, boolean cinematicHome, String calendarUrl, String defaultUiEdition) {
+         this.inputKeycodes = inputKeycodes;
+         this.appKeys = Collections.unmodifiableList(appKeys);
+         this.dockApps = Collections.unmodifiableList(dockApps);
+@@ -141,6 +147,7 @@ final class Config {
          this.reorderButton = reorderButton;
          this.vpnApp = vpnApp;
          this.showHomeSettingsShortcut = showHomeSettingsShortcut;
@@ -510,7 +746,16 @@ index 8f41173e..2e566a22 100644
          this.showStats = showStats;
          this.appLibrary = appLibrary;
          this.backgroundColor = backgroundColor;
-@@ -189,6 +192,7 @@ final class Config {
+@@ -156,6 +163,8 @@ final class Config {
+         this.festival = festival;
+         this.raceCalendar = Collections.unmodifiableList(raceCalendar);
+         this.cinematicHome = cinematicHome;
++        this.calendarUrl = calendarUrl == null ? "" : calendarUrl.trim();
++        this.defaultUiEdition = "minimal".equalsIgnoreCase(defaultUiEdition) ? "minimal" : "classic";
+     }
+ 
+     /** The folder the theme tools push into; null when external storage is unavailable. */
+@@ -189,6 +198,7 @@ final class Config {
          boolean reorderButton = res.getBoolean(R.bool.reorder_button);
          String vpn = res.getString(R.string.vpn_app).trim();
          boolean homeSettings = res.getBoolean(R.bool.show_home_settings_shortcut);
@@ -518,7 +763,16 @@ index 8f41173e..2e566a22 100644
          boolean showStats = res.getBoolean(R.bool.show_stats);
          boolean library = res.getBoolean(R.bool.app_library);
          int background = 0xFF000000;
-@@ -229,6 +233,7 @@ final class Config {
+@@ -198,6 +208,8 @@ final class Config {
+         int[] inputKeycodes = res.getIntArray(R.array.input_key_keycodes);
+         List<String> appKeys = new ArrayList<>(Arrays.asList(res.getStringArray(R.array.app_keys)));
+         boolean cinematic = res.getBoolean(R.bool.cinematic_home);
++        String calendarUrl = res.getString(R.string.calendar_url).trim();
++        String defaultUiEdition = res.getString(R.string.default_ui_edition).trim();
+         boolean applied = false;
+ 
+         File dir = dir(ctx);
+@@ -229,6 +241,7 @@ final class Config {
              reorderButton = bool(json, "reorder_button", reorderButton);
              vpn = string(json, "vpn_app", vpn);
              homeSettings = bool(json, "show_home_settings_shortcut", homeSettings);
@@ -526,7 +780,16 @@ index 8f41173e..2e566a22 100644
              showStats = bool(json, "show_stats", showStats);
              library = bool(json, "app_library", library);
              background = color(json, "background_color", background);
-@@ -249,6 +254,7 @@ final class Config {
+@@ -238,6 +251,8 @@ final class Config {
+             inputKeycodes = intArray(json, "input_key_keycodes", inputKeycodes);
+             appKeys = stringList(json, "app_keys", appKeys);
+             cinematic = bool(json, "cinematic_home", cinematic);
++            calendarUrl = string(json, "calendar_url", calendarUrl);
++            defaultUiEdition = string(json, "ui_edition", defaultUiEdition);
+         }
+         // A theme push or reset invalidates choices made on the TV. On first use, remember the
+         // current theme without clearing choices from an older launcher version.
+@@ -249,6 +264,7 @@ final class Config {
          if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
          animations = choices.getBoolean("animations", animations);
          advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
@@ -534,7 +797,7 @@ index 8f41173e..2e566a22 100644
          File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
          if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
          // A theme can also switch the wallpaper off while the file is still there.
-@@ -288,7 +294,7 @@ final class Config {
+@@ -288,10 +304,10 @@ final class Config {
                  packageMap(appBanners), panelService,
                  panelAction, inputAction,
                  Math.max(1, columns), Math.max(0, rowsBelow), animations, advancedEffects,
@@ -542,12 +805,115 @@ index 8f41173e..2e566a22 100644
 +                shamsi, greetingName, moduleCards, reducedMotion, dockTitle, dockRow, reorderButton, vpn, homeSettings, inputTiles, showStats, library, background,
                  Math.max(0, Math.min(100, skyIntensity)), settingsKeycodes, settingsKeyPanel, wallpaperEnabled, wallpaper,
                  wallpapers, rotationMinutes, wallpaperDim, applied,
-                 festival, inputKeycodes, appKeys, json == null ? Collections.emptyList() : raceCalendar(json), cinematic);
+-                festival, inputKeycodes, appKeys, json == null ? Collections.emptyList() : raceCalendar(json), cinematic);
++                festival, inputKeycodes, appKeys, json == null ? Collections.emptyList() : raceCalendar(json), cinematic, calendarUrl, defaultUiEdition);
+     }
+ 
+     /**
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java
+index 26e2d0cb..78e0689a 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/InputKeyService.java
+@@ -2,7 +2,11 @@ package com.gathin.tvhome;
+ 
+ import android.accessibilityservice.AccessibilityService;
+ import android.content.ActivityNotFoundException;
++import android.content.Context;
+ import android.content.Intent;
++import android.media.AudioManager;
++import android.os.Handler;
++import android.os.Looper;
+ import android.view.KeyEvent;
+ import android.view.accessibility.AccessibilityEvent;
+ import java.util.Collections;
+@@ -22,6 +26,24 @@ public class InputKeyService extends AccessibilityService {
+ 
+     private int[] inputKeycodes = new int[0];
+     private Map<Integer, String> appKeys = Collections.emptyMap();
++    private final Handler handler = new Handler(Looper.getMainLooper());
++    private int volumeRepeatDir = 0;
++    private final Runnable volumeRepeatRunnable = new Runnable() {
++        @Override
++        public void run() {
++            if (volumeRepeatDir == 0) return;
++            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
++            if (am != null) {
++                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, volumeRepeatDir, AudioManager.FLAG_SHOW_UI);
++            }
++            handler.postDelayed(this, 80L);
++        }
++    };
++
++    private void stopVolumeRepeat() {
++        volumeRepeatDir = 0;
++        handler.removeCallbacks(volumeRepeatRunnable);
++    }
+ 
+     @Override
+     protected void onServiceConnected() {
+@@ -40,8 +62,26 @@ public class InputKeyService extends AccessibilityService {
+ 
+     @Override
+     protected boolean onKeyEvent(KeyEvent event) {
+-        String app = appKeys.get(event.getKeyCode());
+-        if (app == null && !isInputKey(event.getKeyCode())) return false;
++        int code = event.getKeyCode();
++        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN) {
++            int action = event.getAction();
++            if (action == KeyEvent.ACTION_DOWN) {
++                int dir = (code == KeyEvent.KEYCODE_VOLUME_UP)
++                        ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER;
++                if (event.getRepeatCount() == 0) {
++                    stopVolumeRepeat();
++                    volumeRepeatDir = dir;
++                    handler.postDelayed(volumeRepeatRunnable, 300L);
++                    return false; // Let system handle initial single step + OSD
++                }
++                return true; // Repeat timer drives smooth continuous volume steps
++            } else if (action == KeyEvent.ACTION_UP || event.isCanceled()) {
++                stopVolumeRepeat();
++            }
++            return false;
++        }
++        String app = appKeys.get(code);
++        if (app == null && !isInputKey(code)) return false;
+         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
+             if (app != null) {
+                 RemoteKeys.launch(this, app);
+@@ -61,5 +101,12 @@ public class InputKeyService extends AccessibilityService {
+ 
+     @Override
+     public void onInterrupt() {
++        stopVolumeRepeat();
++    }
++
++    @Override
++    public void onDestroy() {
++        stopVolumeRepeat();
++        super.onDestroy();
+     }
+ }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
-index b48bc9e4..47eaf070 100644
+index b48bc9e4..04f3a4e5 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
-@@ -20,11 +20,13 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -7,24 +7,42 @@ import android.content.Intent;
+ import android.content.SharedPreferences;
+ import android.os.Bundle;
+ import android.provider.Settings;
++import android.view.View;
+ import android.widget.LinearLayout;
+ import android.widget.TextView;
+ import android.widget.Toast;
+ 
+ import java.io.File;
++import java.util.ArrayList;
+ import java.util.List;
+ 
+-/** Remote-friendly settings owned by the launcher; system settings stay one row away. */
++/** Remote-friendly Personalization Suite & settings shared across BOTH Classic and Minimal editions. */
+ public final class LauncherSettingsActivity extends Activity {
+     private SharedPreferences choices;
      private final TextView[] columnChoices = new TextView[4];
      private final TextView[] rowChoices = new TextView[4];
      private TextView wallpaperChoice;
@@ -555,21 +921,125 @@ index b48bc9e4..47eaf070 100644
      private TextView animationsChoice;
      private TextView advancedChoice;
      private TextView followThemeChoice;
++    private TextView editionSubtitle;
++    private TextView uiEditionChoice;
++    private TextView columnsLabel;
++    private View rowsLabel;
++    private View rowsContainer;
++    private TextView minimalLayoutChoice;
++    private TextView appStyleChoice;
++    private TextView focusStyleChoice;
++    private TextView minimalAccentChoice;
++    private TextView minimalBackdropChoice;
++    private TextView calendarPairChoice;
++    private TextView calendarPrivacyChoice;
++    private TextView calendarViewChoice;
++    private Config loadedConfig;
      private int columns;
      private int rowsBelowDock;
 +    private boolean showInputTiles;
      private boolean animations;
      private boolean advancedEffects;
  
-@@ -36,6 +38,7 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -34,11 +52,89 @@ public final class LauncherSettingsActivity extends Activity {
+         setContentView(R.layout.activity_launcher_settings);
+         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
          Config config = Config.load(this);
++        loadedConfig = config;
          columns = config.columns;
          rowsBelowDock = config.rowsBelowDock;
 +        showInputTiles = config.showInputTiles;
          animations = config.animations;
          advancedEffects = config.animations && config.advancedEffects;
  
-@@ -71,6 +74,13 @@ public final class LauncherSettingsActivity extends Activity {
++        editionSubtitle = findViewById(R.id.editionSubtitle);
++        columnsLabel = findViewById(R.id.columnsLabel);
++        rowsLabel = findViewById(R.id.rowsLabel);
++        rowsContainer = findViewById(R.id.rowsContainer);
++
++        // ---- Live 2-in-1 UI Edition Switcher (Classic <-> Minimal) ------------------------------
++        uiEditionChoice = findViewById(R.id.uiEditionChoice);
++        uiEditionChoice.setOnClickListener(v -> {
++            boolean currentlyMinimal = CalendarStore.isMinimal(this, loadedConfig);
++            CalendarStore.setUiEdition(this, currentlyMinimal ? "classic" : "minimal");
++            setResult(RESULT_OK);
++            refresh();
++        });
++
++        // ---- Shared Personalization Suite -------------------------------------------------------
++        minimalLayoutChoice = findViewById(R.id.minimalLayoutChoice);
++        minimalLayoutChoice.setOnClickListener(v -> {
++            String cur = CalendarStore.minimalLayout(this);
++            String next = "bento".equals(cur) ? "pure" : "pure".equals(cur) ? "swiss" : "bento";
++            CalendarStore.setMinimalLayout(this, next);
++            setResult(RESULT_OK);
++            refresh();
++        });
++
++        appStyleChoice = findViewById(R.id.appStyleChoice);
++        appStyleChoice.setOnClickListener(v -> showAppStylePicker());
++
++        focusStyleChoice = findViewById(R.id.focusStyleChoice);
++        focusStyleChoice.setOnClickListener(v -> {
++            String cur = CalendarStore.focusStyle(this);
++            String next = "border".equals(cur) ? "line"
++                    : "line".equals(cur) ? "frame"
++                    : "frame".equals(cur) ? "contrast" : "border";
++            CalendarStore.setFocusStyle(this, next);
++            setResult(RESULT_OK);
++            refresh();
++        });
++
++        minimalAccentChoice = findViewById(R.id.minimalAccentChoice);
++        minimalAccentChoice.setOnClickListener(v -> {
++            String cur = CalendarStore.minimalAccent(this);
++            String next = "white".equals(cur) ? "amber"
++                    : "amber".equals(cur) ? "ice"
++                    : "ice".equals(cur) ? "app" : "white";
++            CalendarStore.setMinimalAccent(this, next);
++            setResult(RESULT_OK);
++            refresh();
++        });
++
++        minimalBackdropChoice = findViewById(R.id.minimalBackdropChoice);
++        minimalBackdropChoice.setOnClickListener(v -> showBackdropPicker());
++
++        // ---- Shared Google Account Calendar (all calendars from TV's Google account) ------------
++        calendarPairChoice = findViewById(R.id.calendarPairChoice);
++        calendarPairChoice.setOnClickListener(v -> CalendarUiHelper.showGoogleCalendarsPicker(this, () -> {
++            setResult(RESULT_OK);
++            refresh();
++        }));
++
++        calendarPrivacyChoice = findViewById(R.id.calendarPrivacyChoice);
++        calendarPrivacyChoice.setOnClickListener(v -> {
++            CalendarStore.setPrivacyMode(this, !CalendarStore.isPrivacyMode(this));
++            setResult(RESULT_OK);
++            refresh();
++        });
++
++        calendarViewChoice = findViewById(R.id.calendarViewChoice);
++        calendarViewChoice.setOnClickListener(v -> {
++            String cur = CalendarStore.calendarView(this);
++            String next = "bento".equals(cur) ? "week" : "week".equals(cur) ? "compact" : "bento";
++            CalendarStore.setCalendarView(this, next);
++            setResult(RESULT_OK);
++            refresh();
++        });
++
++        // ---- Standard Grid & System Choices -----------------------------------------------------
+         int[] ids = {R.id.columns4, R.id.columns5, R.id.columns6, R.id.columns7};
+         for (int i = 0; i < ids.length; i++) {
+             final int value = i + 4;
+@@ -63,14 +159,19 @@ public final class LauncherSettingsActivity extends Activity {
+                 refresh();
+             });
+         }
+-        // Keep the numeric choices increasing in the Hebrew reading direction. Reorder the
+-        // actual views so D-pad focus follows their positions without changing the saved values.
+         if (getResources().getBoolean(R.bool.rtl_app_grid)) {
+             reverseRow(columnChoices);
+             reverseRow(rowChoices);
          }
          wallpaperChoice = findViewById(R.id.wallpaperChoice);
          wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
@@ -583,7 +1053,7 @@ index b48bc9e4..47eaf070 100644
          animationsChoice = findViewById(R.id.animationsChoice);
          animationsChoice.setOnClickListener(v -> {
              animations = !animations;
-@@ -97,10 +107,11 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -97,10 +198,11 @@ public final class LauncherSettingsActivity extends Activity {
          followThemeChoice.setOnClickListener(v -> {
              if (!hasOnTvChoices()) return;
              choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
@@ -596,16 +1066,251 @@ index b48bc9e4..47eaf070 100644
              animations = current.animations;
              advancedEffects = current.animations && current.advancedEffects;
              setResult(RESULT_OK);
-@@ -180,6 +191,8 @@ public final class LauncherSettingsActivity extends Activity {
-         for (int i = 0; i < rowChoices.length; i++) {
-             rowChoices[i].setSelected(rowsBelowDock == i);
-         }
+@@ -113,7 +215,107 @@ public final class LauncherSettingsActivity extends Activity {
+         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
+                 open(new Intent(Settings.ACTION_SETTINGS)));
+         refresh();
+-        columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
++        uiEditionChoice.requestFocus();
++    }
++
++    private void showAppStylePicker() {
++        boolean minimal = CalendarStore.isMinimal(this, loadedConfig);
++        List<String> keys = new ArrayList<>();
++        List<String> labels = new ArrayList<>();
++        if (!minimal) {
++            keys.add("default");
++            labels.add(getString(R.string.app_style_default));
++        }
++        keys.add("mono_focus");    labels.add(getString(R.string.app_style_mono_focus));
++        keys.add("matte_16_9");    labels.add(getString(R.string.app_style_matte_16_9));
++        keys.add("squircle");      labels.add(getString(R.string.app_style_squircle));
++        keys.add("minimal_white"); labels.add(getString(R.string.app_style_minimal_white));
++
++        String cur = CalendarStore.appTileStyle(this);
++        int checked = Math.max(0, keys.indexOf(cur));
++        new AlertDialog.Builder(this)
++                .setTitle(R.string.personalize_section)
++                .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, which) -> {
++                    d.dismiss();
++                    CalendarStore.setAppTileStyle(this, keys.get(which));
++                    setResult(RESULT_OK);
++                    refresh();
++                })
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
++    private void showBackdropPicker() {
++        boolean minimal = CalendarStore.isMinimal(this, loadedConfig);
++        List<String> keys = new ArrayList<>();
++        List<String> labels = new ArrayList<>();
++        if (!minimal) {
++            keys.add("classic_default"); labels.add(getString(R.string.bg_classic_default));
++        }
++        if (CalendarStore.hasCustomWallpaper(this)) {
++            keys.add("custom_photo");    labels.add(getString(R.string.bg_custom_photo));
++        }
++        keys.add("__upload_photo_qr__"); labels.add(getString(R.string.bg_upload_photo_qr));
++        keys.add("art_ocean");     labels.add(getString(R.string.bg_art_ocean));
++        keys.add("art_alpine");    labels.add(getString(R.string.bg_art_alpine));
++        keys.add("art_arch");      labels.add(getString(R.string.bg_art_arch));
++        keys.add("art_silk");      labels.add(getString(R.string.bg_art_silk));
++        keys.add("grad_reactive"); labels.add(getString(R.string.bg_grad_reactive));
++        keys.add("grad_sky");      labels.add(getString(R.string.bg_grad_sky));
++        keys.add("grad_ocean");    labels.add(getString(R.string.bg_grad_ocean));
++        keys.add("grad_dusk");     labels.add(getString(R.string.bg_grad_dusk));
++        keys.add("grad_aurora");   labels.add(getString(R.string.bg_grad_aurora));
++        keys.add("obsidian");      labels.add(getString(R.string.bg_obsidian));
++        keys.add("warm");          labels.add(getString(R.string.bg_warm));
++        keys.add("slate");         labels.add(getString(R.string.bg_slate));
++
++        String cur = CalendarStore.backdropPreset(this);
++        int checked = Math.max(0, keys.indexOf(cur));
++        new AlertDialog.Builder(this)
++                .setTitle(R.string.backdrop_picker_title)
++                .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, which) -> {
++                    d.dismiss();
++                    String picked = keys.get(which);
++                    if ("__upload_photo_qr__".equals(picked)) {
++                        CalendarUiHelper.showPairingDialog(this, loadedConfig,
++                                new CalendarUiHelper.OnCompanionChangedListener() {
++                                    @Override
++                                    public void onCalendarUpdated(String newUrl, boolean privacy) {
++                                        setResult(RESULT_OK);
++                                        refresh();
++                                    }
++
++                                    @Override
++                                    public void onPhotoUpdated(boolean hasPhoto) {
++                                        setResult(RESULT_OK);
++                                        refresh();
++                                    }
++                                });
++                        return;
++                    }
++                    CalendarStore.setBackdropPreset(this, picked);
++                    setResult(RESULT_OK);
++                    refresh();
++                })
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
++    private String backdropLabel(String key) {
++        if ("art_ocean".equals(key)) return getString(R.string.bg_art_ocean);
++        if ("art_alpine".equals(key)) return getString(R.string.bg_art_alpine);
++        if ("art_arch".equals(key)) return getString(R.string.bg_art_arch);
++        if ("art_silk".equals(key)) return getString(R.string.bg_art_silk);
++        if ("grad_reactive".equals(key)) return getString(R.string.bg_grad_reactive);
++        if ("grad_sky".equals(key)) return getString(R.string.bg_grad_sky);
++        if ("grad_ocean".equals(key)) return getString(R.string.bg_grad_ocean);
++        if ("grad_dusk".equals(key)) return getString(R.string.bg_grad_dusk);
++        if ("grad_aurora".equals(key)) return getString(R.string.bg_grad_aurora);
++        if ("obsidian".equals(key)) return getString(R.string.bg_obsidian);
++        if ("warm".equals(key)) return getString(R.string.bg_warm);
++        if ("slate".equals(key)) return getString(R.string.bg_slate);
++        if ("custom_photo".equals(key)) return getString(R.string.bg_custom_photo);
++        return getString(R.string.bg_classic_default);
+     }
+ 
+     private void reverseRow(TextView[] views) {
+@@ -124,17 +326,15 @@ public final class LauncherSettingsActivity extends Activity {
+ 
+     private void showWallpaperPicker() {
+         File dir = Config.dir(this);
+-        List<File> images = new java.util.ArrayList<>(WallpaperRotation.images(
++        List<File> images = new ArrayList<>(WallpaperRotation.images(
+                 dir == null ? null : new File(dir, "wallpapers")));
+-        // A theme with a single wallpaper.jpg offers that picture too (Config maps the choice back to it).
+         File single = dir == null ? null : new File(dir, Config.WALLPAPER_NAME);
+         if (single != null && single.isFile()) images.add(0, single);
+         String[] labels = new String[images.size() + 1];
+         for (int i = 0; i < images.size(); i++) labels[i] = images.get(i).getName();
+         labels[images.size()] = getString(R.string.wallpaper_none);
+         String current = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
+-        int checked = "none".equals(current) ? images.size()
+-                : indexOf(images, current);
++        int checked = "none".equals(current) ? images.size() : indexOf(images, current);
+         new AlertDialog.Builder(this)
+                 .setTitle(R.string.wallpaper_label)
+                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+@@ -142,8 +342,7 @@ public final class LauncherSettingsActivity extends Activity {
+                     if (which == images.size()) {
+                         choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, "none").apply();
+                     } else {
+-                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
+-                                images.get(which).getName()).apply();
++                        choices.edit().putString(Config.WALLPAPER_CHOICE_KEY, images.get(which).getName()).apply();
+                     }
+                     setResult(RESULT_OK);
+                     Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
+@@ -174,12 +373,10 @@ public final class LauncherSettingsActivity extends Activity {
+     }
+ 
+     private void refresh() {
+-        for (int i = 0; i < columnChoices.length; i++) {
+-            columnChoices[i].setSelected(columns == i + 4);
+-        }
+-        for (int i = 0; i < rowChoices.length; i++) {
+-            rowChoices[i].setSelected(rowsBelowDock == i);
+-        }
++        for (int i = 0; i < columnChoices.length; i++) columnChoices[i].setSelected(columns == i + 4);
++        for (int i = 0; i < rowChoices.length; i++) rowChoices[i].setSelected(rowsBelowDock == i);
 +        inputTilesChoice.setText(getString(R.string.input_tiles_state,
 +                getString(showInputTiles ? R.string.on : R.string.off)));
          animationsChoice.setText(getString(R.string.animations_state,
                  getString(animations ? R.string.on : R.string.off)));
          advancedChoice.setText(getString(R.string.advanced_effects_state,
-@@ -197,6 +210,7 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -192,11 +389,95 @@ public final class LauncherSettingsActivity extends Activity {
+                         : wallpaperCurrent != null ? wallpaperCurrent
+                         : getString(R.string.wallpaper_theme_default)));
+         followThemeChoice.setSelected(!hasOnTvChoices());
++
++        // Live 2-in-1 UI Edition & Personalization Suite readouts
++        boolean minimal = CalendarStore.isMinimal(this, loadedConfig);
++        String edLabel = getString(minimal ? R.string.edition_minimal : R.string.edition_classic);
++        if (editionSubtitle != null) {
++            editionSubtitle.setText(getString(R.string.edition_badge_fmt, edLabel, BuildConfig.VERSION_NAME));
++        }
++        uiEditionChoice.setText(getString(R.string.ui_edition_state, edLabel));
++
++        minimalLayoutChoice.setVisibility(minimal ? View.VISIBLE : View.GONE);
++        calendarViewChoice.setVisibility(minimal ? View.VISIBLE : View.GONE);
++        if (columnsLabel != null) {
++            columnsLabel.setText(minimal ? R.string.carousel_visible_label : R.string.columns_label);
++        }
++        if (rowsLabel != null) rowsLabel.setVisibility(minimal ? View.GONE : View.VISIBLE);
++        if (rowsContainer != null) rowsContainer.setVisibility(minimal ? View.GONE : View.VISIBLE);
++        if (minimal) {
++            String ly = CalendarStore.minimalLayout(this);
++            int lyRes = "pure".equals(ly) ? R.string.layout_pure
++                    : "swiss".equals(ly) ? R.string.layout_swiss : R.string.layout_bento;
++            minimalLayoutChoice.setText(getString(R.string.layout_style_state, getString(lyRes)));
++
++            String cv = CalendarStore.calendarView(this);
++            int cvRes = "week".equals(cv) ? R.string.calendar_view_week
++                    : "compact".equals(cv) ? R.string.calendar_view_compact : R.string.calendar_view_bento;
++            calendarViewChoice.setText(getString(R.string.calendar_view_state, getString(cvRes)));
++        }
++
++        String appSt = CalendarStore.appTileStyle(this);
++        int appRes = "mono_focus".equals(appSt) ? R.string.app_style_mono_focus
++                : "matte_16_9".equals(appSt) ? R.string.app_style_matte_16_9
++                : "squircle".equals(appSt) ? R.string.app_style_squircle
++                : "minimal_white".equals(appSt) ? R.string.app_style_minimal_white : R.string.app_style_default;
++        appStyleChoice.setText(getString(R.string.app_style_state, getString(appRes)));
++
++        String fs = CalendarStore.focusStyle(this);
++        int fsRes = "line".equals(fs) ? R.string.focus_style_line
++                : "frame".equals(fs) ? R.string.focus_style_frame
++                : "contrast".equals(fs) ? R.string.focus_style_contrast : R.string.focus_style_border;
++        focusStyleChoice.setText(getString(R.string.focus_style_state, getString(fsRes)));
++
++        String ac = CalendarStore.minimalAccent(this);
++        int acRes = "amber".equals(ac) ? R.string.minimal_accent_amber
++                : "ice".equals(ac) ? R.string.minimal_accent_ice
++                : "app".equals(ac) ? R.string.minimal_accent_app : R.string.minimal_accent_white;
++        minimalAccentChoice.setText(getString(R.string.minimal_accent_state, getString(acRes)));
++
++        minimalBackdropChoice.setText(getString(R.string.backdrop_state,
++                backdropLabel(CalendarStore.backdropPreset(this))));
++
++        if (!DeviceCalendarProvider.hasPermission(this)) {
++            calendarPairChoice.setText(getString(R.string.calendar_pair_state,
++                    getString(R.string.calendar_google_need_perm)));
++        } else {
++            List<DeviceCalendarProvider.CalendarInfo> cals = DeviceCalendarProvider.listCalendars(this);
++            List<String> accts = DeviceCalendarProvider.accountNames(cals);
++            String calBadge;
++            if (!cals.isEmpty()) {
++                String acctLabel = accts.isEmpty() ? getString(R.string.calendar_connected) : accts.get(0);
++                calBadge = getString(R.string.calendar_google_active_fmt, acctLabel, cals.size());
++            } else if (!CalendarStore.effectiveUrl(this, loadedConfig).isEmpty()) {
++                calBadge = getString(R.string.calendar_connected);
++            } else {
++                calBadge = getString(R.string.calendar_not_linked);
++            }
++            calendarPairChoice.setText(getString(R.string.calendar_pair_state, calBadge));
++        }
++        calendarPrivacyChoice.setText(getString(R.string.calendar_privacy_state,
++                getString(CalendarStore.isPrivacyMode(this) ? R.string.on : R.string.off)));
++    }
++
++    @Override
++    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
++        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
++        if (requestCode == CalendarUiHelper.REQ_CALENDAR_PERMISSION
++                && DeviceCalendarProvider.hasPermission(this)) {
++            setResult(RESULT_OK);
++            refresh();
++            CalendarUiHelper.showGoogleCalendarsPicker(this, () -> {
++                setResult(RESULT_OK);
++                refresh();
++            });
++        }
+     }
+ 
      private boolean hasOnTvChoices() {
          return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                  || choices.contains("animations") || choices.contains("advanced_effects")
@@ -614,7 +1319,7 @@ index b48bc9e4..47eaf070 100644
      }
  
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
-index c38133ee..f2d325a6 100644
+index c38133ee..44c635e6 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 @@ -3,7 +3,12 @@ package com.gathin.tvhome;
@@ -675,7 +1380,15 @@ index c38133ee..f2d325a6 100644
  import android.view.Window;
  import android.view.animation.AnimationUtils;
  import android.view.animation.LayoutAnimationController;
-@@ -130,7 +142,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -68,6 +80,7 @@ import androidx.dynamicanimation.animation.FloatPropertyCompat;
+ import androidx.dynamicanimation.animation.SpringAnimation;
+ import androidx.dynamicanimation.animation.SpringForce;
+ import androidx.recyclerview.widget.GridLayoutManager;
++import androidx.recyclerview.widget.LinearLayoutManager;
+ import androidx.recyclerview.widget.RecyclerView;
+ 
+ import java.io.File;
+@@ -130,7 +143,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private boolean advancedEffects;
      private TextView greeting;
      private View btnInputs;
@@ -687,7 +1400,18 @@ index c38133ee..f2d325a6 100644
      private TextView shamsiDate;
      private TextView stats;
      private List<RaceWeekend.Race> raceCalendar;
-@@ -226,11 +241,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -183,6 +199,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     /** The grid has been laid out and focused since the last resume; the card prompt waits for this. */
+     private boolean tilesReady;
+     private Dialog cardPrompt;
++    private Dialog calendarPairDialog;
++    private Config currentConfig;
++    private boolean minimalUi;
++    private List<CalendarEvent> calendarEvents = Collections.emptyList();
+     /** Set when a decision could not be saved: no more prompts until the next resume, instead of asking in a loop. */
+     private boolean promptsPaused;
+     /** Rebuild the tiles on resume: Home was fully hidden by an app, or Home was pressed. Not after a side panel such as Wi-Fi settings. */
+@@ -226,11 +246,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          @Override
          public void onInputAdded(String inputId) {
              updateInputsButton();
@@ -711,7 +1435,233 @@ index c38133ee..f2d325a6 100644
          }
      };
      /** Listens for any VPN coming up or going down, even one this app's traffic is excluded from. */
-@@ -471,13 +498,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -262,6 +294,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             updateGreeting();
+             updateRace();
+             updateWifiLabel();
++            renderCalendar();
++            syncCalendar(false);
++            UiEdition.onMinuteTick(MainActivity.this);
+             sky.update();
+             wallpaperPlayer.update();
+             handler.postDelayed(this, MINUTE_MS);
+@@ -271,19 +306,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+-        setContentView(R.layout.activity_main);
+         density = getResources().getDisplayMetrics().density;
+         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
+         Config cfg = Config.load(this);
++        currentConfig = cfg;
++        minimalUi = UiEdition.isMinimal(this, cfg);
++        setContentView(minimalUi ? R.layout.activity_main_minimal : R.layout.activity_main);
+         settingsKeycodes = cfg.settingsKeycodes;
+         settingsKeyPanel = cfg.settingsKeyPanel;
+-        COLUMNS = cfg.columns;
++        boolean userPickedCols = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).contains("columns");
++        if (minimalUi && !userPickedCols) {
++            COLUMNS = "swiss".equals(CalendarStore.minimalLayout(this)) ? 4 : 5;
++        } else {
++            COLUMNS = cfg.columns;
++        }
+         animations = cfg.animations;
+         advancedEffects = cfg.animations && cfg.advancedEffects;
+         reducedMotion = cfg.reducedMotion;
+-        dockRow = cfg.dockRow;
++        dockRow = !minimalUi && cfg.dockRow;
+         festival = cfg.festival;
+-        festive = festival.active(LocalDate.now());
++        festive = !minimalUi && festival.active(LocalDate.now());
+         liveTvPkg = cfg.liveTvPackage;
+         liveTvAction = cfg.liveTvAction;
+         inputAction = cfg.inputAction;
+@@ -309,11 +351,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         heroMeta = findViewById(R.id.heroMeta);
+         heroDots = findViewById(R.id.heroDots);
+         heroArt = findViewById(R.id.heroArt);
+-        cinematic = cfg.cinematicHome;
++        cinematic = !minimalUi && cfg.cinematicHome;
+         if (cinematic) setUpCinematicShelf();
+         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
+         // still follows the dock.
+-        if (!cfg.dockTitle) hero.setVisibility(View.GONE);
++        if (minimalUi || !cfg.dockTitle) hero.setVisibility(View.GONE);
+         greeting = findViewById(R.id.greeting);
+         greetingColor = greeting.getCurrentTextColor();
+         btnWifi = findViewById(R.id.btnWifi);
+@@ -339,46 +381,67 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+ 
+         grid = findViewById(R.id.grid);
+         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
+-        // Mirror only the app grid; the header and other locales keep their own layouts.
+-        grid.setLayoutManager(new GridLayoutManager(this, COLUMNS) {
+-            @Override
+-            protected boolean isLayoutRTL() {
+-                return rtlAppGrid;
+-            }
+-
+-            /**
+-             * Every "bring this tile on screen" scroll lands here, both RecyclerView's own on focus and
+-             * onTileFocused's. The stock version treats the grid's top padding as the visible top, but that
+-             * padding only pushes the dock down the screen: grid rows scroll up into it. With the stock rule,
+-             * Up into a row above the padding dragged that row down to the padding line, cut it off at the
+-             * bottom of the screen and could scroll the focused tile out entirely, dropping focus into the
+-             * top bar. Grid tiles now scroll just enough to show the rect between the grid's top edge and its
+-             * bottom; dock tiles are left to onTileFocused, which parks the dock row on the padding line.
+-             */
+-            @Override
+-            public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child,
+-                                                         @NonNull Rect rect, boolean immediate,
+-                                                         boolean focusedChildVisible) {
+-                if (dockRow && getPosition(child) < COLUMNS) return false;
+-                int top = child.getTop() + rect.top;
+-                int bottom = top + rect.height();
+-                // A row already fully on screen stays put, even inside the bottom padding (the last row
+-                // rows_below_dock leaves visible ends there; nudging it up was the bug). A row that has to scroll
+-                // in still stops at the padding line, clear of the screen edge, as before.
+-                int limitBottom = getHeight() - getPaddingBottom();
+-                int dy;
+-                if (top < 0) dy = top;
+-                else if (bottom <= getHeight()) dy = 0;
+-                else dy = Math.min(top, bottom - limitBottom);
+-                if (dy == 0) return false;
+-                if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
+-                else parent.smoothScrollBy(0, dy);
+-                return true;
+-            }
+-        });
+-        ((GridLayoutManager) grid.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+-            @Override public int getSpanSize(int position) { return adapter != null && adapter.isLibraryAt(position) ? COLUMNS : 1; }
+-        });
++        if (minimalUi) {
++            // Minimal mode: single smooth horizontal circular carousel (never scrolls down!)
++            grid.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, rtlAppGrid) {
++                @Override
++                public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child,
++                                                             @NonNull Rect rect, boolean immediate,
++                                                             boolean focusedChildVisible) {
++                    int margin = Math.round(52 * density);
++                    int left = child.getLeft() + rect.left - margin;
++                    int right = child.getLeft() + rect.right + margin;
++                    int dx = 0;
++                    if (left < 0) dx = left;
++                    else if (right > getWidth()) dx = right - getWidth();
++                    if (dx == 0) return false;
++                    if (immediate || reducedMotion || !animations) parent.scrollBy(dx, 0);
++                    else parent.smoothScrollBy(dx, 0);
++                    return true;
++                }
++            });
++        } else {
++            // Mirror only the app grid; the header and other locales keep their own layouts.
++            grid.setLayoutManager(new GridLayoutManager(this, COLUMNS) {
++                @Override
++                protected boolean isLayoutRTL() {
++                    return rtlAppGrid;
++                }
++
++                /**
++                 * Every "bring this tile on screen" scroll lands here, both RecyclerView's own on focus and
++                 * onTileFocused's. The stock version treats the grid's top padding as the visible top, but that
++                 * padding only pushes the dock down the screen: grid rows scroll up into it. With the stock rule,
++                 * Up into a row above the padding dragged that row down to the padding line, cut it off at the
++                 * bottom of the screen and could scroll the focused tile out entirely, dropping focus into the
++                 * top bar. Grid tiles now scroll just enough to show the rect between the grid's top edge and its
++                 * bottom; dock tiles are left to onTileFocused, which parks the dock row on the padding line.
++                 */
++                @Override
++                public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child,
++                                                             @NonNull Rect rect, boolean immediate,
++                                                             boolean focusedChildVisible) {
++                    if (dockRow && getPosition(child) < COLUMNS) return false;
++                    int top = child.getTop() + rect.top;
++                    int bottom = top + rect.height();
++                    // A row already fully on screen stays put, even inside the bottom padding (the last row
++                    // rows_below_dock leaves visible ends there; nudging it up was the bug). A row that has to scroll
++                    // in still stops at the padding line, clear of the screen edge, as before.
++                    int limitBottom = getHeight() - getPaddingBottom();
++                    int dy;
++                    if (top < 0) dy = top;
++                    else if (bottom <= getHeight()) dy = 0;
++                    else dy = Math.min(top, bottom - limitBottom);
++                    if (dy == 0) return false;
++                    if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
++                    else parent.smoothScrollBy(0, dy);
++                    return true;
++                }
++            });
++            ((GridLayoutManager) grid.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
++                @Override public int getSpanSize(int position) { return adapter != null && adapter.isLibraryAt(position) ? COLUMNS : 1; }
++            });
++        }
+         grid.setHasFixedSize(true);
+         grid.setItemAnimator(null);
+         // Tiles that scroll out while one is carried come back from the view cache without a rebind; set their
+@@ -406,33 +469,35 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         adapter.setSavedOrder(Order.ranks(Order.load(Order.file(this)), dockApps));
+         grid.setAdapter(adapter);
+ 
+-        // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
+-        // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
+-        int rowsBelowDock = cfg.rowsBelowDock;
+-        grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+-            int h = b - t;
+-            // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
+-            int inner = (r - l) - grid.getPaddingLeft() - grid.getPaddingRight();
+-            int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
+-            int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(tileW), density);
+-            int dockRow = itemH + (int) (AppAdapter.DOCK_EXTRA_DP * density);   // item height plus DockDecoration offsets
+-            int gridRows = itemH * rowsBelowDock;
+-            // Keep the hero below the header when the library is enabled on a short screen,
+-            // even when the theme requests an extra visible row below the dock.
+-            int shelfClearance = cfg.appLibrary ? hero.getMeasuredHeight() + (int) (40 * density) : 0;
+-            int want = Math.max(shelfClearance, h - dockRow - gridRows - (int) (AppAdapter.BOTTOM_ROOM_DP * density));
+-            // Where the rows cannot fit even at the smallest tile (3 rows with the title on), the title keeps its
+-            // room above the dock and the last rows run off the bottom instead of the title drawing over the clock.
+-            if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) want = Math.max(want, (int) (AppAdapter.TITLE_ROOM_DP * density));
+-            // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
+-            if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
+-            if (grid.getPaddingTop() != want) {
+-                grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
+-            }
+-            // Cold start or column count > 4: the first focus can run before the grid has its final width or
+-            // padding, leaving the glass at the XML design size until a key is pressed.
+-            grid.post(this::refitGlass);
+-        });
++        // tvOS layout (Classic only): push the dock row towards the bottom of the screen, leaving room for
++        // rows_below_dock grid rows under it; Minimal uses a dedicated lower horizontal carousel container.
++        if (!minimalUi) {
++            int rowsBelowDock = cfg.rowsBelowDock;
++            grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
++                int h = b - t;
++                // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
++                int inner = (r - l) - grid.getPaddingLeft() - grid.getPaddingRight();
++                int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, MainActivity.this.dockRow, density);
++                int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(tileW), density);
++                int dockRow = itemH + (int) (AppAdapter.DOCK_EXTRA_DP * density);   // item height plus DockDecoration offsets
++                int gridRows = itemH * rowsBelowDock;
++                // Keep the hero below the header when the library is enabled on a short screen,
++                // even when the theme requests an extra visible row below the dock.
++                int shelfClearance = cfg.appLibrary ? hero.getMeasuredHeight() + (int) (40 * density) : 0;
++                int want = Math.max(shelfClearance, h - dockRow - gridRows - (int) (AppAdapter.BOTTOM_ROOM_DP * density));
++                // Where the rows cannot fit even at the smallest tile (3 rows with the title on), the title keeps its
++                // room above the dock and the last rows run off the bottom instead of the title drawing over the clock.
++                if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) want = Math.max(want, (int) (AppAdapter.TITLE_ROOM_DP * density));
++                // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
++                if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
++                if (grid.getPaddingTop() != want) {
++                    grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
++                }
++                // Cold start or column count > 4: the first focus can run before the grid has its final width or
++                // padding, leaving the glass at the XML design size until a key is pressed.
++                grid.post(this::refitGlass);
++            });
++        }
+ 
+         // Keep the glass glued to its tile while the grid scrolls.
+         grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
+@@ -471,13 +536,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
  
          btnInputs = findViewById(R.id.btnInputs);
@@ -734,16 +1684,30 @@ index c38133ee..f2d325a6 100644
          btnSettings.setOnClickListener(v -> open(systemIntent(Settings.ACTION_SETTINGS)));
          btnReorder = findViewById(R.id.btnReorder);
          btnReorder.setOnClickListener(v -> toggleReorder());
-@@ -498,7 +533,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
-                 focusTile(lastFocused % COLUMNS);
+@@ -494,41 +567,64 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
+             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+-                // Back to the dock tile Up came from, not wherever the focus finder lands.
+-                focusTile(lastFocused % COLUMNS);
++                if (minimalUi && UiEdition.handleTileTopEdge(this)) return true;
++                // Back to the tile Up came from (in Minimal carousel, return to lastFocused directly).
++                focusTile(minimalUi ? lastFocused : (lastFocused % COLUMNS));
                  return true;
              }
 -            int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : R.id.btnWifi;
-+            int firstButton = R.id.btnWifi;
++            int firstButton = minimalUi ? R.id.btnBluetooth : R.id.btnWifi;
              int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
              int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
-             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
-@@ -506,29 +541,41 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
++            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
++                if (v.getId() == leftButton) {
++                    if (minimalUi) UiEdition.handleTileLeftEdge(this, 0);
++                    return true;
++                }
++                return false;
++            }
+             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
          };
          btnInputs.setOnKeyListener(pillKeys);
          btnWifi.setOnKeyListener(pillKeys);
@@ -769,6 +1733,10 @@ index c38133ee..f2d325a6 100644
 +        updateBluetoothButton();
 +        updateTimerButton();
          if (festive) applyFestiveSkin((TextView) btnInputs, (TextView) btnSettings);
++        UiEdition.bindHome(this, cfg, editionCallbacks);
++        UiEdition.refreshBackdrop(this, cfg);
++        calendarEvents = CalendarStore.loadCached(this);
++        renderCalendar();
  
          // Hide the glass when focus leaves the tiles.
 -        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
@@ -791,7 +1759,54 @@ index c38133ee..f2d325a6 100644
          TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
          if (tim != null) tim.registerCallback(inputCallback, handler);
          if (cm != null) {
-@@ -724,11 +771,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -579,7 +675,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     protected void onResume() {
+         super.onResume();
+         // A festival that started or ended while Home was in the background: rebuild with or without it.
+-        if (festive != festival.active(LocalDate.now())) {
++        if (festive != (!minimalUi && festival.active(LocalDate.now()))) {
+             recreate();
+             return;
+         }
+@@ -593,6 +689,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         updateRace();
+         updateWifiLabel();
+         updateInputsButton();
++        UiEdition.refreshBackdrop(this, currentConfig);
++        renderCalendar();
++        syncCalendar(false);
+         if (showStats) startStats();
+         sky.update();
+         wallpaperPlayer.start();
+@@ -613,6 +712,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         if (requestCode == LAUNCHER_SETTINGS_REQUEST && resultCode == RESULT_OK) recreate();
+     }
+ 
++    @Override
++    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
++        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
++        if (requestCode == CalendarUiHelper.REQ_CALENDAR_PERMISSION
++                && DeviceCalendarProvider.hasPermission(this)) {
++            syncCalendar(true);
++            CalendarUiHelper.showGoogleCalendarsPicker(this, () -> syncCalendar(true));
++        }
++    }
++
+     /** Rebuilds the tiles (and the module cards), then puts focus back where it was. */
+     private void reloadApps(boolean animate) {
+         cancelPendingFocusScroll();
+@@ -704,6 +813,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         cancelPendingFocusScroll();
+         // Nothing of ours stays on screen over another app; an undecided prompt simply returns next time.
+         if (cardPrompt != null) cardPrompt.dismiss();
++        if (calendarPairDialog != null) {
++            calendarPairDialog.dismiss();
++            calendarPairDialog = null;
++        }
+         if (appLibrary != null) appLibrary.close();
+         if (openPopup != null) openPopup.dismiss();
+     }
+@@ -724,11 +837,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
      }
  
@@ -817,7 +1832,57 @@ index c38133ee..f2d325a6 100644
          TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
          if (tim != null) tim.unregisterCallback(inputCallback);
          if (cm != null) {
-@@ -1019,7 +1079,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -970,27 +1096,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         }
+         int to;
+         // rtl_app_grid (Hebrew) mirrors the grid: position 0 is on the right, so Left moves towards the end.
+-        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) to = rtlAppGrid ? from + 1 : from - 1;
+-        else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) to = rtlAppGrid ? from - 1 : from + 1;
+-        else if (keyCode == KeyEvent.KEYCODE_DPAD_UP) to = from - COLUMNS;
+-        else if (from + COLUMNS < n) to = from + COLUMNS;
+-        else to = from / COLUMNS < (n - 1) / COLUMNS ? n - 1 : from;
++        if (minimalUi) {
++            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) to = rtlAppGrid ? from + 1 : from - 1;
++            else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) to = rtlAppGrid ? from - 1 : from + 1;
++            else return;
++        } else {
++            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) to = rtlAppGrid ? from + 1 : from - 1;
++            else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) to = rtlAppGrid ? from - 1 : from + 1;
++            else if (keyCode == KeyEvent.KEYCODE_DPAD_UP) to = from - COLUMNS;
++            else if (from + COLUMNS < n) to = from + COLUMNS;
++            else to = from / COLUMNS < (n - 1) / COLUMNS ? n - 1 : from;
++        }
+         if (to < 0 || to >= n || to == from) return;
+         keepScroll(() -> adapter.move(from, to));
+         refocusAfterLayout(to);
+     }
+ 
+     /**
+-     * Applies an adapter change without the grid jumping. After a move the layout manager anchors on the focused
+-     * tile, keeping it at its old place on screen and shifting every other row; pinning the first visible row at its
+-     * current offset as the next layout's anchor keeps the scroll where it was. onTileFocused still scrolls
+-     * afterwards if the moved tile itself ends up off screen.
++     * Applies an adapter change without the grid jumping. Works for both Classic GridLayoutManager
++     * and Minimal horizontal LinearLayoutManager.
+      */
+     private void keepScroll(Runnable change) {
+-        GridLayoutManager lm = (GridLayoutManager) grid.getLayoutManager();
++        LinearLayoutManager lm = (LinearLayoutManager) grid.getLayoutManager();
++        if (lm == null) {
++            change.run();
++            return;
++        }
+         int first = lm.findFirstVisibleItemPosition();
+         View firstView = first != RecyclerView.NO_POSITION ? lm.findViewByPosition(first) : null;
+-        int offset = firstView != null ? lm.getDecoratedTop(firstView) - grid.getPaddingTop() : 0;
++        int offset = firstView != null
++                ? (minimalUi ? lm.getDecoratedLeft(firstView) - grid.getPaddingLeft()
++                             : lm.getDecoratedTop(firstView) - grid.getPaddingTop())
++                : 0;
+         change.run();
+         if (firstView != null) lm.scrollToPositionWithOffset(first, offset);
+     }
+@@ -1019,7 +1156,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
      @Override
      public void onBackPressed() {
@@ -826,7 +1891,103 @@ index c38133ee..f2d325a6 100644
      }
  
      // ---- glass highlight -------------------------------------------------------------------------
-@@ -1669,15 +1729,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1045,6 +1182,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     public void onTileFocused(int position, View card) {
+         lastFocused = position;
+         lastFocusedKey = adapter.keyAt(position);
++        UiEdition.onFocusedAppColor(this, adapter.ambientColorAt(position), animations && !reducedMotion);
++        if (minimalUi || SharedTileStyler.usesCustomStyling(this)) {
++            if (!minimalUi) hideGlass();
++            View item = (View) card.getParent();
++            revealRect.set(0, 0, item.getWidth(), item.getHeight());
++            grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
++            return;
++        }
+         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
+         // would be sized to 2*pad. Run again once the tile is laid out.
+         if (card.getWidth() == 0) {
+@@ -1625,11 +1770,35 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     @Override
+     public boolean onTileVerticalKey(int position, int keyCode) {
+         int count = adapter.appCount();
++        if (minimalUi) {
++            if (count <= 0) return false;
++            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
++                boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
++                // Continuous circular horizontal loop: wraps smoothly from last -> first and first -> last!
++                int target = forward ? ((position + 1) % count) : ((position - 1 + count) % count);
++                focusCarouselTile(target, forward);
++                grid.playSoundEffect(keyCode == KeyEvent.KEYCODE_DPAD_LEFT
++                        ? SoundEffectConstants.NAVIGATION_LEFT : SoundEffectConstants.NAVIGATION_RIGHT);
++                return true;
++            }
++            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
++                if (UiEdition.handleTileTopEdge(this)) return true;
++                editionCallbacks.focusTopBar();
++                return true;
++            }
++            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
++                return UiEdition.focusMinimalFooter(this);
++            }
++            return false;
++        }
+         int target;
+         // Horizontal: swallow the key at a row's ends so focus never wraps to the next row or
+         // escapes up into the top bar. Mid-row moves fall through to the default focus search.
+         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+             boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
++            if (!forward && position % COLUMNS == 0 && UiEdition.handleTileLeftEdge(this, position)) {
++                return true;
++            }
+             if (forward && position == adapter.focusablePosition(count - 1) && adapter.isLibraryAt(count)) {
+                 focusLibrary();
+                 return true;
+@@ -1640,7 +1809,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+                     rtlAppGrid, keyCode == KeyEvent.KEYCODE_DPAD_LEFT);
+         }
+         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+-            if (position < COLUMNS) return false;          // dock row: let focus move to the top bar
++            if (position < COLUMNS) {
++                return UiEdition.handleTileTopEdge(this);
++            }
+             target = position - COLUMNS;
+         } else {
+             int lastRowStart = ((count - 1) / COLUMNS) * COLUMNS;
+@@ -1657,6 +1828,33 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         return true;
+     }
+ 
++    /** Focuses a target tile in the Minimal horizontal circular carousel with zero-hang wrap-around. */
++    private void focusCarouselTile(int position, boolean forward) {
++        libraryFocusPending = false;
++        cancelPendingFocusScroll();
++        int count = adapter.appCount();
++        if (count <= 0) return;
++        final int pos = Math.max(0, Math.min(position, count - 1));
++        RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(pos);
++        if (vh != null) {
++            View card = vh.itemView.findViewById(R.id.card);
++            if (card != null) {
++                if (card.isFocused()) onTileFocused(pos, card);
++                else card.requestFocus();
++                return;
++            }
++        }
++        // Wrapping from end -> start or start -> end: jump immediately to the opposite end and focus cleanly
++        grid.scrollToPosition(pos);
++        grid.post(() -> {
++            RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(pos);
++            if (h != null) {
++                View card = h.itemView.findViewById(R.id.card);
++                if (card != null) card.requestFocus();
++            }
++        });
++    }
++
+     @Override public void onLibraryFocused() {
+         libraryFocusPending = false;
+         hideGlass();
+@@ -1669,15 +1867,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          focusTile(Math.min(lastRow + lastFocused % COLUMNS, adapter.appCount() - 1));
      }
  
@@ -858,7 +2019,7 @@ index c38133ee..f2d325a6 100644
                  if (button.requestFocus()) libraryFocusPending = false;
                  return;
              }
-@@ -1687,8 +1761,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1687,8 +1899,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              grid.post(() -> {
                  if (appLibrary != null || !hasWindowFocus()) return;
                  RecyclerView.ViewHolder footer = grid.findViewHolderForAdapterPosition(adapter.appCount());
@@ -869,7 +2030,7 @@ index c38133ee..f2d325a6 100644
              });
              return;
          }
-@@ -1699,7 +1774,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1699,7 +1912,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  if (pendingFocusScroll != this) return;
                  pendingFocusScroll = null;
                  RecyclerView.ViewHolder footer = rv.findViewHolderForAdapterPosition(position);
@@ -879,7 +2040,7 @@ index c38133ee..f2d325a6 100644
                      libraryFocusPending = false;
              }
          };
-@@ -1843,7 +1919,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1843,7 +2057,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          int flame = 0;
          boolean steady = false;
          try {
@@ -888,7 +2049,24 @@ index c38133ee..f2d325a6 100644
              boolean wifi = false, ethernet = false;
              // All networks, not just the active one: with a VPN up the active network is the VPN itself.
              for (Network net : cm != null ? cm.getAllNetworks() : new Network[0]) {
-@@ -1968,6 +2044,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1878,6 +2092,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             }
+         } catch (Exception ignored) {
+         }
++        if (minimalUi) {
++            btnWifi.setText("");
++            btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
++            TextView netSub = findViewById(R.id.minimalNetworkSubtitle);
++            if (netSub != null) {
++                netSub.setText(CalendarStore.isPrivacyMode(this)
++                        ? getString(R.string.calendar_privacy_hint) : text);
++            }
++            return;
++        }
+         // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
+         boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
+         if (vpn || vpnDown) {
+@@ -1968,6 +2192,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          open(i != null ? i : systemIntent(Settings.ACTION_WIFI_SETTINGS));
      }
  
@@ -921,7 +2099,7 @@ index c38133ee..f2d325a6 100644
  
      /**
       * China-market MIUI TV firmware answers no standard Settings intents at all; open Xiaomi's own
-@@ -2001,11 +2103,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2001,11 +2251,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
      /** The Live TV app's launch intent: its leanback entry point, or the configured action if it has none. */
      private Intent liveTvIntent() {
@@ -949,7 +2127,40 @@ index c38133ee..f2d325a6 100644
      }
  
      /** The TV's own source-selection panel, for TVs that have no TvInputManager (TCL Android TV 9): a
-@@ -2472,4 +2585,658 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2062,6 +2323,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+             return;
+         }
+         View anchor = findViewById(R.id.btnInputs);
++        if (minimalUi) {
++            View railIn = findViewById(R.id.railInputs);
++            if (railIn != null && railIn.getVisibility() == View.VISIBLE && railIn.isShown()) {
++                anchor = railIn;
++            } else {
++                anchor = findViewById(R.id.btnSettings);
++            }
++        }
+         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+         LinearLayout rows = panel.findViewById(R.id.rows);
+ 
+@@ -2200,6 +2469,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     }
+ 
+     private PopupWindow glassPopup(View panel, int width) {
++        if (minimalUi) {
++            panel.setBackgroundResource(R.drawable.glass_panel_minimal);
++        }
+         final PopupWindow popup = new PopupWindow(panel, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));   // needed for Back to dismiss
+         popup.setOutsideTouchable(true);
+@@ -2267,6 +2539,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         PopupWindow popup = glassPopup(panel, (int) (200 * density));
+         addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
+                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
++        addSettingsMenuRow(rows, popup, R.string.calendar_title, () -> showCalendarMenu(anchor));
+         if (moduleCards) addSettingsMenuRow(rows, popup, R.string.module_cards, this::showModuleCards);
+         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
+         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
+@@ -2472,4 +2745,866 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  return getString(R.string.card_state_new);
          }
      }
@@ -1562,30 +2773,57 @@ index c38133ee..f2d325a6 100644
 +        Toast.makeText(this, getString(currentlyConnected ? R.string.bt_disconnecting : R.string.bt_connecting, name),
 +                Toast.LENGTH_SHORT).show();
 +        String methodName = currentlyConnected ? "disconnect" : "connect";
++        final boolean[] anySuccess = {false};
 +        try {
-+            dev.getClass().getMethod(methodName).invoke(dev);
++            Object res = dev.getClass().getMethod(methodName).invoke(dev);
++            if (!(res instanceof Boolean) || (Boolean) res) anySuccess[0] = true;
 +        } catch (Exception ignored) {}
 +
 +        BluetoothManager bm = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
 +        BluetoothAdapter adapterBt = bm != null ? bm.getAdapter() : BluetoothAdapter.getDefaultAdapter();
 +        if (adapterBt == null) return;
-+        for (int profile : new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET}) {
++        int[] profiles = new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET, 4 /* HID_HOST */};
++        final int[] remaining = {profiles.length};
++        for (int profile : profiles) {
 +            try {
-+                adapterBt.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
++                boolean bound = adapterBt.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
 +                    @Override
 +                    public void onServiceConnected(int p, BluetoothProfile proxy) {
 +                        try {
-+                            proxy.getClass().getMethod(methodName, BluetoothDevice.class).invoke(proxy, dev);
++                            if (!currentlyConnected) {
++                                try {
++                                    // Ensure policy/priority allows connection on Android 11+ / 9-10
++                                    proxy.getClass().getMethod("setConnectionPolicy", BluetoothDevice.class, int.class)
++                                            .invoke(proxy, dev, 100);
++                                } catch (Exception ignored) {
++                                    try {
++                                        proxy.getClass().getMethod("setPriority", BluetoothDevice.class, int.class)
++                                                .invoke(proxy, dev, 100);
++                                    } catch (Exception ignored2) {}
++                                }
++                            }
++                            Object r = proxy.getClass().getMethod(methodName, BluetoothDevice.class).invoke(proxy, dev);
++                            if (!(r instanceof Boolean) || (Boolean) r) anySuccess[0] = true;
 +                        } catch (Exception ignored) {
 +                        } finally {
 +                            adapterBt.closeProfileProxy(p, proxy);
++                            if (--remaining[0] == 0 && !anySuccess[0]) {
++                                handler.post(() -> openBluetoothSettings());
++                            }
 +                        }
 +                    }
 +
 +                    @Override
 +                    public void onServiceDisconnected(int p) {}
 +                }, profile);
-+            } catch (Exception ignored) {}
++                if (!bound && --remaining[0] == 0 && !anySuccess[0]) {
++                    openBluetoothSettings();
++                }
++            } catch (Exception e) {
++                if (--remaining[0] == 0 && !anySuccess[0]) {
++                    openBluetoothSettings();
++                }
++            }
 +        }
 +    }
 +
@@ -1606,6 +2844,187 @@ index c38133ee..f2d325a6 100644
 +            if (res instanceof Integer && (Integer) res >= 0) return (Integer) res;
 +        } catch (Exception ignored) {}
 +        return -1;
++    }
++
++    // ---- Shared Google Calendar & Dual UI Edition Callbacks -------------------------------------
++
++    private final UiEdition.HostCallbacks editionCallbacks = new UiEdition.HostCallbacks() {
++        @Override
++        public void openCalendarMenu(View anchor) {
++            showCalendarMenu(anchor != null ? anchor : findViewById(R.id.btnSettings));
++        }
++
++        @Override
++        public void openFullAgenda() {
++            openFullCalendarAgenda();
++        }
++
++        @Override
++        public void openInputsMenu() {
++            showInputs();
++        }
++
++        @Override
++        public void openLauncherSettings() {
++            startActivityForResult(
++                    new Intent(MainActivity.this, LauncherSettingsActivity.class),
++                    LAUNCHER_SETTINGS_REQUEST);
++        }
++
++        @Override
++        public void toggleReorderMode() {
++            toggleReorder();
++        }
++
++        @Override
++        public void togglePrivacyMode() {
++            boolean next = !CalendarStore.isPrivacyMode(MainActivity.this);
++            CalendarStore.setPrivacyMode(MainActivity.this, next);
++            updateWifiLabel();
++            renderCalendar();
++            Toast.makeText(MainActivity.this,
++                    getString(R.string.calendar_privacy_state, getString(next ? R.string.on : R.string.off)),
++                    Toast.LENGTH_SHORT).show();
++        }
++
++        @Override
++        public void cycleCalendarView() {
++            String cur = CalendarStore.calendarView(MainActivity.this);
++            String next = "bento".equals(cur) ? "week" : "week".equals(cur) ? "compact" : "bento";
++            CalendarStore.setCalendarView(MainActivity.this, next);
++            renderCalendar();
++        }
++
++        @Override
++        public void focusFirstAppTile() {
++            focusTile(Math.max(0, Math.min(lastFocused, Math.max(0, adapter.appCount() - 1))));
++        }
++
++        @Override
++        public void focusTopBar() {
++            if (btnBluetooth != null && btnBluetooth.getVisibility() == View.VISIBLE) btnBluetooth.requestFocus();
++            else if (btnWifi != null) btnWifi.requestFocus();
++        }
++    };
++
++    private void renderCalendar() {
++        boolean privacy = CalendarStore.isPrivacyMode(this);
++        boolean hasSource = CalendarStore.hasAnyCalendarSource(this, currentConfig);
++        UiEdition.onCalendarUpdated(this, calendarEvents, privacy, hasSource);
++    }
++
++    private void syncCalendar(boolean force) {
++        CalendarStore.syncAsync(this, currentConfig, force, (events, error) -> {
++            if (isDestroyed()) return;
++            calendarEvents = events != null ? events : Collections.emptyList();
++            renderCalendar();
++            if (force) {
++                if (error == null) {
++                    Toast.makeText(this, R.string.calendar_synced, Toast.LENGTH_SHORT).show();
++                    // Reload once more after GoogleCalendarSyncAdapter finishes pulling fresh server data
++                    handler.postDelayed(() -> {
++                        if (!isDestroyed()) syncCalendar(false);
++                    }, 3000L);
++                } else {
++                    Toast.makeText(this, getString(R.string.calendar_sync_failed, error), Toast.LENGTH_LONG).show();
++                }
++            }
++        });
++    }
++
++    private void openFullCalendarAgenda() {
++        if (!DeviceCalendarProvider.hasPermission(this)
++                && CalendarStore.effectiveUrl(this, currentConfig).isEmpty()) {
++            CalendarUiHelper.showGoogleCalendarsPicker(this, () -> syncCalendar(true));
++            return;
++        }
++        if (calendarPairDialog != null) calendarPairDialog.dismiss();
++        calendarPairDialog = CalendarAgendaDialog.show(
++                this, calendarEvents, CalendarStore.isPrivacyMode(this),
++                new CalendarAgendaDialog.Actions() {
++                    @Override
++                    public void onPickGoogleCalendars(Runnable onDone) {
++                        CalendarUiHelper.showGoogleCalendarsPicker(MainActivity.this, () -> {
++                            syncCalendar(true);
++                            if (onDone != null) onDone.run();
++                        });
++                    }
++
++                    @Override
++                    public void onSyncRequested() {
++                        syncCalendar(true);
++                    }
++                });
++    }
++
++    private void showCalendarMenu(View anchor) {
++        View targetAnchor = anchor != null ? anchor : findViewById(R.id.btnSettings);
++        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
++        LinearLayout rows = panel.findViewById(R.id.rows);
++        PopupWindow popup = glassPopup(panel, (int) (310 * density));
++        boolean privacy = CalendarStore.isPrivacyMode(this);
++        boolean hasPerm = DeviceCalendarProvider.hasPermission(this);
++        List<DeviceCalendarProvider.CalendarInfo> deviceCals = hasPerm
++                ? DeviceCalendarProvider.listCalendars(this) : Collections.emptyList();
++        boolean hasSource = !deviceCals.isEmpty() || !CalendarStore.effectiveUrl(this, currentConfig).isEmpty();
++        long now = System.currentTimeMillis();
++        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
++        boolean use24h = android.text.format.DateFormat.is24HourFormat(this);
++
++        if (hasSource) {
++            addMenuRow(rows, popup, getString(R.string.calendar_full_agenda_action), null, true, false, 0,
++                    this::openFullCalendarAgenda);
++        }
++
++        int shown = 0;
++        for (CalendarEvent ev : calendarEvents) {
++            if (!ev.isUpcomingOrLive(now, zone)) continue;
++            String label = ev.startTimeText(zone, use24h) + "  \u00B7  "
++                    + (privacy ? getString(R.string.calendar_privacy_title) : ev.title);
++            String badge = ev.dayBadge(now, zone, Locale.getDefault());
++            String detail = privacy ? ev.calendarName : (ev.location.isEmpty() ? ev.calendarName : ev.location);
++            addMenuRow(rows, popup, label, badge, ev.isHappeningNow(now, zone), false, 0, () -> {
++                if (!detail.isEmpty()) Toast.makeText(this, detail, Toast.LENGTH_SHORT).show();
++            });
++            if (++shown >= 3) break;
++        }
++        if (shown == 0 && hasSource) {
++            addMenuRow(rows, null, getString(R.string.calendar_empty),
++                    null, false, false, 0, null);
++        }
++
++        // Direct Google Account calendars (zero QR / zero iCal!)
++        String googleRowTitle = !hasPerm
++                ? getString(R.string.calendar_google_need_perm)
++                : getString(R.string.calendar_pick_google_title);
++        String googleBadge = deviceCals.isEmpty() ? null : String.valueOf(deviceCals.size());
++        addMenuRow(rows, popup, googleRowTitle, googleBadge, !deviceCals.isEmpty(), false, 0,
++                () -> CalendarUiHelper.showGoogleCalendarsPicker(this, () -> syncCalendar(true)));
++
++        if (hasSource) {
++            addMenuRow(rows, popup, getString(R.string.calendar_sync_now), null, false, false, 0,
++                    () -> syncCalendar(true));
++        }
++        if (minimalUi) {
++            String cv = CalendarStore.calendarView(this);
++            int cvRes = "week".equals(cv) ? R.string.calendar_view_week
++                    : "compact".equals(cv) ? R.string.calendar_view_compact : R.string.calendar_view_bento;
++            addMenuRow(rows, popup, getString(R.string.calendar_view_state, getString(cvRes)),
++                    null, false, false, 0, editionCallbacks::cycleCalendarView);
++        }
++        if (hasSource) {
++            addMenuRow(rows, popup,
++                    getString(R.string.calendar_privacy_state, getString(privacy ? R.string.on : R.string.off)),
++                    null, false, false, 0, editionCallbacks::togglePrivacyMode);
++        }
++        addMenuRow(rows, popup, getString(R.string.calendar_manage_google_account), null, false, false,
++                R.drawable.ic_settings, () -> CalendarUiHelper.openGoogleAccountSettings(this));
++
++        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
++        popup.setWidth(Math.max((int) (310 * density), Math.min(panel.getMeasuredWidth(), (int) (420 * density))));
++        dropIn(popup, panel, targetAnchor, getResources().getBoolean(R.bool.rtl_menu_bar)
++                ? Gravity.START : Gravity.END);
++        if (rows.getChildCount() > 0) rows.getChildAt(0).requestFocus();
 +    }
  }
 diff --git a/launcher/app/src/main/res/drawable/ic_lock.xml b/launcher/app/src/main/res/drawable/ic_lock.xml
@@ -1853,10 +3272,105 @@ index e546dcec..1ac35274 100644
          </RelativeLayout>
  
 diff --git a/launcher/app/src/main/res/layout/activity_launcher_settings.xml b/launcher/app/src/main/res/layout/activity_launcher_settings.xml
-index 2a598211..58338a65 100644
+index 2a598211..fb53dd70 100644
 --- a/launcher/app/src/main/res/layout/activity_launcher_settings.xml
 +++ b/launcher/app/src/main/res/layout/activity_launcher_settings.xml
-@@ -66,6 +66,11 @@
+@@ -22,6 +22,78 @@
+             android:textSize="34sp" />
+ 
+         <TextView
++            android:id="@+id/editionSubtitle"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="4dp"
++            android:textColor="#FF8FA3B8"
++            android:textSize="14sp" />
++
++        <TextView
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="24dp"
++            android:text="@string/personalize_section"
++            android:textColor="#FFFFFFFF"
++            android:textSize="20sp" />
++
++        <TextView
++            android:id="@+id/uiEditionChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp" />
++
++        <TextView
++            android:id="@+id/minimalLayoutChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp"
++            android:visibility="gone" />
++
++        <TextView
++            android:id="@+id/appStyleChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp" />
++
++        <TextView
++            android:id="@+id/focusStyleChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp" />
++
++        <TextView
++            android:id="@+id/minimalAccentChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp" />
++
++        <TextView
++            android:id="@+id/minimalBackdropChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp" />
++
++        <TextView
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="24dp"
++            android:text="@string/calendar_title"
++            android:textColor="#FFFFFFFF"
++            android:textSize="20sp" />
++
++        <TextView
++            android:id="@+id/calendarPairChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp" />
++
++        <TextView
++            android:id="@+id/calendarPrivacyChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp" />
++
++        <TextView
++            android:id="@+id/calendarViewChoice"
++            style="@style/SettingsRow"
++            android:layout_marginTop="10dp"
++            android:visibility="gone" />
++
++        <TextView
++            android:id="@+id/columnsLabel"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginTop="28dp"
+@@ -42,6 +114,7 @@
+         </LinearLayout>
+ 
+         <TextView
++            android:id="@+id/rowsLabel"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginTop="18dp"
+@@ -50,6 +123,7 @@
+             android:textSize="20sp" />
+ 
+         <LinearLayout
++            android:id="@+id/rowsContainer"
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginTop="10dp"
+@@ -66,6 +140,11 @@
              style="@style/SettingsRow"
              android:layout_marginTop="28dp" />
  
@@ -1869,10 +3383,26 @@ index 2a598211..58338a65 100644
              android:id="@+id/animationsChoice"
              style="@style/SettingsRow"
 diff --git a/launcher/app/src/main/res/layout/activity_main.xml b/launcher/app/src/main/res/layout/activity_main.xml
-index b8895f0f..2f702ff9 100644
+index b8895f0f..dd463155 100644
 --- a/launcher/app/src/main/res/layout/activity_main.xml
 +++ b/launcher/app/src/main/res/layout/activity_main.xml
-@@ -190,7 +190,7 @@
+@@ -5,6 +5,15 @@
+     android:layout_height="match_parent"
+     android:background="#FF000000">
+ 
++    <!-- Shared Personalization Backdrop (Nano Banana presets, interactive gradients, custom phone photo).
++         Hidden in Classic by default ("classic_default") so Classic remains 100% untouched until customized. -->
++    <com.gathin.tvhome.BackdropRendererView
++        android:id="@id/sharedBackdrop"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:visibility="gone"
++        android:importantForAccessibility="no" />
++
+     <!-- Time-of-day backdrop, drawn once a minute (config.xml sky_intensity; 0 keeps it hidden). -->
+     <com.gathin.tvhome.SkyView
+         android:id="@+id/sky"
+@@ -190,7 +199,7 @@
                      android:textAllCaps="true" />
  
                  <LinearLayout
@@ -1881,7 +3411,7 @@ index b8895f0f..2f702ff9 100644
                      android:layout_height="wrap_content"
                      android:orientation="horizontal"
                      android:baselineAligned="true">
-@@ -202,8 +202,9 @@
+@@ -202,8 +211,9 @@
                          android:format12Hour="h:mm"
                          android:format24Hour="HH:mm"
                          android:textColor="#FFFFFFFF"
@@ -1892,7 +3422,7 @@ index b8895f0f..2f702ff9 100644
                          android:letterSpacing="-0.04"
                          android:includeFontPadding="false" />
  
-@@ -213,64 +214,52 @@
+@@ -213,64 +223,68 @@
                          android:layout_height="wrap_content"
                          android:layout_marginStart="6dp"
                          android:layout_gravity="bottom"
@@ -1992,10 +3522,26 @@ index b8895f0f..2f702ff9 100644
 +                        android:fontFamily="@font/outfit_regular"
 +                        android:letterSpacing="0.14"
 +                        android:textAllCaps="true" />
++
++                    <!-- Optional subtle Google Calendar next-event line (hidden unless calendar is linked). -->
++                    <TextView
++                        android:id="@+id/classicCalendarLine"
++                        android:gravity="left"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginTop="8dp"
++                        android:singleLine="true"
++                        android:ellipsize="end"
++                        android:textColor="#B3FFFFFF"
++                        android:textSize="13sp"
++                        android:fontFamily="@font/outfit_regular"
++                        android:focusable="true"
++                        android:clickable="true"
++                        android:visibility="gone" />
                  </LinearLayout>
  
              </LinearLayout>
-@@ -300,19 +289,12 @@
+@@ -300,19 +314,12 @@
                  android:layout_width="wrap_content"
                  android:layout_height="wrap_content"
                  android:layout_alignParentEnd="true"
@@ -2017,7 +3563,7 @@ index b8895f0f..2f702ff9 100644
                  <TextView
                      android:id="@+id/btnWifi"
                      style="@style/TopButton"
-@@ -323,6 +305,30 @@
+@@ -323,6 +330,30 @@
                      android:drawableStart="@drawable/ic_wifi"
                      android:nextFocusDown="@+id/grid" />
  
@@ -2048,7 +3594,7 @@ index b8895f0f..2f702ff9 100644
                  <TextView
                      android:id="@+id/btnReorder"
                      style="@style/TopButtonIcon"
-@@ -332,8 +338,8 @@
+@@ -332,8 +363,8 @@
  
                  <TextView
                      android:id="@+id/btnSettings"
@@ -2165,7 +3711,7 @@ index f5ab6766..c8ec2c9b 100644
 +    tools:keep="@drawable/banner_*"
 +    tools:shrinkMode="strict" />
 diff --git a/launcher/app/src/main/res/values-es/strings.xml b/launcher/app/src/main/res/values-es/strings.xml
-index 2f7d3e2c..4e1f86c2 100644
+index 2f7d3e2c..9c667e5f 100644
 --- a/launcher/app/src/main/res/values-es/strings.xml
 +++ b/launcher/app/src/main/res/values-es/strings.xml
 @@ -3,6 +3,41 @@
@@ -2227,8 +3773,118 @@ index 2f7d3e2c..4e1f86c2 100644
      <string name="advanced_effects">Efectos avanzados</string>
      <string name="advanced_effects_state">Efectos avanzados: %1$s</string>
      <string name="advanced_effects_warning">Eleva las tarjetas, amplía los iconos y suaviza los cambios de color. Puede aumentar el uso de memoria; depende del televisor.</string>
+@@ -57,4 +93,109 @@
+         <item quantity="other">%1$d aplicaciones</item>
+     </plurals>
+     <string name="greeting_with_name">%1$s, %2$s</string>
++
++    <!-- Google Calendar compartido y Ediciones UI -->
++    <string name="calendar_title">Google Calendar</string>
++    <string name="calendar_pair_action">Vincular Google Calendar (QR LAN)</string>
++    <string name="calendar_pair_state">Google Calendar: %1$s</string>
++    <string name="calendar_connected">Vinculado</string>
++    <string name="calendar_not_linked">Sin vincular</string>
++    <string name="calendar_pair_title">Vincular Google Calendar</string>
++    <string name="calendar_pair_body">Escanea el QR desde tu celular en el mismo Wi-Fi (o abre la dirección abajo) y pega tu URL de Google Apps Script JSON o tu enlace secreto .ics.</string>
++    <string name="calendar_pair_saved">Google Calendar guardado — sincronizando…</string>
++    <string name="calendar_pair_cleared">Google Calendar desvinculado</string>
++    <string name="calendar_pair_error">No se pudo iniciar el servidor local de emparejamiento</string>
++    <string name="calendar_sync_now">Sincronizar calendario ahora</string>
++    <string name="calendar_synced">Calendario sincronizado</string>
++    <string name="calendar_sync_failed">Error al sincronizar: %1$s</string>
++    <string name="calendar_privacy_state">Modo discreto de calendario: %1$s</string>
++    <string name="calendar_privacy_title">Evento privado</string>
++    <string name="calendar_privacy_hint">Modo discreto activo</string>
++    <string name="calendar_next_prefix">Siguiente</string>
++    <string name="calendar_empty">Sin eventos próximos</string>
++    <string name="calendar_empty_hint">Vincula tu Google Calendar en Ajustes del lanzador</string>
++    <string name="calendar_view_state">Vista de calendario: %1$s</string>
++    <string name="calendar_view_bento">Bento agenda</string>
++    <string name="calendar_view_week">Vista semanal</string>
++    <string name="calendar_view_compact">Solo apps</string>
++    <string name="minimal_backdrop_state">Fondo atmosférico: %1$s</string>
++    <string name="minimal_backdrop_ocean">Océano</string>
++    <string name="minimal_backdrop_dusk">Atardecer</string>
++    <string name="minimal_backdrop_slate">Pizarra</string>
++    <string name="minimal_accent_state">Color de foco: %1$s</string>
++    <string name="minimal_accent_white">Blanco</string>
++    <string name="minimal_accent_amber">Ámbar</string>
++    <string name="minimal_accent_ice">Azul hielo</string>
++    <string name="edition_badge_fmt">Edición: %1$s · Core %2$s</string>
++    <string name="edition_classic">Clásica</string>
++    <string name="edition_minimal">Minimal</string>
++
++    <!-- Suite de Personalización (compartida entre Clásica y Minimal) -->
++    <string name="personalize_section">Suite de Personalización</string>
++    <string name="ui_edition_state">Estilo de interfaz: %1$s</string>
++    <string name="carousel_visible_label">Apps visibles en el carrusel</string>
++    <string name="minimal_quick_customize">Personalizar</string>
++    <string name="minimal_quick_reorder">Ordenar</string>
++    <string name="minimal_quick_calendar">Calendario</string>
++    <string name="calendar_connect_title">Conectar Google Calendar</string>
++    <string name="calendar_connect_cta">Pulsa OK para conectar desde tu celular u ocultar</string>
++    <string name="calendar_connect_list_hint">Tus próximos eventos aparecerán aquí. Pulsa OK para conectar con tu celular o cambiar a "Solo apps".</string>
++    <string name="calendar_google_connect_title">Usar tu cuenta de Google</string>
++    <string name="calendar_google_connect_cta">Pulsa OK para mostrar todos tus calendarios de Google</string>
++    <string name="calendar_google_list_hint">Todos los calendarios de la cuenta de Google de tu televisor se sincronizan solos. Pulsa OK para activar u ocultar.</string>
++    <string name="calendar_pick_google_title">Mis calendarios de Google</string>
++    <string name="calendar_manage_google_account">Cuenta de Google del TV</string>
++    <string name="calendar_no_google_account_body">Inicia sesión con tu cuenta de Google en los ajustes del televisor para que salgan todos tus calendarios automáticamente.</string>
++    <string name="calendar_google_active_fmt">%1$s (%2$d)</string>
++    <string name="calendar_google_need_perm">Activar permiso de Google Calendar</string>
++    <string name="photo_qr_title">Foto de fondo desde tu celular</string>
++    <string name="photo_qr_step3">3. Elige cualquier foto de tu galería para ponerla en el TV</string>
++    <string name="bg_upload_photo_qr">Subir foto desde mi celular (QR)…</string>
++    <string name="calendar_more_events_fmt">+%1$d más</string>
++    <string name="calendar_full_agenda_title">Agenda completa</string>
++    <string name="calendar_full_agenda_action">Ver agenda completa (14 días)</string>
++    <string name="calendar_sync_short">Sincronizar</string>
++    <string name="calendar_all_day">Todo el día</string>
++    <string name="calendar_empty_today">Sin eventos programados para hoy</string>
++    <string name="calendar_event_count_fmt">%1$d eventos</string>
++    <string name="companion_qr_title">Configurar desde tu celular</string>
++    <string name="companion_qr_step1">1. Abre la cámara de tu celular (mismo Wi-Fi)</string>
++    <string name="companion_qr_step2">2. Escanea este código QR</string>
++    <string name="companion_qr_step3">3. Elige una foto de fondo o conecta tu Google Calendar</string>
++    <string name="companion_qr_body">Escanea desde tu celular en el mismo Wi-Fi para elegir una foto de fondo o conectar tu Google Calendar.</string>
++    <string name="companion_qr_action">Conectar desde el celular (QR): Foto y Calendario</string>
++    <string name="custom_photo_saved">¡Foto aplicada en tu televisor!</string>
++    <string name="custom_photo_cleared">Foto propia eliminada</string>
++    <string name="layout_style_state">Estructura: %1$s</string>
++    <string name="layout_bento">Bento + Rail lateral</string>
++    <string name="layout_pure">Pure Canvas (Sin cajas)</string>
++    <string name="layout_swiss">Swiss Split (Editorial)</string>
++    <string name="app_style_state">Forma de apps: %1$s</string>
++    <string name="app_style_default">Clásico original</string>
++    <string name="app_style_mono_focus">Mono → Color al enfocar</string>
++    <string name="app_style_matte_16_9">Mate 16:9 limpio</string>
++    <string name="app_style_squircle">Íconos cuadrados</string>
++    <string name="app_style_minimal_white">Vectores blancos minimal</string>
++    <string name="focus_style_state">Estilo de foco: %1$s</string>
++    <string name="focus_style_border">Borde limpio</string>
++    <string name="focus_style_line">Línea inferior minimal</string>
++    <string name="focus_style_frame">Marco con aire</string>
++    <string name="focus_style_contrast">Contraste puro</string>
++    <string name="minimal_accent_app">Color de la app enfocada</string>
++    <string name="backdrop_picker_title">Elegir fondo y superficie</string>
++    <string name="backdrop_state">Superficie y fondo: %1$s</string>
++    <string name="bg_art_ocean">Preset · Océano Nocturno (1080p)</string>
++    <string name="bg_art_alpine">Preset · Bruma Alpina (1080p)</string>
++    <string name="bg_art_arch">Preset · Arquitectura Cálida (1080p)</string>
++    <string name="bg_art_silk">Preset · Seda Obsidiana (1080p)</string>
++    <string name="bg_grad_reactive">Interactivo · Tinte de app enfocada</string>
++    <string name="bg_grad_sky">Interactivo · Cielo según hora del día</string>
++    <string name="bg_grad_ocean">Degradado · Océano Profundo</string>
++    <string name="bg_grad_dusk">Degradado · Atardecer</string>
++    <string name="bg_grad_aurora">Degradado · Aurora Suave</string>
++    <string name="bg_obsidian">Mate · Obsidiana Pura</string>
++    <string name="bg_warm">Mate · Carbón Cálido</string>
++    <string name="bg_slate">Mate · Pizarra Profunda</string>
++    <string name="bg_custom_photo">Mi Foto (subida desde el celular)</string>
++    <string name="bg_classic_default">Clásico original</string>
+ </resources>
 diff --git a/launcher/app/src/main/res/values/config.xml b/launcher/app/src/main/res/values/config.xml
-index 3deebbea..8251cae2 100644
+index 3deebbea..60749eb5 100644
 --- a/launcher/app/src/main/res/values/config.xml
 +++ b/launcher/app/src/main/res/values/config.xml
 @@ -9,10 +9,11 @@
@@ -2284,8 +3940,20 @@ index 3deebbea..8251cae2 100644
      <!-- Installed launchable apps, including ordinary Android apps. Also settable in config.json. -->
      <bool name="app_library">false</bool>
  
+@@ -159,4 +169,11 @@
+          dots, the focus glow takes the app's colour and the dock band turns translucent. false keeps the plain
+          shelf. Can also be set with "cinematic_home": true in a theme's config.json. -->
+     <bool name="cinematic_home">false</bool>
++
++    <!-- Optional Google Calendar feed URL (Google Apps Script JSON Web App or private iCal .ics URL).
++         Can also be paired from the phone via QR LAN in Launcher settings or set in config.json ("calendar_url"). -->
++    <string name="calendar_url" translatable="false"></string>
++
++    <!-- Initial UI style out of the box ("classic" or "minimal"). Switchable live anytime in Launcher settings. -->
++    <string name="default_ui_edition" translatable="false">classic</string>
+ </resources>
 diff --git a/launcher/app/src/main/res/values/strings.xml b/launcher/app/src/main/res/values/strings.xml
-index 58d2338c..ec0b13f5 100644
+index 58d2338c..a38a5724 100644
 --- a/launcher/app/src/main/res/values/strings.xml
 +++ b/launcher/app/src/main/res/values/strings.xml
 @@ -3,6 +3,41 @@
@@ -2338,11 +4006,159 @@ index 58d2338c..ec0b13f5 100644
      <string name="advanced_effects">Advanced effects</string>
      <string name="advanced_effects_state">Advanced effects: %1$s</string>
      <string name="advanced_effects_warning">Adds a lifted tile, icon zoom and smooth colour transitions. May increase memory use; the actual difference depends on your TV.</string>
+@@ -107,4 +143,109 @@
+     <!-- Cinematic top shelf (cinematic_home): the line under the focused dock app's name; %1$s is when it was
+          last opened, e.g. "5 minutes ago" or "yesterday, 9:40 pm". -->
+     <string name="last_opened">Last opened %1$s</string>
++
++    <!-- Shared Google Calendar & Dual UI Edition strings -->
++    <string name="calendar_title">Google Calendar</string>
++    <string name="calendar_pair_action">Link Google Calendar (QR LAN)</string>
++    <string name="calendar_pair_state">Google Calendar: %1$s</string>
++    <string name="calendar_connected">Linked</string>
++    <string name="calendar_not_linked">Not linked</string>
++    <string name="calendar_pair_title">Link Google Calendar</string>
++    <string name="calendar_pair_body">Scan the QR from your phone on the same Wi-Fi, or open the address below, and paste your Google Apps Script JSON URL or private .ics link.</string>
++    <string name="calendar_pair_saved">Google Calendar saved — syncing…</string>
++    <string name="calendar_pair_cleared">Google Calendar unlinked</string>
++    <string name="calendar_pair_error">Could not start local pairing server</string>
++    <string name="calendar_sync_now">Sync calendar now</string>
++    <string name="calendar_synced">Calendar synced</string>
++    <string name="calendar_sync_failed">Sync failed: %1$s</string>
++    <string name="calendar_privacy_state">Calendar privacy mode: %1$s</string>
++    <string name="calendar_privacy_title">Private event</string>
++    <string name="calendar_privacy_hint">Discrete mode active</string>
++    <string name="calendar_next_prefix">Next</string>
++    <string name="calendar_empty">No upcoming events</string>
++    <string name="calendar_empty_hint">Link Google Calendar in Launcher settings</string>
++    <string name="calendar_view_state">Calendar layout: %1$s</string>
++    <string name="calendar_view_bento">Bento agenda</string>
++    <string name="calendar_view_week">Weekly grid</string>
++    <string name="calendar_view_compact">Apps only</string>
++    <string name="minimal_backdrop_state">Backdrop palette: %1$s</string>
++    <string name="minimal_backdrop_ocean">Ocean</string>
++    <string name="minimal_backdrop_dusk">Dusk</string>
++    <string name="minimal_backdrop_slate">Slate</string>
++    <string name="minimal_accent_state">Focus highlight: %1$s</string>
++    <string name="minimal_accent_white">White</string>
++    <string name="minimal_accent_amber">Amber</string>
++    <string name="minimal_accent_ice">Ice blue</string>
++    <string name="edition_badge_fmt">Edition: %1$s · Core %2$s</string>
++    <string name="edition_classic">Classic</string>
++    <string name="edition_minimal">Minimal</string>
++
++    <!-- Personalization Suite (shared across Classic & Minimal) -->
++    <string name="personalize_section">Personalization Suite</string>
++    <string name="ui_edition_state">Interface style: %1$s</string>
++    <string name="carousel_visible_label">Apps visible on screen</string>
++    <string name="minimal_quick_customize">Customize</string>
++    <string name="minimal_quick_reorder">Reorder</string>
++    <string name="minimal_quick_calendar">Calendar</string>
++    <string name="calendar_connect_title">Connect Google Calendar</string>
++    <string name="calendar_connect_cta">Press OK to pair from your phone or hide calendar</string>
++    <string name="calendar_connect_list_hint">Your upcoming events will appear here. Press OK to pair from your phone or switch to Apps only.</string>
++    <string name="calendar_google_connect_title">Use your Google Account</string>
++    <string name="calendar_google_connect_cta">Press OK to enable all your Google calendars</string>
++    <string name="calendar_google_list_hint">All calendars from your TV\'s Google account sync automatically. Press OK to enable or hide.</string>
++    <string name="calendar_pick_google_title">My Google calendars</string>
++    <string name="calendar_manage_google_account">Google Account on TV</string>
++    <string name="calendar_no_google_account_body">Sign in with your Google account in TV settings so all your calendars appear here automatically.</string>
++    <string name="calendar_google_active_fmt">%1$s (%2$d)</string>
++    <string name="calendar_google_need_perm">Allow Google Calendar access</string>
++    <string name="photo_qr_title">Background photo from phone</string>
++    <string name="photo_qr_step3">3. Pick any photo from your gallery to set it on your TV</string>
++    <string name="bg_upload_photo_qr">Upload photo from phone (QR)…</string>
++    <string name="calendar_more_events_fmt">+%1$d more</string>
++    <string name="calendar_full_agenda_title">Full agenda</string>
++    <string name="calendar_full_agenda_action">View full agenda (14 days)</string>
++    <string name="calendar_sync_short">Sync</string>
++    <string name="calendar_all_day">All day</string>
++    <string name="calendar_empty_today">No events scheduled for today</string>
++    <string name="calendar_event_count_fmt">%1$d events</string>
++    <string name="companion_qr_title">Set up from your phone</string>
++    <string name="companion_qr_step1">1. Open your phone camera (same Wi-Fi)</string>
++    <string name="companion_qr_step2">2. Scan this QR code</string>
++    <string name="companion_qr_step3">3. Pick a background photo or link Google Calendar</string>
++    <string name="companion_qr_body">Scan from your phone on the same Wi-Fi to pick a background photo or connect your Google Calendar.</string>
++    <string name="companion_qr_action">Connect from phone (QR): Photo &amp; Calendar</string>
++    <string name="custom_photo_saved">Background photo applied</string>
++    <string name="custom_photo_cleared">Custom background photo removed</string>
++    <string name="layout_style_state">Structure: %1$s</string>
++    <string name="layout_bento">Bento + Left Rail</string>
++    <string name="layout_pure">Pure Canvas (No boxes)</string>
++    <string name="layout_swiss">Swiss Split (Editorial)</string>
++    <string name="app_style_state">App tiles: %1$s</string>
++    <string name="app_style_default">Classic original</string>
++    <string name="app_style_mono_focus">Mono → Color on focus</string>
++    <string name="app_style_matte_16_9">Matte 16:9 banners</string>
++    <string name="app_style_squircle">Clean square icons</string>
++    <string name="app_style_minimal_white">White minimal vectors</string>
++    <string name="focus_style_state">Focus style: %1$s</string>
++    <string name="focus_style_border">Clean outline</string>
++    <string name="focus_style_line">Minimal bottom line</string>
++    <string name="focus_style_frame">Offset gallery frame</string>
++    <string name="focus_style_contrast">Pure contrast</string>
++    <string name="minimal_accent_app">Focused app color</string>
++    <string name="backdrop_picker_title">Choose background &amp; surface</string>
++    <string name="backdrop_state">Surface &amp; backdrop: %1$s</string>
++    <string name="bg_art_ocean">Preset · Ocean Dusk (1080p)</string>
++    <string name="bg_art_alpine">Preset · Alpine Mist (1080p)</string>
++    <string name="bg_art_arch">Preset · Warm Architecture (1080p)</string>
++    <string name="bg_art_silk">Preset · Obsidian Silk (1080p)</string>
++    <string name="bg_grad_reactive">Interactive · Focused app tint</string>
++    <string name="bg_grad_sky">Interactive · Live time-of-day sky</string>
++    <string name="bg_grad_ocean">Gradient · Deep Ocean</string>
++    <string name="bg_grad_dusk">Gradient · Twilight Ridge</string>
++    <string name="bg_grad_aurora">Gradient · Soft Aurora</string>
++    <string name="bg_obsidian">Matte · Pure Obsidian</string>
++    <string name="bg_warm">Matte · Warm Charcoal</string>
++    <string name="bg_slate">Matte · Deep Slate</string>
++    <string name="bg_custom_photo">My Photo (uploaded from phone)</string>
++    <string name="bg_classic_default">Classic default</string>
+ </resources>
+diff --git a/launcher/app/src/main/res/values/styles.xml b/launcher/app/src/main/res/values/styles.xml
+index 1833cd18..fa9ad012 100644
+--- a/launcher/app/src/main/res/values/styles.xml
++++ b/launcher/app/src/main/res/values/styles.xml
+@@ -53,4 +53,33 @@
+         <item name="android:layout_marginEnd">10dp</item>
+         <item name="android:gravity">center</item>
+     </style>
++
++    <!-- Minimal UI mode bare controls: zero capsule/circle background, crisp focus underline. -->
++    <style name="MinimalTopButtonIcon">
++        <item name="android:layout_width">34dp</item>
++        <item name="android:layout_height">36dp</item>
++        <item name="android:layout_marginStart">12dp</item>
++        <item name="android:paddingStart">6dp</item>
++        <item name="android:paddingEnd">6dp</item>
++        <item name="android:gravity">center</item>
++        <item name="android:background">@drawable/bg_top_bare</item>
++        <item name="android:textColor">@drawable/color_top_bare</item>
++        <item name="android:textSize">13sp</item>
++        <item name="android:fontFamily">@font/outfit_medium</item>
++        <item name="android:drawablePadding">0dp</item>
++        <item name="android:drawableTint">@drawable/color_top_bare</item>
++        <item name="android:focusable">true</item>
++        <item name="android:clickable">true</item>
++    </style>
++
++    <style name="MinimalRailButton">
++        <item name="android:layout_width">38dp</item>
++        <item name="android:layout_height">38dp</item>
++        <item name="android:padding">9dp</item>
++        <item name="android:scaleType">centerInside</item>
++        <item name="android:background">@drawable/bg_rail_btn</item>
++        <item name="android:tint">@drawable/color_rail_icon</item>
++        <item name="android:focusable">true</item>
++        <item name="android:clickable">true</item>
++    </style>
+ </resources>
 diff --git a/launcher/build-and-install.sh b/launcher/build-and-install.sh
-index 16997799..4c076003 100755
+index 16997799..dc8c1331 100755
 --- a/launcher/build-and-install.sh
 +++ b/launcher/build-and-install.sh
-@@ -3,13 +3,20 @@
+@@ -3,13 +3,22 @@
  set -euo pipefail
  cd "$(dirname "$0")"
  : "${TV_HOST:?set TV_HOST to the TV IP address, e.g. TV_HOST=192.168.1.50 $0}"
@@ -2363,15 +4179,17 @@ index 16997799..4c076003 100755
  export PATH="$JAVA_HOME/bin:$PATH"
 -[ -f local.properties ] || echo "sdk.dir=$ANDROID_HOME" > local.properties
 +echo "sdk.dir=$ANDROID_HOME" > local.properties
++# Unified 2-in-1 APK (contains both Classic and Minimal UI styles, switchable live in Launcher Settings).
++echo "Building CleanYourTV unified APK (Classic + Minimal)..."
  ./gradlew assembleRelease -q --console=plain
  TOOLS="$(cd ../tools && pwd)"   # absolute, so the venv's Python doesn't warn about "../" in its prefix
  PY=$TOOLS/venv/bin/python
-@@ -83,7 +90,7 @@ if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT
+@@ -83,7 +92,7 @@ if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT
    exit 1
  fi
  printf '%s\n' \
 -  "pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted" \
-+  "pm grant com.gathin.tvhome android.permission.ACCESS_COARSE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.BLUETOOTH_CONNECT 2>/dev/null; pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; settings put secure location_providers_allowed +gps 2>/dev/null; settings put secure location_mode 3 2>/dev/null; echo location-granted" \
++  "pm grant com.gathin.tvhome android.permission.ACCESS_COARSE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.READ_CALENDAR 2>/dev/null; pm grant com.gathin.tvhome android.permission.BLUETOOTH_CONNECT 2>/dev/null; pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; settings put secure location_providers_allowed +gps 2>/dev/null; settings put secure location_mode 3 2>/dev/null; echo location-granted" \
    "cmd package compile -m speed -f com.gathin.tvhome" \
    "$DISABLE_STOCK" \
    "cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity" \

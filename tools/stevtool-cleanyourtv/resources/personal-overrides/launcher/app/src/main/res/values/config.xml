@@ -169,4 +169,11 @@
          dots, the focus glow takes the app's colour and the dock band turns translucent. false keeps the plain
          shelf. Can also be set with "cinematic_home": true in a theme's config.json. -->
     <bool name="cinematic_home">false</bool>
+
+    <!-- Optional Google Calendar feed URL (Google Apps Script JSON Web App or private iCal .ics URL).
+         Can also be paired from the phone via QR LAN in Launcher settings or set in config.json ("calendar_url"). -->
+    <string name="calendar_url" translatable="false"></string>
+
+    <!-- Initial UI style out of the box ("classic" or "minimal"). Switchable live anytime in Launcher settings. -->
+    <string name="default_ui_edition" translatable="false">classic</string>
 </resources>

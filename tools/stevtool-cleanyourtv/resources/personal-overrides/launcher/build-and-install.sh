@@ -17,6 +17,8 @@ export ANDROID_HOME="${ANDROID_HOME:-$(for d in ~/Library/Android/sdk ~/Android/
 export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
 export PATH="$JAVA_HOME/bin:$PATH"
 echo "sdk.dir=$ANDROID_HOME" > local.properties
+# Unified 2-in-1 APK (contains both Classic and Minimal UI styles, switchable live in Launcher Settings).
+echo "Building CleanYourTV unified APK (Classic + Minimal)..."
 ./gradlew assembleRelease -q --console=plain
 TOOLS="$(cd ../tools && pwd)"   # absolute, so the venv's Python doesn't warn about "../" in its prefix
 PY=$TOOLS/venv/bin/python
@@ -90,7 +92,7 @@ if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT
   exit 1
 fi
 printf '%s\n' \
-  "pm grant com.gathin.tvhome android.permission.ACCESS_COARSE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.BLUETOOTH_CONNECT 2>/dev/null; pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; settings put secure location_providers_allowed +gps 2>/dev/null; settings put secure location_mode 3 2>/dev/null; echo location-granted" \
+  "pm grant com.gathin.tvhome android.permission.ACCESS_COARSE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION 2>/dev/null; pm grant com.gathin.tvhome android.permission.READ_CALENDAR 2>/dev/null; pm grant com.gathin.tvhome android.permission.BLUETOOTH_CONNECT 2>/dev/null; pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; settings put secure location_providers_allowed +gps 2>/dev/null; settings put secure location_mode 3 2>/dev/null; echo location-granted" \
   "cmd package compile -m speed -f com.gathin.tvhome" \
   "$DISABLE_STOCK" \
   "cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity" \
